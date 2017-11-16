@@ -37,9 +37,25 @@ The mount point can be made permanent across reboots by adding the following lin
 
  ./build/gatekeeper
 
-=== Re-Starting an Instance ===
+=== Restarting an Instance ===
 
-'''TODO'''
+After creating an instance using the steps above, if you stop the instance and want to restart it, there are additional steps that you need to take.
+
+1. If you start the machine with the two additional interfaces still attached, the machine will lose Internet connectivity. Therefore, before starting the instance, go to the Interfaces page of the EC2 dashboard and detach both of the extra interfaces. Then, start the instance, and then go back to the Interfaces page to re-add the interfaces.
+
+2. The <tt>igb_uio</tt> module that is built by the DPDK code does not seem to be automatically loaded, even though the Gatekeeper setup script adds it to be automatically loaded. On restart, load it:
+
+ sudo insmod ${RTE_SDK}/build/kmod/igb_uio.ko
+
+This allows us to bind the extra interfaces to the DPDK drivers, which might look like:
+
+ sudo dependencies/dpdk/tools/dpdk-devbind.py --bind=igb_uio 00:04.0
+ sudo dependencies/dpdk/tools/dpdk-devbind.py --bind=igb_uio 00:05.0 
+
+3. The number of available hugepages doesn't seem to be persistent, even though the hugepages mount is still in place. So we need to alter the number of available hugepages:
+
+ sudo -i
+ echo 1024 > /sys/kernel/mm/hugepages/hugepages-2048kB/nr_hugepages
 
 == Using the AWS CLI ==
 
