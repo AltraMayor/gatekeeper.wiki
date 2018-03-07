@@ -130,9 +130,8 @@ Note that, this packet will be dropped by GK block. One can construct more compl
 
 === Testing GGU block ===
 
-The procedure is similar to the one for testing the GK block. However, one needs to send packets to the back port (i.e., port D), since these test packets are generated from GT block running on a Grantor server inside ISP. Specifically, one can use the following command:
+The procedure is similar to the one for testing the GK block. However, one needs to send packets to the back port (i.e., port D), since these test packets are generated from GT block running on a Grantor server inside ISP. Specifically, one can use the following commands:
  $ sudo ./pktgen -c 0xf00 --socket-mem 256 --file-prefix pg1 -b 83:00.0 -b 85:00.0 -b 85:00.1 -- -T -P -m "[8:9].0"
-
  $ Pktgen> set 0 count 1
  $ Pktgen> proto udp 0
  $ Pktgen> set 0 dport 0xB0B0
