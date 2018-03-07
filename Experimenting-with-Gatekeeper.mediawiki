@@ -18,7 +18,7 @@ The XIA server has four DPDK-enabled ports that can be used to send and receive 
     |  -----               -----              |
     +-----------------------------------------+
 
-Note that ports A and C are connected, and ports B and D are connected.
+Note that ports A and C are connected, and ports B and D are connected. Besides, the MAC addresses of the four ports are A(e8:ea:6a:06:1f:7c), B(e8:ea:6a:06:1f:7d), C(e8:ea:6a:06:21:b2), D(e8:ea:6a:06:21:b3) respectively. The port MAC addresses may be used for generating specific packets in the following sections.
 
 When you run multiple DPDK applications at the same time (such as two instances of <tt>pktgen</tt>, or <tt>pktgen</tt> and another DPDK application, you need to '''blacklist''' the PCI devices, or ports in this case, that you don't want to use. Depending on how you blacklist the devices, the port numbers that are assigned by DPDK will change.
 
@@ -86,7 +86,47 @@ And quit with:
 
 == Testing Gatekeeper DoS Defense Algorithms ==
 
-This section describes how to test the functional blocks that compose Gatekeeper's main denial of service defense capabilities. These include the GK (Gatekeeper), GT (Grantor), GT-GK Unit (GGU), and SOL (Solicitor) blocks.
+This section describes how to test the functional blocks that compose Gatekeeper's main denial of service defense capabilities. These include the GK (Gatekeeper), GT (Grantor), GT-GK Unit (GGU), and SOL (Solicitor) blocks. Once you successfully configured Gatekeeper, and compiled it. Then, we can generate packets using <tt>pktgen</tt> to test each functional block.
+
+First, open two terminals. In one terminal (T1), runs the following command to open the <tt>Gatekeeper</tt> directory:
+ $ cd gatekeeper
+
+On the other terminal (T2), runs the following command to open the <tt>pktgen</tt> directory:
+ $ cd pktgen-dpdk/app/app/x86_64-native-linuxapp-gcc/
+
+=== Testing GK block ===
+
+To test the GK bock, one needs to specify the packets' IP destinations, which will be used to lookup the policies in LPM table. Note that the policies maintained by the LPM table can be dynamically configured using Lua scripts. For simplicity, we don't configure any policy here. On terminal T1, we can start <tt>Gatekeeper</tt> program on port C as the front port and port D as the back port by running the command:
+
+ $ sudo ./build/gatekeeper -c 0xff -b 83:00.0 -b 83:00.1 --socket-mem 256
+
+Since we blacklisted ports A and B, we need to modify the <tt>lua/if_map.lua</tt> to filter the interface mapping for ports A and B:
+ return {
+        ["ens2f0"] = "0000:04:00.0",
+        ["ens2f1"] = "0000:04:00.1",
+        ["ens2f2"] = "0000:04:00.2",
+        ["ens2f3"] = "0000:04:00.3",
+ --     ["enp131s0f0"] = "0000:83:00.0",
+ --     ["enp131s0f1"] = "0000:83:00.1",
+        ["enp133s0f1"] = "0000:85:00.1",
+        ["enp133s0f0"] = "0000:85:00.0",
+ }
+
+Note that, if you are using different ports names on your machine (e.g., virtual machine), you need to manually adjust the network ports (i.e., '''front_ports''' and '''back_ports''') in <tt>lua/net.lua</tt>.
+
+On terminal T2, we can run the <tt>pktgen</tt> program to generate test packets on port A using the following command:
+
+ $ sudo ./pktgen -c 0xf00 --socket-mem 256 --file-prefix pg1 -b 83:00.1 -b 85:00.0 -b 85:00.1 -- -T -P -m "[8:9].0"
+
+To generate test packets, and send them to port C (i.e., the front port), one can use the following command:
+
+ $ Pktgen> set 0 count 1
+ $ Pktgen> set ip src 0 10.0.0.2/32
+ $ Pktgen> set ip dst 0 10.0.0.1
+ $ Pktgen> set mac 0 e8:ea:6a:06:21:b2
+ $ Pktgen> start 0
+
+Note that, this packet will be dropped by GK block. One can construct more complex test packets with more knowledge about the GK block. However, the commands are similar but with different parameters for the packets.
 
 == Testing Gatekeeper Configuration and Setup ==
 
