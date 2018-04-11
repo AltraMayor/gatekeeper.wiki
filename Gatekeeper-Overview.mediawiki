@@ -1,4 +1,5 @@
 This page describes Gatekeeper components.
-==Gatekeeper servers==
-==Grantor servers==
-==Vantage Points==
+__TOC__
+== Gatekeeper servers ==
+== Grantor servers ==
+== Vantage Points ==
