@@ -1,19 +1,22 @@
 Each GK block processes a queue of packets. RSS guarantees that packets belonging to the same flow will be directed to the same queue. Therefore, each GK block can maintain a flow table without locks because each block is the single writer and reader of this table. Moreover, all the GK blocks will look up policy decisions in a global LPM table.
 
 ==GK Configuration==
-If one needs to run Gatekeeper servers, one needs to specify the parameters in <tt>lua/gatekeeper_config.lua</tt> as following:
+===GK Mode===
+If one wants to run Gatekeeper servers, the following parameters in <tt>lua/gatekeeper_config.lua</tt> should be specified:
 * <tt>local gatekeeper_server = true</tt>
 * <tt>local n_lcores</tt>: set the number of lcores allocated to the GK blocks
 
-The configuration of the GK blocks is in <tt>lua/gk.lua</tt>.
-
 ===Flow Hash Table===
+This configuration is in <tt>lua/gk.lua</tt>.
+
 [http://dpdk.org/doc/guides/prog_guide/hash_lib.html DPDK Hash library] implements the Cuckoo hash table. To configure the GK flow table instance, one needs to specify the following parameters:
 * <tt>flow_ht_size</tt>: specifies the size of the flow hash table for each GK block
 * <tt>flow_table_full_scan_ms</tt>: scan the whole flow table in the specified time (milliseconds)
 * <tt>void set_gk_request_timeout(unsigned int request_timeout_sec, struct gk_config *gk_conf)</tt>: this function should be called to set the timeout in seconds used to prune the expired request flow entries
 
 ===LPM Table===
+This configuration is in <tt>lua/gk.lua</tt>.
+
 [http://dpdk.org/doc/guides/prog_guide/lpm_lib.html?highlight=lpm DPDK LPM library] implements the DIR-24-8 algorithm using two types of tables: (1) tbl24 is a table with 2^24 entries; (2) tbl8 is a table with 2^8 entries. To configure an LPM component instance, one needs to specify: (1) @max_rules: the maximum number of rules to support; (2) @number_tbl8s: the number of tbl8 tables.
 * <tt>max_num_ipv4_rules</tt>: the maximum number of rules to support for IPv4 LPM table
 * <tt>num_ipv4_tbl8s</tt>: the number of tbl8 tables for IPv4 LPM table
