@@ -123,7 +123,7 @@ To generate test packets, and send them to port C (i.e., the front port), one ca
  $ Pktgen> set 0 count 1
  $ Pktgen> set 0 src ip 10.0.0.2/24
  $ Pktgen> set 0 dst ip 10.0.0.1
- $ Pktgen> set 0 mac e8:ea:6a:06:21:b2
+ $ Pktgen> set 0 src mac e8:ea:6a:06:21:b2
  $ Pktgen> start 0
 
 Note that, this packet will be dropped by GK block. One can construct more complex test packets with more knowledge about the GK block. However, the commands are similar but with different parameters for the packets.
@@ -138,7 +138,7 @@ The procedure is similar to the one for testing the GK block. However, one needs
  $ Pktgen> set 0 sport 0xA0A0
  $ Pktgen> set 0 src ip 66.9.149.187/32
  $ Pktgen> set 0 dst ip 10.0.1.1
- $ Pktgen> set 0 mac e8:ea:6a:06:21:b3
+ $ Pktgen> set 0 src mac e8:ea:6a:06:21:b3
  $ Pktgen> start 0
 
 Note that, '''10.0.1.1''' is the configured IP address of the back port, specified in <tt>lua/net.lua</tt>. '''0xB0B0''' and '''0xA0A0''' are the destination and source ports respectively, which are configured in <tt>lua/gt.lua</tt>. This UDP packet is just for illustration and doesn't carry any GGU policy decisions.
