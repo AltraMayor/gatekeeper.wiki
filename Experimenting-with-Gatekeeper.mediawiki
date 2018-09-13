@@ -82,6 +82,14 @@ And quit with:
 
     $ Pktgen> quit
 
+== Debugging Gatekeeper ==
+
+Since Gatekeeper is compiled with the <tt>-g</tt> option, <tt>gdb</tt> can be directly used with Gatekeeper. After it is compiled, you can run:
+
+    $ sudo gdb ./build/gatekeeper
+
+From there, you can use <tt>gdb</tt> as described in its [http://sourceware.org/gdb/current/onlinedocs/gdb/ documentation].
+
 == Configuring Gatekeeper ==
 
 == Testing Gatekeeper DoS Defense Algorithms ==
