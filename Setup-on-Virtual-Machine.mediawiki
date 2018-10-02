@@ -12,6 +12,19 @@ Setup hugepages:
 
  $ echo 1024 | sudo tee /sys/kernel/mm/hugepages/hugepages-2048kB/nr_hugepages
 
+In lua/if_map.lua, set the mapping for <tt>enp0s8</tt> to be "net_af_packet0" and the mapping for <tt>enp0s9</tt> to be "net_af_packet1." It should look like:
+
+<add>
+
+If running gatekeeper as a Gatekeeper server, then open lua/gatekeeper_config.lua and set <tt>n_lcores</tt> to 1. If running gatekeeper as a Grantor server, open lua/gt.lua and set <tt>n_lcores</tt> to 1 there instead.
+
+In lua/net.lua, set <tt>front_ports</tt> to be <tt>{"enp0s8"}</tt> and <tt>back_ports</tt> to be <tt>{"enp0s9"}</tt>. Then, <tt>front_mtu</tt> and <tt>back_mtu</tt> to be 1500 (or no more than 1500).
+
+In lua/cps.lua, set <tt>kni_kmod_path</tt> to be <tt>/home/vagrant/gatekeeper/dependencies/dpdk/build/kmod/rte_kni.ko</tt>:
+
+<add>
+
+
 == Run Gatekeeper ==
 
  $ sudo ./build/gatekeeper --vdev net_af_packet0,iface=enp0s8 --vdev net_af_packet1,iface=enp0s9
