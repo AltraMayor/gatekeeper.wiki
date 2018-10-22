@@ -28,9 +28,59 @@ Where <tt>user</tt> is your identity on host.example.com. You'll need to enter y
 
 Follow the default steps to setting up the VM.
 
+After the machine is finished installing, close out of the <tt>virt-viewer</tt> application. On the host where the VM is installed, shutdown the VM:
+
+ virsh shutdown gk
+
+Check that it is shut down by running:
+
+ virsh list
+
+If the machine is still running, it may need a less graceful shutdown, which you can do using:
+
+ virsh destroy gk
+
+This command does not delete the VM, it just shuts it down.
+
 == Configure the VM ==
 
+While the VM is shut off, we need to edit some of its properties.
 
+First, add two interfaces to the VM. These will be the front and back interfaces that Gatekeeper will use:
+
+ virsh attach-interface --domain gk --type network --source default --model virtio --mac 52:54:00:4b:73:5e --config
+ virsh attach-interface --domain gk --type network --source default --model virtio --mac 52:54:00:4b:73:5f --config
+
+The only difference between these two commands is the MAC address parameter.
+
+Second, edit the VM's configuration file:
+
+ virsh edit gk
+
+This command will open up the VM's configuration file. First, we need to change the number of virtual CPUs to match Gatekeeper's demands. Therefore, set the VM to have at least 6 VCPUs:
+
+ -<vcpu placement='static'>1</vcpu>
+ +<vcpu placement='static'>6</vcpu>
+
+Then, add the following <tt>driver</tt> element to both <tt>interface</tt> elements that we just added: 
+
+  <interface type='network'>                                                  
+    <mac address='52:54:00:4b:73:5e'/>                                        
+    <source network='default'/>                                               
+    <model type='virtio'/>                                                    
+ +  <driver name='vhost' queues='6'/>                                         
+    <address type='pci' domain='0x0000' bus='0x00' slot='0x06' function='0x0'/>
+  </interface>
+
+  <interface type='network'>                                                  
+    <mac address='52:54:00:4b:73:5f'/>                                        
+    <source network='default'/>                                               
+    <model type='virtio'/>                                                    
+ +  <driver name='vhost' queues='6'/>                                         
+    <address type='pci' domain='0x0000' bus='0x00' slot='0x07' function='0x0'/>
+  </interface>
+
+Save the file and exit.
 
 == Configure Gatekeeper ==
 
