@@ -110,7 +110,7 @@ Then, the configuration files need to be altered in the following ways:
 Finally, bind the interfaces we created to a DPDK-compatible driver. From within the <tt>gatekeeper</tt> directory, do:
 
  sudo ./dependencies/dpdk/usertools/dpdk-devbind.py --bind uio_pci_generic 00:06.0
- sudo ./dependencies/dpdk/usertools/dpdk-devbind.py --bind uio_pci_generic 00:06.0
+ sudo ./dependencies/dpdk/usertools/dpdk-devbind.py --bind uio_pci_generic 00:07.0
 
 == Run Gatekeeper ==
 
