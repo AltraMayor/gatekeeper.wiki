@@ -1,13 +1,3 @@
-= Hardware Capabilities =
-
-* L3 checksum offload (required)
-* L4 checksum offload (required)
-* RSS (required)
-* Multiqueue support (required)
-* Jumbo frames
-* EtherType filters
-* ntuple filters
-
 = Supported Drivers and NICs =
 
 == ixgbe ==
