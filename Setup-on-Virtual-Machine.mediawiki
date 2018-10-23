@@ -2,7 +2,7 @@ Gatekeeper can be run on machines that support KVM and libvirt. Even if your com
 
 Note that KVM is mainly for Linux environments only, and installing the Gatekeeper VM below will require around 20 GB of storage.
 
-== Setup KVM and Obtain an Image ==
+= Setup KVM and Obtain an Image =
 
 Follow the steps [https://help.ubuntu.com/community/KVM/Installation here] to install KVM and libvirt in a Debian/Ubuntu environment. In particular, you'll need to make sure your CPU supports virtualization, install the needed packages, and users to groups. You do not need to do the optional step of installing <tt>virt-manager</tt>.
 
@@ -10,7 +10,7 @@ You'll also need an image for the virtual machine. We recommend using Ubuntu Liv
 
  wget http://releases.ubuntu.com/bionic/ubuntu-18.04.1-live-server-amd64.iso
 
-== Create a VM ==
+= Create a VM =
 
 Create a VM named <tt>gk</tt>, with 2048 MB of RAM, 20 GB of storage, and an Ubuntu 18.04 image file (downloaded in the previous step) using the following command:
 
@@ -42,7 +42,7 @@ If the machine is still running, it may need a less graceful shutdown, which you
 
 This command does not delete the VM, it just shuts it down.
 
-== Configure the VM ==
+= Configure the VM =
 
 While the VM is shut off, we need to edit some of its properties.
 
@@ -82,7 +82,7 @@ Then, add the following <tt>driver</tt> element to both <tt>interface</tt> eleme
 
 Save the file and exit.
 
-== Configure Gatekeeper ==
+= Configure Gatekeeper =
 
 DPDK and Gatekeeper require the use of hugepages. To set them up on the VM, run the following command:
 
@@ -112,7 +112,7 @@ Finally, bind the interfaces we created to a DPDK-compatible driver. From within
  sudo ./dependencies/dpdk/usertools/dpdk-devbind.py --bind uio_pci_generic 00:06.0
  sudo ./dependencies/dpdk/usertools/dpdk-devbind.py --bind uio_pci_generic 00:07.0
 
-== Run Gatekeeper ==
+= Run Gatekeeper =
 
 Gatekeeper can be run with the following command:
 
