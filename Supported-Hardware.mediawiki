@@ -1,0 +1,33 @@
+= Hardware Capabilities =
+
+* L3 checksum offload (required)
+* L4 checksum offload (required)
+* RSS (required)
+* Multiqueue support (required)
+* Jumbo frames
+* EtherType filters
+* ntuple filters
+
+= Supported Drivers and NICs =
+
+== ixgbe ==
+
+[https://www.intel.com/content/dam/www/public/us/en/documents/datasheets/82599-10-gbe-controller-datasheet.pdf Intel 82599]
+
+== e1000 ==
+
+[http://www.intel.com/content/dam/www/public/us/en/documents/datasheets/82576eb-gigabit-ethernet-controller-datasheet.pdf Intel 82576]
+
+== ena ==
+
+Amazon Elastic Network Adapter. See [[Setup on EC2]].
+
+== virtio ==
+
+KVM vhost and virtio. See [[Setup on Virtual Machine]].
+
+Note: checksum offloading is not supported in virtio, which is currently a Gatekeeper requirement.
+
+== bonding ==
+
+DPDK bonded device driver.
