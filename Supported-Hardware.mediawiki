@@ -12,6 +12,8 @@
 
 Amazon Elastic Network Adapter. See [[Setup on EC2]].
 
+Note: bandwidth in Amazon instances is allocated per-instance, not per-interface. This means that the front and back interfaces of a Gatekeeper server will share the same bandwidth, so overwhelming the front interface will deny service to the back interface.
+
 == virtio ==
 
 KVM vhost and virtio. See [[Setup on Virtual Machine]].
