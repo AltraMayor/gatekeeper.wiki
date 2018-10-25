@@ -88,16 +88,23 @@ DPDK and Gatekeeper require the use of hugepages. To set them up on the VM, run 
 
  echo 256 | sudo tee /sys/kernel/mm/hugepages/hugepages-2048kB/nr_hugepages
 
-Next, obtain and build [https://github.com/AltraMayor/gatekeeper Gatekeeper]:
+Next, obtain [https://github.com/AltraMayor/gatekeeper Gatekeeper]:
 
  git clone --recursive http://github.com/AltraMayor/gatekeeper.git
  cd gatekeeper
  . setup.sh
  echo "export RTE_SDK=${RTE_SDK}" >> ${HOME}/.profile
  echo "export RTE_TARGET=${RTE_TARGET}" >> ${HOME}/.profile
+
+Before we compile Gatekeeper, the source code needs one change. Since virtio does not support jumbo frames, we need to disable jumbo frames in Gatekeeper. In lib/net.c, remove this line:
+
+ -                .offloads = DEV_RX_OFFLOAD_JUMBO_FRAME,
+
+Then, you can compile Gatekeeper with:
+
  make
 
-Then, the configuration files need to be altered in the following ways:
+Next, the configuration files need to be altered in the following ways:
 
 1. If running gatekeeper as a Gatekeeper server, then open lua/gatekeeper_config.lua and set <tt>n_lcores</tt> to 1. If running gatekeeper as a Grantor server, open lua/gt.lua and set <tt>n_lcores</tt> to 1 there instead.
 
