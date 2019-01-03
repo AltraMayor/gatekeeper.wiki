@@ -80,7 +80,9 @@ Then, add the following <tt>driver</tt> element to both <tt>interface</tt> eleme
     <address type='pci' domain='0x0000' bus='0x00' slot='0x07' function='0x0'/>
   </interface>
 
-Save the file and exit.
+Save the file and exit. Bring the VM up:
+
+ virsh start gk
 
 = Configure Gatekeeper =
 
