@@ -92,6 +92,43 @@ From there, you can use <tt>gdb</tt> as described in its [http://sourceware.org/
 
 == Configuring Gatekeeper ==
 
+=== Static Configuration ===
+
+The network and individual blocks are configured using the configuration files in the lua directory:
+
+* [[Network#configuration||Network]]
+* [[Functional-Block:-CPS#configuration|Control Plane Services (CPS)]]
+* [[Functional-Block:-Dynamic-Config#configuration|Dynamic Configuration]]
+* [[Functional-Block:-GGU#configuration|GT-GK Unit (GGU)]]
+* [[Functional-Block:-GK#configuration|Gatekeeper (GK)]]
+* [[Functional-Block:-GT#configuration|Grantor (GT)]]
+* [[Functional-Block:-LLS#configuration|Link Layer Support (LLS)]]
+* [[Functional-Block:-SOL#configuration|Solicitor (SOL)]]
+
+=== Command Line Parameters ===
+
+==== EAL Configuration ====
+
+Since Gatekeeper is a DPDK application, it can be given [https://doc.dpdk.org/guides/linux_gsg/linux_eal_parameters.html EAL parameters] from the command line to configure various device, debugging, and memory options.
+
+There are two EAL parameters that may be especially useful when running Gatekeeper:
+
+===== Global Log Level =====
+
+<tt>--log-level <val></tt>
+
+The global log level is the baseline log level for all logs in Gatekeeper (see [[Network]] for more information). The global log level defined in the command line is only used for the early Gatekeeper setup, and is overwritten by the global log level defined in lua/net.lua.
+
+===== Gatekeeper Log Level =====
+
+<tt>--log-level gatekeeper:<val></tt>
+
+The Gatekeeper log level is used for all logs that are not directly related to the individual blocks (see [[Network]] for more information). The Gatekeeper log level defined in the command line is only used for the early Gatekeeper setup, and is overwritten by the Gatekeeper log level defined in lua/net.lua.
+
+=== Dynamic Configuration ===
+
+At runtime, Gatekeeper can be dynamically configured using the [[Functional-Block:-Dynamic-Config||Dynamic Config]]. This allows the user to add, delete, and show routes, neighbors, policies, etc.
+
 == Testing Gatekeeper DoS Defense Algorithms ==
 
 This section describes how to test the functional blocks that compose Gatekeeper's main denial of service defense capabilities. These include the GK (Gatekeeper), GT (Grantor), GT-GK Unit (GGU), and SOL (Solicitor) blocks. Once you successfully configured Gatekeeper, and compiled it. Then, we can generate packets using <tt>pktgen</tt> to test each functional block.
