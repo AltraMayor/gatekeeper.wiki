@@ -8,7 +8,7 @@ There are multiple options for setting up Gatekeeper:
 * Use Amazon Elastic Compute Cloud (EC2) to set up a cloud instance. See [[Setup on EC2]].
 * Use a virtual machine with KVM. See [[Setup on Virtual Machine]].
 
-Once the environment is setup, follow the instructions in the README to compile, configure, and run Gatekeeper.
+Once the environment is setup, follow the instructions in the [https://github.com/AltraMayor/gatekeeper/blob/master/README.md README] to compile, configure, and run Gatekeeper.
 
 == Generating Packets on DPDK Interfaces ==
 
