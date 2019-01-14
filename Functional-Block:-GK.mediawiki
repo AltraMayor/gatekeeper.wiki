@@ -1,6 +1,7 @@
 Each GK block processes a queue of packets. RSS guarantees that packets belonging to the same flow will be directed to the same queue. Therefore, each GK block can maintain a flow table without locks because each block is the single writer and reader of this table. Moreover, all the GK blocks will look up policy decisions in a global LPM table.
 
-==GK Configuration==
+== Configuration ==
+
 ===GK Mode===
 If one wants to run Gatekeeper servers, the following parameters in <tt>lua/gatekeeper_config.lua</tt> should be specified:
 * <tt>local gatekeeper_server = true</tt>
