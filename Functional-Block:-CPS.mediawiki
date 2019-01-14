@@ -10,4 +10,48 @@ The control plane component accomplishes its goal by steering packets from contr
 
 The CPS block is allocated one lcore in Gatekeeper.
 
-== Configuration ==
+== Static Configuration ==
+
+All static configuration variables can be configured in lua/cps.lua.
+
+=== Variables Likely to be Changed ===
+
+These variables are likely to change from deployment-to-deployment based on the operator's preferences.
+
+==== Path of <tt>rte_kni</tt> Kernel Module ====
+
+The KNI mechanism in DPDK requires the support of a kernel module. The <tt>kni_kmod_path</tt> variable defines where in the filesystem the <tt>rte_kni.ko</tt> kernel module file is found. It should be a full (not relative) path.
+
+==== Log Level ====
+
+The log level for the CPS block. Can be set to any one of the following values: <tt>RTE_LOG_EMERG</tt>, <tt>RTE_LOG_ALERT</tt>, <tt>RTE_LOG_CRIT</tt>, <tt>RTE_LOG_ERR</tt>, <tt>RTE_LOG_WARNING</tt>, <tt>RTE_LOG_NOTICE</tt>, <tt>RTE_LOG_INFO</tt>, <tt>RTE_LOG_DEBUG</tt>.
+
+Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
+
+=== Variables to Change for Performance Reasons ===
+
+It is not crucial to change these variables, and they only need to be changed to fine tune the performance of Gatekeeper. Otherwise, the default values are likely fine.
+
+==== Mailbox Maximum Entries (Exponential) ====
+
+==== Mailbox Cache Size ====
+
+==== Mailbox Burst Size ====
+
+==== Log Rate Limit Interval ====
+
+==== Log Rate Limit Burst ====
+
+==== Interface Maximum Packet Burst (Front and Back) ====
+
+=== Variables Likely to NOT be Changed ===
+
+These variables likely only need to be changed under extreme circumstances.
+
+==== TCP Port for BGP ====
+
+==== Number of Attempts to Get KNI Link ====
+
+==== Maximum Route Updates ====
+
+==== IP Address Resolution Scan Interval ====
