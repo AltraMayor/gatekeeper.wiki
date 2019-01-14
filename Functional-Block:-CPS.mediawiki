@@ -8,4 +8,6 @@ Instead of adding support for individual control plane protocols like BGP, OSPF,
 
 The control plane component accomplishes its goal by steering packets from control plane protocols received on the front and back interfaces and sending them to [https://doc.dpdk.org/guides/prog_guide/kernel_nic_interface.html Kernel NIC Interfaces] (KNIs). Routing daemons can receive the control plane packets on KNIs, update and compute new routes, and send them back to Gatekeeper through the KNI as well.
 
+The CPS block is allocated one lcore in Gatekeeper.
+
 == Configuration ==
