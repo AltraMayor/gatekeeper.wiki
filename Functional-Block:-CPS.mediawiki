@@ -20,7 +20,7 @@ These variables are likely to change from deployment-to-deployment based on the 
 
 ==== Path of <tt>rte_kni</tt> Kernel Module ====
 
-The KNI mechanism in DPDK requires the support of a kernel module. The <tt>kni_kmod_path</tt> variable defines where in the filesystem the <tt>rte_kni.ko</tt> kernel module file is found. It should be a full (not relative) path.
+The KNI mechanism in DPDK requires the support of a kernel module. The <tt>kni_kmod_path</tt> variable defines where in the filesystem the <tt>rte_kni.ko</tt> kernel module file is found. It should be an absolute (not relative) path.
 
 ==== Log Level ====
 
