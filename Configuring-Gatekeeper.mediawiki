@@ -35,6 +35,32 @@ The global log level is the baseline log level for all logs in Gatekeeper (see [
 
 The Gatekeeper log level is used for all logs that are not directly related to the individual blocks (see [[Network]] for more information). The Gatekeeper log level defined in the command line is only used for the early Gatekeeper setup, and is overwritten by the Gatekeeper log level defined in lua/net.lua.
 
+==== Application Configuration ====
+
+In addition to the EAL configuration, Gatekeeper can be configured via application parameters.
+
+There are four application parameters that may be especially useful when running Gatekeeper:
+
+===== Gatekeeper Lua Files =====
+
+<tt>--lua-base-dir <val></tt>
+
+The base directory for Gatekeeper Lua files. The default base directory is <tt>./lua</tt>.
+
+<tt>--gatekeeper-config-file <val></tt>
+
+The Lua configuration file to initialize Gatekeeper. The default lua file is <tt>gatekeeper_config.lua</tt>.
+
+===== Gatekeeper Log Files =====
+
+<tt>--log-file-name-format <val></tt>
+
+The name format of log files. The default name format is <tt>gatekeeper_%Y_%m_%d_%H_%M.log</tt>.
+
+<tt>--log-base-dir <val></tt>
+
+The base directory for Gatekeeper log files. The default base directory is <tt>.</tt>.
+
 === Dynamic Configuration ===
 
 At runtime, Gatekeeper can be dynamically configured using the [[Functional-Block:-Dynamic-Config||Dynamic Config]]. This allows the user to add, delete, and show routes, neighbors, policies, etc.
