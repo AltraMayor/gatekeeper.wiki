@@ -26,3 +26,13 @@ This configuration is in <tt>lua/gk.lua</tt>.
 * <tt>max_num_ipv6_neighbors</tt>: the maximum number of neighbor entries for the LPM FIB
 * <tt>gk_max_num_ipv4_fib_entries</tt>: the maximum number of FIB entries for IPv4 LPM table
 * <tt>gk_max_num_ipv6_fib_entries</tt>: the maximum number of FIB entries for IPv6 LPM table
+
+=== Packet Retrieve/Transmit ===
+To configure the packet retrieve and transmit, one needs to tune the following parameters:
+* <tt>gk_max_pkt_burst_front</tt>: the maximum number of packets to retrieve
+* <tt>gk_max_pkt_burst_back</tt>: the maximum number of packets to transmit
+
+=== ICMP Ratelimit ===
+It's necessary to limit the number of ICMP replies per second to avoid the scenario where Gatekeepers are the source of the attack. Notice that the limit of ICMP is set per network interface. The ICMP ratelimit uses the token bucket algorithm. To configure the GK ICMP ratelimit, one needs to specify the following parameters:
+* <tt>front_icmp_msgs_per_sec</tt> and <tt>front_icmp_msgs_burst</tt>: the rate and burst size of the icmp messages for the front interface
+* <tt>back_icmp_msgs_per_sec</tt> and <tt>back_icmp_msgs_burst</tt>: the rate and burst size of the icmp messages for the back interface
