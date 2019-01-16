@@ -1,3 +1,32 @@
-This page is a work in progress.
+The GK-GT Unit (GGU) is responsible for processing all policy decisions Grantor servers send to a Gatekeeper server. Each packet coming from a Grantor server carries a set of decisions. All the GGU does is to check the sanity of these packets and to issue each decision to the corresponding GK mailbox.
 
-== Configuration ==
+The GGU block is allocated one lcore in Gatekeeper.
+
+== Static Configuration ==
+
+All static configuration variables can be configured in lua/ggu.lua.
+
+=== Variables Likely to be Changed ===
+
+These variables are likely to change from deployment-to-deployment based on the operator's preferences.
+
+==== GGU Packets ====
+GGU packets are based on UDP, and one can identify the GGU packets based on the user specified pair of UDP port numbers. The two variables <tt>ggu_src_port</tt> and <tt>ggu_dst_port</tt> represents the UDP source and destination port numbers for GGU.
+
+==== Log Level ====
+
+The log level can be set to any one of the following values: <tt>RTE_LOG_EMERG</tt>, <tt>RTE_LOG_ALERT</tt>, <tt>RTE_LOG_CRIT</tt>, <tt>RTE_LOG_ERR</tt>, <tt>RTE_LOG_WARNING</tt>, <tt>RTE_LOG_NOTICE</tt>, <tt>RTE_LOG_INFO</tt>, <tt>RTE_LOG_DEBUG</tt>.
+
+Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
+
+==== Log Ratelimit ====
+
+Variable <tt>log_ratelimit_interval_ms</tt> defines log ratelimit interval in ms for GGU block, and variable <tt>log_ratelimit_burst</tt> defines log ratelimit burst size for GGU block.
+
+==== Mailbox Maximum Entries (Exponential) ====
+
+==== Mailbox Cache Size ====
+
+==== Mailbox Burst Size ====
+
+==== Packet Burst Size ====
