@@ -88,5 +88,7 @@ Since Gatekeeper is compiled with the <tt>-g</tt> option, <tt>gdb</tt> can be di
 
     $ sudo gdb ./build/gatekeeper
 
+To have more debugging information, it's better to compile Gatekeeper without the <tt>-O3</tt> option.
+
 From there, you can use <tt>gdb</tt> as described in its [http://sourceware.org/gdb/current/onlinedocs/gdb/ documentation].
 
