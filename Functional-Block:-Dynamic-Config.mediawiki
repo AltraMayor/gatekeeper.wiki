@@ -34,4 +34,4 @@ Variable <tt>log_ratelimit_interval_ms</tt> defines log ratelimit interval in ms
 
 ==== Receive Timeout ====
 
-The function <tt>set_dyc_timeout()</tt> specifies the receiving timeouts until reporting an error.
+The function <tt>void set_dyc_timeout(unsigned sec, unsigned usec, struct dynamic_config *dy_conf)</tt> specifies the receiving timeouts until reporting an error.
