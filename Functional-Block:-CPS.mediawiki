@@ -14,7 +14,7 @@ The CPS block is allocated one lcore in Gatekeeper.
 
 All static configuration variables can be configured in lua/cps.lua.
 
-=== Variables Likely to be Changed ===
+=== Variables to Change for Basic Operation ===
 
 These variables are likely to change from deployment-to-deployment based on the operator's preferences.
 
@@ -44,9 +44,9 @@ It is not crucial to change these variables, and they only need to be changed to
 
 ==== Interface Maximum Packet Burst (Front and Back) ====
 
-=== Variables Likely to NOT be Changed ===
+=== Variables Unlikely to Change ===
 
-These variables likely only need to be changed under extreme circumstances.
+These variables likely only need to be changed under extreme circumstances or for deployment-specific reasons.
 
 ==== TCP Port for BGP ====
 
