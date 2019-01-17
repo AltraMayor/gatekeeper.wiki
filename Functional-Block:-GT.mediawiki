@@ -1,3 +1,57 @@
-This page is a work in progress.
+The GT blocks are running on Grantor servers, which centralize the interpretation of the policy that Gatekeeper servers enforce at Vantage Points. The policy, which is defined by a Lua script, decides which capabilities to grant or decline, the maximum receiving rate of the granted capabilities, and when each decision expires (i.e. a decision is a granted, or a declined capability). The policies are in Lua files lua/policy.lua and lua/policylib.lua.
 
-== Configuration ==
+Note that, only request packets and priority packets with capabilities (around 5% of the whole traffic a Grantor server receives) about to expire go through a policy decision. The bulk of the traffic that Grantor servers receive are priority packets with non-expiring capabilities. Grantor servers handle these packets simply decapsulating and transmitting them. The GT block is the block that implements Grantor’s core functions.
+
+== Static Configuration ==
+
+All static configuration variables can be configured in lua/gt.lua.
+
+=== Variables to Change for Basic Operation ===
+
+These variables are likely to change from deployment-to-deployment based on the operator's preferences.
+
+==== GGU Packets ====
+
+Once the GT blocks make decisions on requests from Gatekeeper servers, GT blocks send out GGU packets to notify Gatekeeper servers about the decisions. As GGU packets are based on UDP, and one can identify the GGU packets based on the user specified pair of UDP port numbers. The two variables <tt>ggu_src_port</tt> and <tt>ggu_dst_port</tt> represents the UDP source and destination port numbers for GGU. Note that, these two variables should match the configuration in [https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-GGU#GGU_Packets GGU block].
+
+==== Fragmentation Table ====
+
+The GT blocks reassemble fragmented packets before making a policy decision. It utilizes DPDK IP Fragmentation and Reassembly Library, e.g., <tt>rte_ipv4_frag_reassemble_packet()</tt> for IPv4 packets and <tt>rte_ipv6_frag_reassemble_packet()</tt> for IPv6 packets.
+
+Moreover, to avoid attackers overflowing the request channel with fragments that never complete, flows associated with fragments that have to be discarded before being fully assembled will be punished.
+
+The following variables should be configured:
+
+* <tt>frag_scan_timeout_ms</tt>: timeout for scanning the fragmentation table in ms.
+* <tt>frag_bucket_num</tt>: the number of buckets in the fragmentation table.
+* <tt>frag_bucket_entries</tt>: the number of entries per bucket. It should be a power of two.
+* <tt>frag_max_entries</tt>: the maximum number of entries that could be stored in the fragmentation table.
+* <tt>frag_max_flow_ttl_ms</tt>: the maximum TTL numbers are in ms.
+
+==== Policy Batching ====
+
+Policy decisions (from Grantor servers to Gatekeeper servers) should be batched to reduce the number of packets that Gatekeeper has to handle. The variable <tt>batch_interval</tt> represents the number of iterations of packets processed by each GT block before flushing all policy decision notification packets. Set to 1 to flush after every RX iteration.
+
+Variable <tt>max_ggu_notify_pkts</tt> represents the maximum number of Gatekeeper servers for which to keep policy decision notification packet buffers.
+
+==== Policy Files ====
+
+To setup the GT Lua states, one needs to specify: <tt>lua_base_directory</tt> is the base directory of the Lua policies; <tt>lua_policy_file</tt> is the Lua policy configuration file for Grantor.
+
+==== Log Level ====
+
+The log level can be set to any one of the following values: <tt>RTE_LOG_EMERG</tt>, <tt>RTE_LOG_ALERT</tt>, <tt>RTE_LOG_CRIT</tt>, <tt>RTE_LOG_ERR</tt>, <tt>RTE_LOG_WARNING</tt>, <tt>RTE_LOG_NOTICE</tt>, <tt>RTE_LOG_INFO</tt>, <tt>RTE_LOG_DEBUG</tt>.
+
+Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
+
+==== Log Ratelimit ====
+
+Variable <tt>log_ratelimit_interval_ms</tt> defines log ratelimit interval in ms for GT blocks, and variable <tt>log_ratelimit_burst</tt> defines log ratelimit burst size for GT blocks.
+
+==== Mailbox Maximum Entries (Exponential) ====
+
+==== Mailbox Cache Size ====
+
+==== Mailbox Burst Size ====
+
+==== Packet Burst Size ====
