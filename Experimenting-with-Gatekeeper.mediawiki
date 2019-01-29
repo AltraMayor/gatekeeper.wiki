@@ -68,8 +68,8 @@ The procedure is similar to the one for testing the GK block. However, one needs
  $ sudo ./pktgen -c 0xf00 --socket-mem 256 --file-prefix pg1 -b 83:00.0 -b 85:00.0 -b 85:00.1 -- -T -P -m "[9:10].0"
  $ Pktgen> set 0 count 1
  $ Pktgen> set 0 proto udp
- $ Pktgen> set 0 dport 0xB0B0
- $ Pktgen> set 0 sport 0xA0A0
+ $ Pktgen> set 0 dport 45232 (that is 0xB0B0)
+ $ Pktgen> set 0 sport 41120 (that is 0xA0A0)
  $ Pktgen> set 0 src ip 66.9.149.187/32
  $ Pktgen> set 0 dst ip 10.0.1.1
  $ Pktgen> set 0 dst mac e8:ea:6a:06:21:b3
