@@ -56,9 +56,23 @@ Maximum number of entries to receive in a burst every time the mailbox is checke
 
 ==== Log Rate Limit Interval ====
 
+<tt>log_ratelimit_interval_ms</tt>
+
+The interval at which logs are rate limited (in milliseconds). For a given interval, only <tt>log_ratelimit_burst</tt> log entries are permitted. The count of entries is reset for each new interval.
+
 ==== Log Rate Limit Burst ====
 
+<tt>log_ratelimit_burst</tt>
+
+The number of entries per interval allowed to be logged. When the number of log entries exceeds this limit in a given interval, the entries will be dropped.
+
 ==== Interface Maximum Packet Burst (Front and Back) ====
+
+<tt>front_max_pkt_burst</tt> and <tt>back_max_pkt_burst</tt>
+
+Maximum number of packets received in each burst on the front and back interfaces, respectively.
+
+The CPS block only receives bursts of packets directly from the interfaces when ntuple filters are available in hardware. Otherwise, packets relevant to the CPS block are received through the CPS mailbox and these variables are not used.
 
 === Variables Unlikely to Change ===
 
@@ -66,8 +80,26 @@ These variables likely only need to be changed under extreme circumstances or fo
 
 ==== TCP Port for BGP ====
 
+<tt>tcp_bgp_port</tt>
+
+The port number where a Border Gateway Protocol (BGP) speaker is listening on a TCP connection. Packets received by Gatekeeper destined for this TCP port (either via IPv4 or IPv6) are directed through the CPS block to the BGP speaker.
+
+The standard value for the BGP port is 179, but in theory by proper configuration of the participating BGP speakers it could be different.
+
 ==== Number of Attempts to Get KNI Link ====
+
+<tt>num_attempts_kni_link_set</tt>
+
+The number of attempts to try to set the KNIs up or down. Because doing so requires a callback through the kernel, and because bringing these interfaces up and down may take time, this can sometimes take multiple attempts. A reasonable value is 5.
 
 ==== Maximum Route Updates ====
 
+<tt>max_cps_route_updates</tt>
+
+Maximum number of route updates from the routing daemon to serve in a batch. In normal operation there won't often be many route updates at once. A reasonable value is 8.
+
 ==== IP Address Resolution Scan Interval ====
+
+<tt>cps_scan_interval_sec</tt>
+
+The time in seconds between scans of outstanding IP address resolution requests. We keep track of which IP address resolution requests the KNI has made, and occasionally scan this list to remove outstanding requests that were not answered. A reasonable value is 5.
