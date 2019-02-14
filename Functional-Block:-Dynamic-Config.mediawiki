@@ -8,7 +8,7 @@ The client program that sends requests to the dynamic configuration is maintaine
 
 Examples of dynamic configuration requests include:
 
-* Adding, deleting, and listing forwarding table rules (IPv4 and (IPv6)
+* Adding, deleting, and listing forwarding table rules (IPv4 and IPv6)
 * Listing ARP and ND address resolution rules
 * Updating the policy running at Grantor
 
