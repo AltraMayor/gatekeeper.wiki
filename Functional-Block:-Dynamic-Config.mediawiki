@@ -18,9 +18,39 @@ The Dynamic Configuration block is allocated one lcore in Gatekeeper.
 
 All static configuration variables can be configured in <tt>lua/dyn_cfg.lua</tt>.
 
-=== Variables Likely to be Changed ===
+=== Variables to Change for Basic Operation ===
 
 These variables are likely to change from deployment-to-deployment based on the operator's preferences.
+
+==== Log Level ====
+
+<tt>log_level</tt>
+
+The log level for the Dynamic Configuration block. Can be set to any one of the following values: <tt>RTE_LOG_EMERG</tt>, <tt>RTE_LOG_ALERT</tt>, <tt>RTE_LOG_CRIT</tt>, <tt>RTE_LOG_ERR</tt>, <tt>RTE_LOG_WARNING</tt>, <tt>RTE_LOG_NOTICE</tt>, <tt>RTE_LOG_INFO</tt>, <tt>RTE_LOG_DEBUG</tt>.
+
+Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
+
+=== Variables to Change for Performance Reasons ===
+
+==== Log Rate Limit Interval ====
+
+<tt>log_ratelimit_interval_ms</tt>
+
+The interval at which logs are rate limited (in milliseconds). For a given interval, only <tt>log_ratelimit_burst</tt> log entries are permitted. The count of entries is reset for each new interval.
+
+==== Log Rate Limit Burst ====
+
+<tt>log_ratelimit_burst</tt>
+
+The number of entries per interval allowed to be logged. When the number of log entries exceeds this limit in a given interval, the entries will be dropped.
+
+=== Variables Unlikely to Change ===
+
+These variables likely only need to be changed under extreme circumstances or for deployment-specific reasons.
+
+==== Receive Timeout ====
+
+The function <tt>void set_dyc_timeout(unsigned sec, unsigned usec, struct dynamic_config *dy_conf)</tt> specifies the receiving timeouts until reporting an error.
 
 ==== Server Path Name ====
 
@@ -29,19 +59,3 @@ The UNIX socket adopting AF_UNIX address family uses path name structure to iden
 ==== Lua Files ====
 
 The Dynamic Configuration block needs to setup its Lua state. The variable <tt>lua_dy_base_dir</tt> defines the directory for Lua files of Dynamic Configuration, and variable <tt>dynamic_config_file</tt> defines the Lua file for initializing Dynamic Configuration.
-
-==== Log Level ====
-
-The log level for the Dynamic Configuration block. Can be set to any one of the following values: <tt>RTE_LOG_EMERG</tt>, <tt>RTE_LOG_ALERT</tt>, <tt>RTE_LOG_CRIT</tt>, <tt>RTE_LOG_ERR</tt>, <tt>RTE_LOG_WARNING</tt>, <tt>RTE_LOG_NOTICE</tt>, <tt>RTE_LOG_INFO</tt>, <tt>RTE_LOG_DEBUG</tt>.
-
-Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
-
-==== Log Ratelimit ====
-
-Gatekeeper writes log entries to report general information, warnings, and diagnosis information. These log entries are essential for operating a Gatekeeper deployment. However, during high loads or DDoS attacks, there is a potential for the log subsystem to become too heavy of a burden and impact the capacity of Gatekeeper servers. Especially, if attackers find an easy way to trigger log entries. To dodge this risk entirely, Gatekeeper must rate limit the log entries.
-
-Variable <tt>log_ratelimit_interval_ms</tt> defines log ratelimit interval in ms for Dynamic Configuration block, and variable <tt>log_ratelimit_burst</tt> defines log ratelimit burst size for Dynamic Configuration block.
-
-==== Receive Timeout ====
-
-The function <tt>void set_dyc_timeout(unsigned sec, unsigned usec, struct dynamic_config *dy_conf)</tt> specifies the receiving timeouts until reporting an error.
