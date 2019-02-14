@@ -1,12 +1,22 @@
-In general, the dynamic configuration opens one UNIX socket, and would accept only one active connection to avoid dealing with concurrency. It receives Lua configuration files from its client, and then calls the corresponding functions to list, add, or delete the entries in other functional blocks (e.g., GK, GT, LLS). The client program is maintained under the [https://github.com/AltraMayor/gatekeeper/tree/master/gkctl gkctl] folder. The available functions that can be called by the Dynamic Configuration are exposed in <tt>lua/dylib.lua</tt>.
+The Dynamic Configuration (DyConf) block enables users to interact with a running Gatekeeper or Grantor instance at runtime. 
 
-Example of dynamic configurations: mapping between MAC addresses and IP addresses derived from ARP, the Lua states in GT blocks, LPM tables, and administrative requests from network operators.
+== Description ==
+
+The dynamic configuration opens a UNIX socket and accepts only one active connection to avoid dealing with concurrency. It receives Lua configuration files from a client, and then calls the corresponding functions to perform various operations, including listing, adding, or deleting entries in other functional blocks (e.g., GK, GT, LLS).
+
+The client program that sends requests to the dynamic configuration is maintained under the [https://github.com/AltraMayor/gatekeeper/tree/master/gkctl gkctl] folder. The available functions that can be called by the Dynamic Configuration are exposed in <tt>lua/dylib.lua</tt>.
+
+Examples of dynamic configuration requests include:
+
+* Adding, deleting, and listing forwarding table rules (IPv4 and (IPv6)
+* Listing ARP and ND address resolution rules
+* Updating the policy running at Grantor
 
 The Dynamic Configuration block is allocated one lcore in Gatekeeper.
 
 == Static Configuration ==
 
-All static configuration variables can be configured in lua/dyn_cfg.lua.
+All static configuration variables can be configured in <tt>lua/dyn_cfg.lua</tt>.
 
 === Variables Likely to be Changed ===
 
