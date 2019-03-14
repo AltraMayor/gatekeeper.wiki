@@ -1,0 +1,4 @@
+Welcome to the Gatekeeper's wiki! Check out the available pages on the list on the right of this page.
+
+=What is Gatekeeper?=
+Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-service_attack DoS] protection system. It is designed to scale to any peak bandwidth, so it can stand today and tomorrow's DoS attacks. In spite of the geographically distributed architecture of Gatekeeper, the network policy that describes all that have to be enforced on the incoming traffic is geographically centralized. This centralized policy enables network operators to leverage distributed algorithms that would not be viable under very high latency (e.g. distributed databases) and to fight multiple multi-vector DoS attacks at once.
