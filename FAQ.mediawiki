@@ -4,7 +4,7 @@
 
 Gatekeeper supports IPv4 and IPv6 networks.
 
-==Concepts==
+=Concepts=
 
 ==What defines a flow in Gatekeeper?==
 
