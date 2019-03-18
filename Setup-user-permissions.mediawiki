@@ -1,0 +1,12 @@
+This page describes how to setup the appropriate permissions so that it allows Gatekeeper to turn to a constrained user after the boot. Specifically, we run Gatekeeper as root and change it to a user specified in Lua configuration.
+
+This is important due to two main reasons: (1) depending on which user we are using to run Gatekeeper/Grantor, we may need to change owner and access mode of the log file just created; (2) a limited user after the boot scopes how much bad stuff can be done if Gatekeeper/Grantor servers can ever be remotely compromised.
+
+== Lessons we learned ==
+According to the discussion on [http://mails.dpdk.org/archives/users/2016-July/000720.html Running DPDK as non-root] in DPDK mailing list, we know that DPDK only needs the physical address to set up a memory map. So after proper mapping, DPDK is just using virtual addresses.
+
+== Configuration ==
+=== User and access mode ===
+One can specify the user that will run Gatekeeper after it boots in <tt>lua/net.lua</tt> by changing the <tt>user</tt> variable. The current running user is <tt>gatekeeper</tt>.
+
+One can specify the access mode that Gatekeeper should set on files after it boots in <tt>lua/net.lua</tt> by changing the <tt>mode</tt> variable. The current access mode is <tt>S_IRWXU</tt>, i.e., read, write, execute/search by owner.
