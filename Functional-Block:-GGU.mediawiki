@@ -1,16 +1,17 @@
-The GK-GT Unit (GGU) is responsible for processing all policy decisions Grantor servers send to a Gatekeeper server. Each packet coming from a Grantor server carries a set of decisions. All the GGU does is to check the sanity of these packets and to issue each decision to the corresponding GK mailbox.
+The GT-GK Unit (sometimes "GK-GT Unit" or "GGU") is responsible for processing all policy decisions Grantor servers send to a Gatekeeper server. Each packet coming from a Grantor server carries a set of one or more decisions. All the GGU does is to perform some sanity checks on these packets and issues each decision to the corresponding GK mailbox.
 
 The GGU block is allocated one lcore in Gatekeeper.
 
 == Static Configuration ==
 
-All static configuration variables can be configured in lua/ggu.lua.
+All static configuration variables can be configured in <tt>lua/ggu.lua</tt>.
 
 === Variables Likely to be Changed ===
 
 These variables are likely to change from deployment-to-deployment based on the operator's preferences.
 
 ==== GGU Packets ====
+
 GGU packets are based on UDP, and one can identify the GGU packets based on the user specified pair of UDP port numbers. The two variables <tt>ggu_src_port</tt> and <tt>ggu_dst_port</tt> represents the UDP source and destination port numbers for GGU.
 
 ==== Log Level ====
