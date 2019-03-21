@@ -52,7 +52,7 @@ These variables likely only need to be changed under extreme circumstances or fo
 
 <tt>server_path</tt>
 
-To facilitate inter-process communication between a client and the Dynamic Configuration, Gatekeeper uses a UNIX (AF_UNIX) domain socket. The <tt>server_path</tt> variable holds the pathname that the UNIX socket is bound to, identifying the Dynamic Configuration server application. A typical value is <tt>'/tmp/dyn_cfg.socket'</tt>, since that is the default pathname assumed by the <tt>gkctl</tt> client application.
+To facilitate inter-process communication between a client and the Dynamic Configuration, Gatekeeper uses a UNIX (AF_UNIX) domain socket. The <tt>server_path</tt> variable holds the pathname that the UNIX socket is bound to, identifying the Dynamic Configuration server application. A typical value is <tt>'/tmp/dyn_cfg.socket'</tt>, since that is the default pathname assumed by the <tt>gkctl</tt> client application. Therefore, if the server path is changed, client applications need to be run with the corresponding new path name.
 
 ==== Dynamic Configuration Lua Base Directory ====
 
