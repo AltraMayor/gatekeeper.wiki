@@ -70,7 +70,7 @@ The number of entries per interval allowed to be logged. When the number of log 
 
 ==== Interface Maximum Packet Burst (Front and Back) ====
 
-<tt>front_max_pkt_burst</tt> and <tt>back_max_pkt_burst</tt>
+<tt>front_max_pkt_burst</tt> & <tt>back_max_pkt_burst</tt>
 
 Maximum number of packets received in each burst on the front and back interfaces, respectively.
 
