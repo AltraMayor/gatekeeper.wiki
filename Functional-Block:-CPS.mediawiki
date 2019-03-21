@@ -96,12 +96,12 @@ The number of attempts to try to set the KNIs up or down. Because doing so requi
 
 ==== Maximum Route Updates ====
 
-<tt>max_cps_route_updates</tt>
+<tt>max_rt_update_pkts</tt>
 
-Maximum number of route updates from the routing daemon to serve in a batch. In normal operation there won't often be many route updates at once. A reasonable value is 8.
+Maximum number of Netlink route update packets from the routing daemon to serve in a batch. In normal operation there won't often be many route updates at once. A reasonable value is 8.
 
 ==== IP Address Resolution Scan Interval ====
 
-<tt>cps_scan_interval_sec</tt>
+<tt>scan_interval_sec</tt>
 
 The time in seconds between scans of outstanding IP address resolution requests. We keep track of which IP address resolution requests the KNI has made, and occasionally scan this list to remove outstanding requests that were not answered. A reasonable value is 5.
