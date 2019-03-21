@@ -2,9 +2,9 @@ The Dynamic Configuration (DyConf) block enables users to interact with a runnin
 
 == Description ==
 
-The dynamic configuration opens a UNIX socket and accepts only one active connection to avoid dealing with concurrency. It receives Lua configuration files from a client, and then calls the corresponding functions to perform various operations, including listing, adding, or deleting entries in other functional blocks (e.g., GK, GT, LLS).
+The dynamic configuration opens a UNIX socket and accepts only one active connection at a time to avoid dealing with concurrency. It receives Lua configuration files from a client, and then calls the corresponding functions to perform various operations, including listing, adding, or deleting entries in other functional blocks (e.g., GK, GT, LLS).
 
-The client program that sends requests to the dynamic configuration is maintained under the [https://github.com/AltraMayor/gatekeeper/tree/master/gkctl gkctl] folder. The available functions that can be called by the Dynamic Configuration are exposed in <tt>lua/dylib.lua</tt>.
+The client program that sends requests to the Dynamic Configuration is maintained under the [https://github.com/AltraMayor/gatekeeper/tree/master/gkctl gkctl] folder. The available functions that can be called are available in the Dynamic Configuration library (see below).
 
 Examples of dynamic configuration requests include:
 
@@ -48,14 +48,26 @@ The number of entries per interval allowed to be logged. When the number of log 
 
 These variables likely only need to be changed under extreme circumstances or for deployment-specific reasons.
 
-==== Receive Timeout ====
-
-The function <tt>void set_dyc_timeout(unsigned sec, unsigned usec, struct dynamic_config *dy_conf)</tt> specifies the receiving timeouts until reporting an error.
-
 ==== Server Path Name ====
 
-The UNIX socket adopting AF_UNIX address family uses path name structure to identify the server application. The <tt>server_path</tt> variable defines the UNIX path name in the file system.
+<tt>server_path</tt>
 
-==== Lua Files ====
+To facilitate inter-process communication between a client and the Dynamic Configuration, Gatekeeper uses a UNIX (AF_UNIX) domain socket. The <tt>server_path</tt> variable holds the pathname that the UNIX socket is bound to, identifying the Dynamic Configuration server application. A typical value is <tt>'/tmp/dyn_cfg.socket'</tt>, since that is the default pathname assumed by the <tt>gkctl</tt> client application.
 
-The Dynamic Configuration block needs to setup its Lua state. The variable <tt>lua_dy_base_dir</tt> defines the directory for Lua files of Dynamic Configuration, and variable <tt>dynamic_config_file</tt> defines the Lua file for initializing Dynamic Configuration.
+==== Dynamic Configuration Lua Base Directory ====
+
+<tt>lua_dy_base_dir</tt> 
+
+The variable <tt>lua_dy_base_dir</tt> defines the directory for the Lua files of Dynamic Configuration. This will typically be a directory named <tt>'./lua/gatekeeper'</tt>.
+
+==== Dynamic Configuration Lua Library ====
+
+<tt>lua_dy_lib</tt>
+
+The variable <tt>lua_dy_lib</tt> defines the Lua file that contains the Dynamic Configuration library. This library includes definitions of constants, data types, and functions related to dynamic configuration of Gatekeeper. This will typically be a file named <tt>'dylib.lua'</tt>.
+
+==== Receive Timeout ====
+
+<tt>rcv_timeout_sec</tt> & <tt>rcv_timeout_usec</tt>
+
+These variables specify the number of seconds and microseconds to wait before a connection with a dynamic configuration client times out. A reasonable value is 30 seconds and 0 microseconds.
