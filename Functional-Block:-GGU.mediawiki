@@ -66,7 +66,7 @@ The GGU block only receives bursts of packets directly from the back interface w
 
 These variables likely only need to be changed under extreme circumstances or for deployment-specific reasons.
 
-==== GGU Ports ====
+==== GGU Port Numbers ====
 
 <tt>ggu_src_port</tt> & <tt>ggu_dst_port</tt>
 
