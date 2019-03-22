@@ -12,7 +12,9 @@ Gatekeeper servers use BGP to announce the network prefixes under their protecti
 
 When a Gatekeeper server does not have a policy decision in its flow table to enforce over a given flow, it encapsulates the packet of that flow using IP-in-IP, assigns a priority to the encapsulated packet based on the rate of the given flow (higher priority for lower rates), and forwards it through the request channel. The request channel is reserved 5% of the bandwidth of the path that goes from a Gatekeeper server to the Grantor server responsible for the policy decision. Whenever a router forwarding the packets in the request channel needs to drop packets due to the limited bandwidth, it drops the packets of lowest priority in its queues.
 
-[[images/gatekeeper_overview.png]]
+<p align="center">
+[[images/gatekeeper_overview.png | height = 300px]]
+</p>
 
 A network policy is a [https://www.lua.org/ Lua] script that runs on Grantor servers. Grantor servers are co-located near the protected destination; typically in the same datacenter of the destination. One can deploy Grantor servers in other locations and even make the destination anycast, but we assume that the destination prefix is deployed in a single datacenter for the sake of simplicity here.
 
