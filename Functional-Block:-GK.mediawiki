@@ -1,5 +1,7 @@
 The GK block can be considered the main component of Gatekeeper servers, as its task is to accept incoming packets, lookup policy decisions on those packets, and queue requests and granted packets for transmission to Grantor. It is in the data plane and can scale across multiple lcores.
 
+== Description ==
+
 Each instance of the GK block listens on a separate queue and processes packets that arrive at that queue. We utilize RSS to distribute incoming packets among the GK instances. RSS also provides a guarantee that packets belonging to the same flow to the will be directed to the same queue. Therefore, each GK instance maintains a flow table without locks because each block is the only writer and reader of this table. However, all the GK instances look up policy decisions in a global LPM table.
 
 The basic algorithm of the GK block is to repeatedly load a set of packets from the front interface, and for each packet in the set do the following:
@@ -11,20 +13,79 @@ The basic algorithm of the GK block is to repeatedly load a set of packets from 
 
 This is the path that most packets will take. However, the GK block also forwards flows that have been configured by bypass the Gatekeeper algorithm, as well as forwarding packets from the back interface to the front interface.
 
-== Configuration ==
+== Static Configuration ==
 
-===GK Mode===
-If one wants to run Gatekeeper servers, the following parameters in <tt>lua/gatekeeper_config.lua</tt> should be specified:
-* <tt>local gatekeeper_server = true</tt>
-* <tt>local n_lcores</tt>: set the number of lcores allocated to the GK blocks
+To run the executable as a Gatekeeper server (as opposed to a Grantor server), then <tt>local gatekeeper_server</tt> in <tt>lua/main_config.lua</tt> should be set to <tt>true</tt>
 
-===Flow Hash Table===
-This configuration is in <tt>lua/gk.lua</tt>.
+To change the number of lcores assigned to the GK block (i.e. the number of GK instances), change the variable <tt>local n_lcores</tt> in <tt>lua/main_config.lua</tt>.
 
-[http://dpdk.org/doc/guides/prog_guide/hash_lib.html DPDK Hash library] implements the Cuckoo hash table. To configure the GK flow table instance, one needs to specify the following parameters:
-* <tt>flow_ht_size</tt>: specifies the size of the flow hash table for each GK block
-* <tt>flow_table_full_scan_ms</tt>: scan the whole flow table in the specified time (milliseconds)
-* <tt>void set_gk_request_timeout(unsigned int request_timeout_sec, struct gk_config *gk_conf)</tt>: this function should be called to set the timeout in seconds used to prune the expired request flow entries
+All other static configuration variables can be configured in lua/gk.lua.
+
+=== Variables to Change for Basic Operation ===
+
+These variables are likely to change from deployment-to-deployment based on the operator's preferences.
+
+==== Log Level ====
+
+<tt>log_level</tt>
+
+The log level for the GK block. Can be set to any one of the following values: <tt>RTE_LOG_EMERG</tt>, <tt>RTE_LOG_ALERT</tt>, <tt>RTE_LOG_CRIT</tt>, <tt>RTE_LOG_ERR</tt>, <tt>RTE_LOG_WARNING</tt>, <tt>RTE_LOG_NOTICE</tt>, <tt>RTE_LOG_INFO</tt>, <tt>RTE_LOG_DEBUG</tt>.
+
+Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
+
+=== Variables to Change for Performance Reasons ===
+
+It is not crucial to change these variables, and they only need to be changed to fine tune the performance of Gatekeeper. Otherwise, the default values are likely fine.
+
+==== Mailbox Maximum Entries (Exponential) ====
+
+<tt>mailbox_max_entries_exp</tt>
+
+The log (base 2) of the maximum size of the GK mailbox. For example, if the variable is set to 7, then room for 2^7 = 128 entries will be made in the mailbox.
+
+Also used to determine how many entries will ''actually'' be available for use in the mailbox, which for efficiency reasons is one less than the maximum size of the mailbox (127 in the example above).
+
+==== Mailbox Cache Size ====
+
+<tt>mailbox_mem_cache_size</tt>
+
+Number of mailbox entries to keep in the cache for more efficient use of the mailbox. Set to 0 to disable the cache of the memory pool for the mailbox.
+
+==== Mailbox Burst Size ====
+
+<tt>mailbox_burst_size</tt>
+
+Maximum number of entries to receive in a burst every time the mailbox is checked.
+
+==== Log Rate Limit Interval ====
+
+<tt>log_ratelimit_interval_ms</tt>
+
+The interval at which logs are rate limited (in milliseconds). For a given interval, only <tt>log_ratelimit_burst</tt> log entries are permitted. The count of entries is reset for each new interval.
+
+==== Log Rate Limit Burst ====
+
+<tt>log_ratelimit_burst</tt>
+
+The number of entries per interval allowed to be logged. When the number of log entries exceeds this limit in a given interval, the entries will be dropped.
+
+==== Interface Maximum Packet Burst (Front and Back) ====
+
+<tt>max_pkt_burst_front</tt> & <tt>max_pkt_burst_back</tt>
+
+A suggestion for the maximum number of packets received in each burst on the front and back interfaces in the GK instances, respectively. For each interface, this parameter is only a suggestion since the true burst size is chosen as the maximum between this configured value and the number of ports that compose in the interface. 
+
+==== Flow Hash Table Size ====
+
+<tt>flow_ht_size</tt>
+
+Gatekeeper uses the [http://dpdk.org/doc/guides/prog_guide/hash_lib.html DPDK Hash library] for its flow table. <tt>flow_ht_size</tt> specifies the size of the flow hash table for each GK instance.
+
+==== Flow Table Full Scan Interval ====
+
+<tt>flow_table_full_scan_ms</tt>
+
+The interval at which a complete scan of flow table occurs (in milliseconds). Each instance's flow table is pruned of expired entries periodically.
 
 ===LPM Table===
 This configuration is in <tt>lua/gk.lua</tt>.
@@ -47,3 +108,7 @@ To configure the packet retrieve and transmit, one needs to tune the following p
 It's necessary to limit the number of ICMP replies per second to avoid the scenario where Gatekeepers are the source of the attack. Notice that the limit of ICMP is set per network interface. The ICMP ratelimit uses the token bucket algorithm. To configure the GK ICMP ratelimit, one needs to specify the following parameters:
 * <tt>front_icmp_msgs_per_sec</tt> and <tt>front_icmp_msgs_burst</tt>: the rate and burst size of the icmp messages for the front interface
 * <tt>back_icmp_msgs_per_sec</tt> and <tt>back_icmp_msgs_burst</tt>: the rate and burst size of the icmp messages for the back interface
+
+=== Variables Unlikely to Change ===
+
+None.
