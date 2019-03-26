@@ -75,39 +75,54 @@ The number of entries per interval allowed to be logged. When the number of log 
 
 A suggestion for the maximum number of packets received in each burst on the front and back interfaces in the GK instances, respectively. For each interface, this parameter is only a suggestion since the true burst size is chosen as the maximum between this configured value and the number of ports that compose in the interface. 
 
-==== Flow Hash Table Size ====
+==== Flow Hash Table ====
 
-<tt>flow_ht_size</tt>
+* <tt>flow_ht_size</tt>
+* <tt>flow_table_full_scan_ms</tt>
 
-Gatekeeper uses the [http://dpdk.org/doc/guides/prog_guide/hash_lib.html DPDK Hash library] for its flow table. <tt>flow_ht_size</tt> specifies the size of the flow hash table for each GK instance.
+Gatekeeper uses the [http://dpdk.org/doc/guides/prog_guide/hash_lib.html DPDK Hash library] for its flow table. Each GK instance maintains its own flow table for flows that it has handled.
 
-==== Flow Table Full Scan Interval ====
+<tt>flow_ht_size</tt> specifies the size of the flow hash table for each GK instance.
 
-<tt>flow_table_full_scan_ms</tt>
+<tt>flow_table_full_scan_ms</tt> is the interval at which a complete scan of flow table occurs (in milliseconds). Each instance's flow table is pruned of expired entries periodically.
 
-The interval at which a complete scan of flow table occurs (in milliseconds). Each instance's flow table is pruned of expired entries periodically.
+==== LPM Table ====
 
-===LPM Table===
-This configuration is in <tt>lua/gk.lua</tt>.
+* <tt>max_num_ipv4_rules</tt> & <tt>max_num_ipv6_rules</tt>
+* <tt>num_ipv4_tbl8s</tt> & <tt>num_ipv6_tbl8s</tt>
+* <tt>max_num_ipv6_neighbors</tt>
+* <tt>max_num_ipv4_fib_entries</tt> & <tt>max_num_ipv6_fib_entries</tt>
 
-[http://dpdk.org/doc/guides/prog_guide/lpm_lib.html?highlight=lpm DPDK LPM library] implements the DIR-24-8 algorithm using two types of tables: (1) tbl24 is a table with 2^24 entries; (2) tbl8 is a table with 2^8 entries. To configure an LPM component instance, one needs to specify: (1) @max_rules: the maximum number of rules to support; (2) @number_tbl8s: the number of tbl8 tables.
-* <tt>max_num_ipv4_rules</tt>: the maximum number of rules to support for IPv4 LPM table
-* <tt>num_ipv4_tbl8s</tt>: the number of tbl8 tables for IPv4 LPM table
-* <tt>max_num_ipv6_rules</tt>: the maximum number of rules to support for IPv6 LPM table
-* <tt>num_ipv6_tbl8s</tt>: the number of tbl8 tables for IPv6 LPM table
-* <tt>max_num_ipv6_neighbors</tt>: the maximum number of neighbor entries for the LPM FIB
-* <tt>gk_max_num_ipv4_fib_entries</tt>: the maximum number of FIB entries for IPv4 LPM table
-* <tt>gk_max_num_ipv6_fib_entries</tt>: the maximum number of FIB entries for IPv6 LPM table
+For its global LPM table shared among the GK instances, Gatekeeper uses the [http://dpdk.org/doc/guides/prog_guide/lpm_lib.html?highlight=lpm DPDK LPM library]. This library implements the DIR-24-8 algorithm using two types of tables: (1) tbl24, a table with 2^24 entries; (2) tbl8, a table with 2^8 entries. To configure an LPM component instance, one needs to specify: (1) the maximum number of rules to support and (2) the number of tbl8 tables.
 
-=== Packet Retrieve/Transmit ===
-To configure the packet retrieve and transmit, one needs to tune the following parameters:
-* <tt>gk_max_pkt_burst_front</tt>: the maximum number of packets to retrieve
-* <tt>gk_max_pkt_burst_back</tt>: the maximum number of packets to transmit
+<tt>max_num_ipv4_rules</tt> and <tt>max_num_ipv6_rules</tt> represent the maximum number of rules to support for the IPv4 and IPv6 LPM tables, respectively.
 
-=== ICMP Ratelimit ===
-It's necessary to limit the number of ICMP replies per second to avoid the scenario where Gatekeepers are the source of the attack. Notice that the limit of ICMP is set per network interface. The ICMP ratelimit uses the token bucket algorithm. To configure the GK ICMP ratelimit, one needs to specify the following parameters:
-* <tt>front_icmp_msgs_per_sec</tt> and <tt>front_icmp_msgs_burst</tt>: the rate and burst size of the icmp messages for the front interface
-* <tt>back_icmp_msgs_per_sec</tt> and <tt>back_icmp_msgs_burst</tt>: the rate and burst size of the icmp messages for the back interface
+<tt>num_ipv4_tbl8s</tt> and <tt>num_ipv6_tbl8s</tt> represent the number of tbl8 tables used in the DIR-24-8 algorithm for the IPv4 and IPv6 LPM tables, respectively.
+
+<tt>max_num_ipv6_neighbors</tt> is the maximum number of neighbor entries for the IPv6 forwarding table. For IPv4, the address space is small enough that we can allocate enough room for all possible neighbors. For IPv6, the address space is too large; therefore, we specify the expected maximum size of this table in the configuration.
+
+<tt>max_num_ipv4_fib_entries</tt> and <tt>max_num_ipv6_fib_entries</tt> represent the maximum number of entries in the IPv4 and IPv6 forwarding tables, respectively.
+
+==== ICMP Rate Limiting ====
+
+* <tt>front_icmp_msgs_per_sec</tt> & <tt>front_icmp_msgs_burst</tt>
+* <tt>back_icmp_msgs_per_sec</tt> & <tt>back_icmp_msgs_burst</tt>
+
+It is necessary to limit the number of ICMP replies Gatekeeper issues per second to avoid a scenario where Gatekeeper servers are the source of an attack. We limit the rate of ICMP messages using the token bucket algorithm, and the limit is set per network interface.
+
+<tt>front_icmp_msgs_per_sec</tt> and <tt>front_icmp_msgs_burst</tt> represent the rate and burst size of the ICMP messages for the front interface, and <tt>back_icmp_msgs_per_sec</tt> and <tt>back_icmp_msgs_burst</tt> represent the rate and burst size of the ICMP messages for the back interface.
+
+==== Request Timeout ====
+
+<tt>request_timeout_sec</tt>
+
+The amount of time a flow's request to be granted can be considered before expiring. Unanswered requests that reach expiration can be pruned from a GK instance's flow table.
+
+==== Basic Measurement Interval ====
+
+<tt>basic_measurement_logging_ms</tt>
+
+The interval at which basic measurements of the GK instances are taken (in milliseconds). These measurements include the number of packets and bytes seen, requested, declined, granted, etc., and are written to the Gatekeeper log every interval.
 
 === Variables Unlikely to Change ===
 
