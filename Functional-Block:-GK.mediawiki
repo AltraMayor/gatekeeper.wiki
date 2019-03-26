@@ -127,3 +127,5 @@ The interval at which basic measurements of the GK instances are taken (in milli
 === Variables Unlikely to Change ===
 
 None.
+
+== Dynamic Configuration ==
