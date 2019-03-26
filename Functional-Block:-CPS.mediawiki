@@ -18,12 +18,6 @@ All static configuration variables can be configured in lua/cps.lua.
 
 These variables are likely to change from deployment-to-deployment based on the operator's preferences.
 
-==== Path of <tt>rte_kni</tt> Kernel Module ====
-
-<tt>kni_kmod_path</tt>
-
-The KNI mechanism in DPDK requires the support of a kernel module. The variable defines where in the filesystem the <tt>rte_kni.ko</tt> kernel module file is found. It should be an absolute (not relative) path.
-
 ==== Log Level ====
 
 <tt>log_level</tt>
@@ -105,3 +99,11 @@ Maximum number of Netlink route update packets from the routing daemon to serve 
 <tt>scan_interval_sec</tt>
 
 The time in seconds between scans of outstanding IP address resolution requests. We keep track of which IP address resolution requests the KNI has made, and occasionally scan this list to remove outstanding requests that were not answered. A reasonable value is 5.
+
+==== Path of <tt>rte_kni</tt> Kernel Module ====
+
+<tt>kni_kmod_path</tt>
+
+The KNI mechanism in DPDK requires the support of a kernel module. If not specified (default), the system automatically searches for the kernel module in <tt>/lib/modules/</tt>.
+
+If specified, this variable defines where in the filesystem the <tt>rte_kni.ko</tt> kernel module file is found. It should be an absolute (not relative) path, such as <tt>"/home/user/gatekeeper/dependencies/dpdk/build/kmod/rte_kni.ko"</tt>. Specifying a particular <tt>"rte_kni.ko"</tt> file in this way could be useful while working to port Gatekeeper to a newer version of DPDK or patching the file rte_kni.ko.
