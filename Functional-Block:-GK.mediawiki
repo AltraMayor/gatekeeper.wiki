@@ -1,4 +1,15 @@
-Each GK block processes a queue of packets. RSS guarantees that packets belonging to the same flow will be directed to the same queue. Therefore, each GK block can maintain a flow table without locks because each block is the single writer and reader of this table. Moreover, all the GK blocks will look up policy decisions in a global LPM table.
+The GK block can be considered the main component of Gatekeeper servers, as its task is to accept incoming packets, lookup policy decisions on those packets, and queue requests and granted packets for transmission to Grantor. It is in the data plane and can scale across multiple lcores.
+
+Each instance of the GK block listens on a separate queue and processes packets that arrive at that queue. We utilize RSS to distribute incoming packets among the GK instances. RSS also provides a guarantee that packets belonging to the same flow to the will be directed to the same queue. Therefore, each GK instance maintains a flow table without locks because each block is the only writer and reader of this table. However, all the GK instances look up policy decisions in a global LPM table.
+
+The basic algorithm of the GK block is to repeatedly load a set of packets from the front interface, and for each packet in the set do the following:
+
+* If the pair of source and destination addresses is in the flow table, proceed as the forwarding entry instructs (send request to Grantor, transmit packet according to some rate limit, or drop packet).
+* Otherwise, look up the destination address in the global LPM table.
+** If there is an entry for the destination, initialize an entry in the flow table. Proceed with the policy decision that the LPM entry instructs: send request to Grantor, transmit packet according to some rate limit, or drop packet.
+** Otherwise, drop the packet.
+
+This is the path that most packets will take. However, the GK block also forwards flows that have been configured by bypass the Gatekeeper algorithm, as well as forwarding packets from the back interface to the front interface.
 
 == Configuration ==
 
