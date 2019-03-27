@@ -54,6 +54,12 @@ Number of mailbox entries to keep in the cache for more efficient use of the mai
 
 Maximum number of entries to receive in a burst every time the mailbox is checked.
 
+==== Maximum Mailbox Submission Size ====
+
+<tt>mailbox_max_pkt_sub</tt>
+
+Maximum number of packets that the GK and GT blocks can submit to the LLS block at once.
+
 ==== Log Rate Limit Interval ====
 
 <tt>log_ratelimit_interval_ms</tt>
@@ -73,12 +79,6 @@ The number of entries per interval allowed to be logged. When the number of log 
 Maximum number of packets received in each burst on the front and back interfaces, respectively.
 
 The LLS block only receives bursts of packets directly from the interfaces when EtherType filters are available in hardware, since in that case ARP packets can be directly received. Otherwise, ARP packets are received through the LLS mailbox and these variables are not used. Note that ND packets are always received via the mailbox, since they can not be matched using EtherType or ntuple filters.
-
-==== Maximum Mailbox Submission Size ====
-
-<tt>mailbox_max_pkt_sub</tt>
-
-Maximum number of packets that the GK and GT blocks can submit to the LLS block at once.
 
 === Variables Unlikely to Change ===
 
