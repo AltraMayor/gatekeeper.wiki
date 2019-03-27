@@ -2,6 +2,14 @@ The Link Layer Support (LLS) block has the responsibility of handling all link l
 
 == Description ==
 
+Gatekeeper and Grantor servers need to map neighbor IPv4 and IPv6 addresses to their MAC addresses. Therefore, Gatekeeper and Grantor support the ARP and ND protocols.
+
+The LLS component works in an autonomous fashion. Instead of resolving IP addresses to MAC addresses on the demand, the LLS component receives all the IP addresses that the other components are interested in, and keep those maps updated. The LLS component keeps each entry of its map updated independent of the  lookup demand of the other components.
+
+The components that query LLS do not wait for a resolution if the map is not current; they simply drop the packet at hand. This behavior is essential because Gatekeeper and Grantor work under tight time constraints, so waiting for a resolution on the demand would disrupt the pipeline the packets.
+
+The LLS component is also responsible for functioning of the LACP protocol to allow link bandwidths to be aggregated.
+
 The LLS block is allocated one lcore in Gatekeeper.
 
 == Static Configuration ==
