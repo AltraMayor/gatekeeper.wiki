@@ -28,7 +28,7 @@ The log level for the LLS block. Can be set to any one of the following values: 
 
 Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
 
-Note: set to RTE_LOG_DEBUG to log every LLS entry when the cache is periodically scanned.
+Note: set to <tt>RTE_LOG_DEBUG</tt> to log every LLS entry when the cache is periodically scanned.
 
 === Variables to Change for Performance Reasons ===
 
