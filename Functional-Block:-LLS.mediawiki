@@ -1,3 +1,89 @@
-This page is a work in progress.
+The Link Layer Support (LLS) block has the responsibility of handling all link layer protocols and address resolution services. This includes resolving IP addresses to Ethernet addresses for all of the other functional blocks using ARP and ND.
 
-== Configuration ==
+== Description ==
+
+The LLS block is allocated one lcore in Gatekeeper.
+
+== Static Configuration ==
+
+All static configuration variables can be configured in lua/lls.lua.
+
+=== Variables to Change for Basic Operation ===
+
+These variables are likely to change from deployment-to-deployment based on the operator's preferences.
+
+==== Log Level ====
+
+<tt>log_level</tt>
+
+The log level for the LLS block. Can be set to any one of the following values: <tt>RTE_LOG_EMERG</tt>, <tt>RTE_LOG_ALERT</tt>, <tt>RTE_LOG_CRIT</tt>, <tt>RTE_LOG_ERR</tt>, <tt>RTE_LOG_WARNING</tt>, <tt>RTE_LOG_NOTICE</tt>, <tt>RTE_LOG_INFO</tt>, <tt>RTE_LOG_DEBUG</tt>.
+
+Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
+
+Note: set to RTE_LOG_DEBUG to log every LLS entry when the cache is periodically scanned.
+
+=== Variables to Change for Performance Reasons ===
+
+It is not crucial to change these variables, and they only need to be changed to fine tune the performance of Gatekeeper. Otherwise, the default values are likely fine.
+
+==== Mailbox Maximum Entries (Exponential) ====
+
+<tt>mailbox_max_entries_exp</tt>
+
+The log (base 2) of the maximum size of the LLS mailbox. For example, if the variable is set to 7, then room for 2^7 = 128 entries will be made in the mailbox.
+
+Also used to determine how many entries will ''actually'' be available for use in the mailbox, which for efficiency reasons is one less than the maximum size of the mailbox (127 in the example above).
+
+==== Mailbox Cache Size ====
+
+<tt>mailbox_mem_cache_size</tt>
+
+Number of mailbox entries to keep in the cache for more efficient use of the mailbox. Set to 0 to disable the cache of the memory pool for the mailbox.
+
+==== Mailbox Burst Size ====
+
+<tt>mailbox_burst_size</tt>
+
+Maximum number of entries to receive in a burst every time the mailbox is checked.
+
+==== Log Rate Limit Interval ====
+
+<tt>log_ratelimit_interval_ms</tt>
+
+The interval at which logs are rate limited (in milliseconds). For a given interval, only <tt>log_ratelimit_burst</tt> log entries are permitted. The count of entries is reset for each new interval.
+
+==== Log Rate Limit Burst ====
+
+<tt>log_ratelimit_burst</tt>
+
+The number of entries per interval allowed to be logged. When the number of log entries exceeds this limit in a given interval, the entries will be dropped.
+
+==== Interface Maximum Packet Burst (Front and Back) ====
+
+<tt>front_max_pkt_burst</tt> & <tt>back_max_pkt_burst</tt>
+
+Maximum number of packets received in each burst on the front and back interfaces, respectively.
+
+The LLS block only receives bursts of packets directly from the interfaces when EtherType filters are available in hardware, since in that case ARP packets can be directly received. Otherwise, ARP packets are received through the LLS mailbox and these variables are not used. Note that ND packets are always received via the mailbox, since they can not be matched using EtherType or ntuple filters.
+
+==== Maximum Mailbox Submission Size ====
+
+<tt>mailbox_max_pkt_sub</tt>
+
+Maximum number of packets that the GK and GT blocks can submit to the LLS block at once.
+
+=== Variables Unlikely to Change ===
+
+These variables likely only need to be changed under extreme circumstances or for deployment-specific reasons.
+
+==== Number of Cache Records ====
+
+<tt>max_num_cache_records</tt>
+
+The maximum number of entries that the address resolution caches (hash table) can hold. A reasonable value is 1024.
+
+==== Cache Scan Interval ====
+
+<tt>cache_scan_interval_sec</tt>
+
+The interval at which the LLS caches are scanned to mark entries as stale and to remove stale entries. A reasonable value is 10 seconds.
