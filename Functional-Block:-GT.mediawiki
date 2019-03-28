@@ -114,9 +114,12 @@ Moreover, to avoid attackers overflowing the request channel with fragments that
 
 ==== Policy Batching ====
 
-Policy decisions (from Grantor servers to Gatekeeper servers) should be batched to reduce the number of packets that Gatekeeper has to handle. The variable <tt>batch_interval</tt> represents the number of iterations of packets processed by each GT block before flushing all policy decision notification packets. Set to 1 to flush after every RX iteration.
+* <tt>batch_interval</tt>
+* <tt>max_ggu_notify_pkts</tt>
+<br>
+Policy decisions (from Grantor servers to Gatekeeper servers) are batched to reduce the number of packets that Gatekeeper has to handle. The variable <tt>batch_interval</tt> represents the number of iterations of packets processed by each GT block before flushing all policy decision notification packets. To flush after every receiving iteration, set to 1.
 
-Variable <tt>max_ggu_notify_pkts</tt> represents the maximum number of Gatekeeper servers for which to keep policy decision notification packet buffers.
+Policies are batched on a per-Gatekeeper server basis. <tt>max_ggu_notify_pkts</tt> represents the maximum number of Gatekeeper servers for which to keep policy decision notification packet buffers.
 
 === Variables Unlikely to Change ===
 
