@@ -32,11 +32,15 @@ The log level for the GT block. Can be set to any one of the following values: <
 
 Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
 
-==== Lua Policy File ====
+==== Lua Policy File and Directory ====
+
+<tt>lua_base_directory</tt>
+
+Path to the Lua base directory full of configuration files for Gatekeeper.
 
 <tt>lua_policy_file</tt>
 
-Path to a Lua file that represents the policy that Grantor will enforce. It should have a function <tt>lookup_policy(pkt_info, policy)</tt> that the GT block will invoke with parameters <tt>struct gt_packet_headers *pkt_info</tt> and <tt>struct ggu_policy *policy</tt>.
+Path appended to <tt>lua_base_directory</tt> that is a Lua file representing the policy that Grantor will enforce. This file should have a function <tt>lookup_policy(pkt_info, policy)</tt> that the GT block will invoke with parameters <tt>struct gt_packet_headers *pkt_info</tt> and <tt>struct ggu_policy *policy</tt>.
 
 === Variables to Change for Performance Reasons ===
 
@@ -112,7 +116,13 @@ Variable <tt>max_ggu_notify_pkts</tt> represents the maximum number of Gatekeepe
 
 === Variables Unlikely to Change ===
 
-None.
+These variables likely only need to be changed under extreme circumstances or for deployment-specific reasons.
+
+==== GGU Port Numbers ====
+
+<tt>ggu_src_port</tt> & <tt>ggu_dst_port</tt>
+
+These variables represent the UDP port numbers used in packets sent from Grantor to the GT-GK Unit. They essentially identify packets as being a part of the GGU protocol. They are typically set to <tt>0xA0A0</tt> and <tt>0xB0B0</tt> respectively, and must match the corresponding port numbers configured for the GGU block.
 
 == Dynamic Configuration ==
 
