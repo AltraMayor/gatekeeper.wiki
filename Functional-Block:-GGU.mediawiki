@@ -6,6 +6,8 @@ The GGU block is allocated one lcore in Gatekeeper.
 
 == Static Configuration ==
 
+All static configuration variables can be configured in <tt>lua/ggu.lua</tt>.
+
 === Variables to Change for Basic Operation ===
 
 These variables are likely to change from deployment-to-deployment based on the operator's preferences.
