@@ -156,19 +156,19 @@ int del_fib_entry(const char *ip_prefix, struct gk_config *gk_conf)
 * <tt>ip_prefix</tt> is an IP prefix specified in CIDR notation of the entry to delete
 * <tt>gk_conf</tt> is the context for the GK block currently running
 
-For examples, see `lua/examples/example_of_dynamic_config_request.lua`.
+For examples, see <tt>lua/examples/example_of_dynamic_config_request.lua</tt>.
 
 === Dumping a FIB ===
 
 The IPv4 and IPv6 forwarding tables can be separately dumped to the console by calling either `list_gk_fib4()` or `list_gk_fib6()`. They accept as parameters a GK configuration structure, a callback function that is invoked once for every entry in the forwarding table, and a accumulator string.
 
-For examples, see `lua/examples/example_of_dynamic_config_request.lua`.
+For examples, see <tt>lua/examples/example_of_dynamic_config_request.lua</tt>.
 
 === Dumping a Neighbor Table ===
 
 Similar to the FIB, the IPv4 and IPv6 neighbor tables can be separately dumped to the console by calling either `list_gk_neighbor4()` or `list_gk_neighbor6()`. They accept as parameters a GK configuration structure, a callback function that is invoked once for every entry in the neighbor table, and a accumulator string.
 
-For examples, see `lua/examples/example_of_dynamic_config_request.lua`.
+For examples, see <tt>lua/examples/example_of_dynamic_config_request.lua</tt>.
 
 === Flushing Entries from Flow Tables ===
 
@@ -185,4 +185,4 @@ int gk_flush_flow_table(const char *src_prefix,
 
 Each GK instance will prune its flow table of any entries whose source and destination IP address fall within these ranges.
 
-For examples, see `lua/examples/example_of_dynamic_config_request.lua`.
+For examples, see <tt>lua/examples/example_of_dynamic_config_request.lua</tt>.
