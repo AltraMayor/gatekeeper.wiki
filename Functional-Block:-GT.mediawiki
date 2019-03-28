@@ -92,11 +92,11 @@ The maximum number of neighbor entries for the IPv6 forwarding table. For IPv4, 
 
 ==== Fragmentation Table ====
 
-* <tt>frag_bucket_num</tt>: the number of buckets in the fragmentation table.
-* <tt>frag_bucket_entries</tt>: the number of entries per bucket. It should be a power of two.
-* <tt>frag_max_entries</tt>: the maximum number of entries that could be stored in the fragmentation table.
-* <tt>frag_max_flow_ttl_ms</tt>: the maximum TTL numbers are in ms.
-* <tt>frag_scan_timeout_ms</tt>: timeout for scanning the fragmentation table in ms.
+* <tt>frag_bucket_num</tt>
+* <tt>frag_bucket_entries</tt>
+* <tt>frag_max_entries</tt>
+* <tt>frag_max_flow_ttl_ms</tt>
+* <tt>frag_scan_timeout_ms</tt>
 <br>
 The GT instances may need to reassemble fragmented packets before making policy decisions. To do so, it utilizes the DPDK IP fragmentation and reassembly library, e.g., <tt>rte_ipv4_frag_reassemble_packet()</tt> for IPv4 packets and <tt>rte_ipv6_frag_reassemble_packet()</tt> for IPv6 packets.
 
@@ -108,7 +108,7 @@ Moreover, to avoid attackers overflowing the request channel with fragments that
 
 <tt>frag_max_entries</tt> is the maximum number of entries that could be stored in the fragmentation table.
 
-<tt>frag_max_flow_ttl_ms</tt> is the maximum TTL for each flow (in milliseconds).
+<tt>frag_max_flow_ttl_ms</tt> is the maximum TTL for each packet (in milliseconds).
 
 <tt>frag_scan_timeout_ms</tt> is the interval for scanning the entire fragmentation table (in millseconds). 
 
