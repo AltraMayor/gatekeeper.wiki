@@ -133,4 +133,4 @@ These variables represent the UDP port numbers used in packets sent from Grantor
 
 == Dynamic Configuration ==
 
-There are various ways to configure and inspect the GT block at runtime using Gatekeeper's dynamic configuration.
+=== Policy Update ===
