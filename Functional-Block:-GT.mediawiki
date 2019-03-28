@@ -10,7 +10,7 @@ Note that only request packets and granted packets with capabilities about to ex
 
 == Static Configuration ==
 
-To run the executable as a Gatekeeper server (as opposed to a Grantor server), then <tt>local gatekeeper_server</tt> in <tt>lua/main_config.lua</tt> should be set to <tt>false</tt>
+To run the executable as a Grantor server (as opposed to a Gatekeeper server), then <tt>local gatekeeper_server</tt> in <tt>lua/main_config.lua</tt> should be set to <tt>false</tt>
 
 All other static configuration variables can be configured in <tt>lua/gt.lua</tt>.
 
