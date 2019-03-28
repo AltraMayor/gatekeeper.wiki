@@ -1,4 +1,4 @@
-The GK block can be considered the main component of Gatekeeper servers, as its task is to accept incoming packets, lookup policy decisions on those packets, and queue requests and granted packets for transmission to Grantor. It is in the data plane and can scale across multiple lcores.
+The Gatekeeper (GK) block can be considered the main component of Gatekeeper servers, as its task is to accept incoming packets, lookup policy decisions on those packets, and queue requests and granted packets for transmission to Grantor. It is in the data plane and can scale across multiple lcores.  It only runs when the Gatekeeper executable is being run as a Gatekeeper server (as opposed to a Grantor Server).
 
 == Description ==
 
