@@ -12,7 +12,7 @@ The CPS block is allocated one lcore in Gatekeeper.
 
 == Static Configuration ==
 
-All static configuration variables can be configured in lua/cps.lua.
+All static configuration variables can be configured in <tt>lua/cps.lua</tt>.
 
 === Variables to Change for Basic Operation ===
 
