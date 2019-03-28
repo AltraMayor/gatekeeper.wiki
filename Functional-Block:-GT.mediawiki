@@ -1,14 +1,90 @@
-The GT blocks are running on Grantor servers, which centralize the interpretation of the policy that Gatekeeper servers enforce at Vantage Points. The policy, which is defined by a Lua script, decides which capabilities to grant or decline, the maximum receiving rate of the granted capabilities, and when each decision expires (i.e. a decision is a granted, or a declined capability). The policies are in Lua files lua/policy.lua and lua/policylib.lua.
+The Grantor (GT) block can be considered the main component of Grantor servers, as its task is to accept incoming packets from Gatekeeper servers, issue policy decisions for requests, and forward granted packets to their ultimate destination. It is in the data plane and can scale across multiple lcores. It only runs when the Gatekeeper executable is being run as a Grantor server (as opposed to a Gatekeeper Server).
 
-Note that, only request packets and priority packets with capabilities (around 5% of the whole traffic a Grantor server receives) about to expire go through a policy decision. The bulk of the traffic that Grantor servers receive are priority packets with non-expiring capabilities. Grantor servers handle these packets simply decapsulating and transmitting them. The GT block is the block that implements Grantor’s core functions.
+== Description ==
+
+The role of Grantor servers is to centralize the interpretation of the policy that Gatekeeper servers enforce at vantage points. The policy, which is defined by a Lua script, decides which capabilities to grant or decline, the maximum receiving rate of the granted capabilities, and when each decision expires. 
+
+An example policy is in <tt>lua/examples/policy.lua</tt>.
+
+Note that only request packets and granted packets with capabilities about to expire go through a policy decision. The bulk of the traffic that Grantor servers receive are granted packets with non-expiring capabilities. Grantor servers handle these packets simply decapsulating and transmitting them to the ultimate destination. The GT block is the block that implements Grantor’s core functions.
 
 == Static Configuration ==
 
-All static configuration variables can be configured in lua/gt.lua.
+To run the executable as a Gatekeeper server (as opposed to a Grantor server), then <tt>local gatekeeper_server</tt> in <tt>lua/main_config.lua</tt> should be set to <tt>false</tt>
+
+All other static configuration variables can be configured in <tt>lua/gt.lua</tt>.
 
 === Variables to Change for Basic Operation ===
 
 These variables are likely to change from deployment-to-deployment based on the operator's preferences.
+
+==== Number of lcores ====
+
+<tt>n_lcores</tt>
+
+The number of GT instances to run in parallel.
+
+==== Log Level ====
+
+<tt>log_level</tt>
+
+The log level for the GT block. Can be set to any one of the following values: <tt>RTE_LOG_EMERG</tt>, <tt>RTE_LOG_ALERT</tt>, <tt>RTE_LOG_CRIT</tt>, <tt>RTE_LOG_ERR</tt>, <tt>RTE_LOG_WARNING</tt>, <tt>RTE_LOG_NOTICE</tt>, <tt>RTE_LOG_INFO</tt>, <tt>RTE_LOG_DEBUG</tt>.
+
+Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
+
+==== Lua Policy File ====
+
+<tt>lua_policy_file</tt>
+
+Path to a Lua file that represents the policy that Grantor will enforce. It should have a function <tt>lookup_policy(pkt_info, policy)</tt> that the GT block will invoke with parameters <tt>struct gt_packet_headers *pkt_info</tt> and <tt>struct ggu_policy *policy</tt>.
+
+=== Variables to Change for Performance Reasons ===
+
+It is not crucial to change these variables, and they only need to be changed to fine tune the performance of Gatekeeper. Otherwise, the default values are likely fine.
+
+==== Mailbox Maximum Entries (Exponential) ====
+
+<tt>mailbox_max_entries_exp</tt>
+
+The log (base 2) of the maximum size of the GT mailbox. For example, if the variable is set to 7, then room for 2^7 = 128 entries will be made in the mailbox.
+
+Also used to determine how many entries will ''actually'' be available for use in the mailbox, which for efficiency reasons is one less than the maximum size of the mailbox (127 in the example above).
+
+==== Mailbox Cache Size ====
+
+<tt>mailbox_mem_cache_size</tt>
+
+Number of mailbox entries to keep in the cache for more efficient use of the mailbox. Set to 0 to disable the cache of the memory pool for the mailbox.
+
+==== Mailbox Burst Size ====
+
+<tt>mailbox_burst_size</tt>
+
+Maximum number of entries to receive in a burst every time the mailbox is checked.
+
+==== Log Rate Limit Interval ====
+
+<tt>log_ratelimit_interval_ms</tt>
+
+The interval at which logs are rate limited (in milliseconds). For a given interval, only <tt>log_ratelimit_burst</tt> log entries are permitted. The count of entries is reset for each new interval.
+
+==== Log Rate Limit Burst ====
+
+<tt>log_ratelimit_burst</tt>
+
+The number of entries per interval allowed to be logged. When the number of log entries exceeds this limit in a given interval, the entries will be dropped.
+
+==== Interface Maximum Packet Burst ====
+
+<tt>max_pkt_burst</tt>
+
+Maximum number of packets received in each burst on the front interface. Grantor servers only receive packets on the front interface.
+
+==== Maximum Number of IPv6 Neighbors ====
+
+<tt>max_num_ipv6_neighbors</tt>
+
+The maximum number of neighbor entries for the IPv6 forwarding table. For IPv4, the address space is small enough that we can allocate enough room for all possible neighbors. For IPv6, the address space is too large; therefore, we specify the expected maximum size of this table in the configuration.
 
 ==== GGU Packets ====
 
@@ -34,24 +110,10 @@ Policy decisions (from Grantor servers to Gatekeeper servers) should be batched 
 
 Variable <tt>max_ggu_notify_pkts</tt> represents the maximum number of Gatekeeper servers for which to keep policy decision notification packet buffers.
 
-==== Policy Files ====
+=== Variables Unlikely to Change ===
 
-To setup the GT Lua states, one needs to specify: <tt>lua_base_directory</tt> is the base directory of the Lua policies; <tt>lua_policy_file</tt> is the Lua policy configuration file for Grantor.
+None.
 
-==== Log Level ====
+== Dynamic Configuration ==
 
-The log level can be set to any one of the following values: <tt>RTE_LOG_EMERG</tt>, <tt>RTE_LOG_ALERT</tt>, <tt>RTE_LOG_CRIT</tt>, <tt>RTE_LOG_ERR</tt>, <tt>RTE_LOG_WARNING</tt>, <tt>RTE_LOG_NOTICE</tt>, <tt>RTE_LOG_INFO</tt>, <tt>RTE_LOG_DEBUG</tt>.
-
-Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
-
-==== Log Ratelimit ====
-
-Variable <tt>log_ratelimit_interval_ms</tt> defines log ratelimit interval in ms for GT blocks, and variable <tt>log_ratelimit_burst</tt> defines log ratelimit burst size for GT blocks.
-
-==== Mailbox Maximum Entries (Exponential) ====
-
-==== Mailbox Cache Size ====
-
-==== Mailbox Burst Size ====
-
-==== Packet Burst Size ====
+There are various ways to configure and inspect the GT block at runtime using Gatekeeper's dynamic configuration.
