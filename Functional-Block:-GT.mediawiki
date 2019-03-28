@@ -90,23 +90,27 @@ Maximum number of packets received in each burst on the front interface. Grantor
 
 The maximum number of neighbor entries for the IPv6 forwarding table. For IPv4, the address space is small enough that we can allocate enough room for all possible neighbors. For IPv6, the address space is too large; therefore, we specify the expected maximum size of this table in the configuration.
 
-==== GGU Packets ====
-
-Once the GT blocks make decisions on requests from Gatekeeper servers, GT blocks send out GGU packets to notify Gatekeeper servers about the decisions. As GGU packets are based on UDP, and one can identify the GGU packets based on the user specified pair of UDP port numbers. The two variables <tt>ggu_src_port</tt> and <tt>ggu_dst_port</tt> represents the UDP source and destination port numbers for GGU. Note that, these two variables should match the configuration in [https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-GGU#GGU_Packets GGU block].
-
 ==== Fragmentation Table ====
 
-The GT blocks reassemble fragmented packets before making a policy decision. It utilizes DPDK IP Fragmentation and Reassembly Library, e.g., <tt>rte_ipv4_frag_reassemble_packet()</tt> for IPv4 packets and <tt>rte_ipv6_frag_reassemble_packet()</tt> for IPv6 packets.
-
-Moreover, to avoid attackers overflowing the request channel with fragments that never complete, flows associated with fragments that have to be discarded before being fully assembled will be punished.
-
-The following variables should be configured:
-
-* <tt>frag_scan_timeout_ms</tt>: timeout for scanning the fragmentation table in ms.
 * <tt>frag_bucket_num</tt>: the number of buckets in the fragmentation table.
 * <tt>frag_bucket_entries</tt>: the number of entries per bucket. It should be a power of two.
 * <tt>frag_max_entries</tt>: the maximum number of entries that could be stored in the fragmentation table.
 * <tt>frag_max_flow_ttl_ms</tt>: the maximum TTL numbers are in ms.
+* <tt>frag_scan_timeout_ms</tt>: timeout for scanning the fragmentation table in ms.
+<br>
+The GT instances may need to reassemble fragmented packets before making policy decisions. To do so, it utilizes the DPDK IP fragmentation and reassembly library, e.g., <tt>rte_ipv4_frag_reassemble_packet()</tt> for IPv4 packets and <tt>rte_ipv6_frag_reassemble_packet()</tt> for IPv6 packets.
+
+Moreover, to avoid attackers overflowing the request channel with fragments that never complete, flows associated with fragments that have to be discarded before being fully assembled are punished.
+
+<tt>frag_bucket_num</tt> is the number of buckets in the fragmentation table.
+
+<tt>frag_bucket_entries</tt> is the number of entries per bucket. It should be a power of two.
+
+<tt>frag_max_entries</tt> is the maximum number of entries that could be stored in the fragmentation table.
+
+<tt>frag_max_flow_ttl_ms</tt> is the maximum TTL for each flow (in milliseconds).
+
+<tt>frag_scan_timeout_ms</tt> is the interval for scanning the entire fragmentation table (in millseconds). 
 
 ==== Policy Batching ====
 
