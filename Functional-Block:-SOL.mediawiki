@@ -71,3 +71,19 @@ Bandwidth limit for the priority queue of requests, specified as a fraction of t
 === Variables Unlikely to Change ===
 
 These variables likely only need to be changed under extreme circumstances or for deployment-specific reasons.
+
+==== Token Bucket ====
+
+<tt>tb_rate_approx_err</tt>
+
+The precision for the rational number approximation that represents the number of cycles per byte. This metric is used in the token bucket algorithm to maintain credits used toward the request channel's bandwidth. A reasonable value is 1e-7.
+
+==== Request Channel Bandwidth ====
+
+<tt>req_channel_bw_mbps</tt>
+
+The bandwidth allocated to the request channel (in megabits per second).
+
+Typically, the request channel bandwidth is calculated by multiplying the back interface's capacity by <tt>req_bw_rate</tt>. However, in some cases (such as is the case with the Amazon ENA), the Solicitor block cannot read the back interface's available bandwidth. In that case, the request channel bandwidth should be calculated by the operator.                                                     
+
+If not needed, it should be set to 0.
