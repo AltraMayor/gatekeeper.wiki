@@ -12,3 +12,40 @@ After enqueueing a set of requests into the priority queue, the Solicitor block 
 
 == Configuration ==
 
+=== Static Configuration ===
+
+All static configuration variables can be configured in <tt>lua/sol.lua</tt>.
+
+=== Variables to Change for Basic Operation ===
+
+These variables are likely to change from deployment-to-deployment based on the operator's preferences.
+
+==== Log Level ====
+
+<tt>log_level</tt>
+
+The log level for the SOL block. Can be set to any one of the following values: <tt>RTE_LOG_EMERG</tt>, <tt>RTE_LOG_ALERT</tt>, <tt>RTE_LOG_CRIT</tt>, <tt>RTE_LOG_ERR</tt>, <tt>RTE_LOG_WARNING</tt>, <tt>RTE_LOG_NOTICE</tt>, <tt>RTE_LOG_INFO</tt>, <tt>RTE_LOG_DEBUG</tt>.
+
+Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
+
+=== Variables to Change for Performance Reasons ===
+
+It is not crucial to change these variables, and they only need to be changed to fine tune the performance of Gatekeeper. Otherwise, the default values are likely fine.
+
+==== Mailbox Cache Size ====
+
+<tt>mailbox_mem_cache_size</tt>
+
+Number of mailbox entries to keep in the cache for more efficient use of the mailbox. Set to 0 to disable the cache of the memory pool for the mailbox.
+
+==== Log Rate Limit Interval ====
+
+<tt>log_ratelimit_interval_ms</tt>
+
+The interval at which logs are rate limited (in milliseconds). For a given interval, only <tt>log_ratelimit_burst</tt> log entries are permitted. The count of entries is reset for each new interval.
+
+==== Log Rate Limit Burst ====
+
+<tt>log_ratelimit_burst</tt>
+
+The number of entries per interval allowed to be logged. When the number of log entries exceeds this limit in a given interval, the entries will be dropped.
