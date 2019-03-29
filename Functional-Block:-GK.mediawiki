@@ -144,7 +144,7 @@ int add_fib_entry(const char *prefix, const char *gt_ip, const char *gw_ip,
 * <tt>prefix</tt> is an IP prefix specified in CIDR notation of the entry to add
 * <tt>gt_ip</tt> is the IP address of the Grantor server to forward packets in this prefix to (if applicable)
 * <tt>gw_ip</tt> is the IP address of the gateway through which packets in this prefix should be forwarded (if applicable)
-* <tt>action</tt> is one of `GK_FWD_GRANTOR`, `GK_FWD_GATEWAY_FRONT_NET`, `GK_FWD_GATEWAY_BACK_NET`, or `GK_DROP` to indicate that flows from this prefix should be forwarded to a Grantor server, forwarded to a destination in the front or back network through a gateway, or dropped, respectively
+* <tt>action</tt> is one of <tt>GK_FWD_GRANTOR</tt>, <tt>GK_FWD_GATEWAY_FRONT_NET</tt>, <tt>GK_FWD_GATEWAY_BACK_NET</tt>, or <tt>GK_DROP</tt> to indicate that flows from this prefix should be forwarded to a Grantor server, forwarded to a destination in the front or back network through a gateway, or dropped, respectively
 * <tt>gk_conf</tt> is the context for the GK block currently running
 
 FIB entries can also be deleted through the dynamic configuration by calling:
