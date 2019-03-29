@@ -95,3 +95,11 @@ The maximum number of entries that the address resolution caches (hash table) ca
 <tt>cache_scan_interval_sec</tt>
 
 The interval at which the LLS caches are scanned to mark entries as stale and to remove stale entries. A reasonable value is 10 seconds.
+
+== Dynamic Configuration ==
+
+=== Dumping a Cache ===
+
+The ARP and ND caches can be separately dumped to the console by calling either <tt>list_lls_arp()</tt> or <tt>list_lls_nd()</tt>. They accept as parameters an LLS configuration structure, a callback function that is invoked once for every entry in the cache, and a accumulator string.
+
+For examples, see <tt>lua/examples/example_of_dynamic_config_request.lua</tt>.
