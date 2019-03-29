@@ -49,3 +49,25 @@ The interval at which logs are rate limited (in milliseconds). For a given inter
 <tt>log_ratelimit_burst</tt>
 
 The number of entries per interval allowed to be logged. When the number of log entries exceeds this limit in a given interval, the entries will be dropped.
+
+==== Priority Queue Maximum Length ====
+
+<tt>pri_req_max_len</tt>
+
+Maximum length of the priority queue for requests. When the priority queue is full and an additional request is made, the lowest priority request will be dropped. If the new request is the lowest priority, then is dropped.
+
+==== Request Channel Bandwidth Rate ====
+
+<tt>req_bw_rate</tt>
+
+Bandwidth limit for the priority queue of requests, specified as a fraction of the link capacity.
+
+==== Priority Queue Maximum Packet Bursts ====
+
+<tt>enq_burst_size</tt> & <tt>deq_burst_size</tt>
+
+<tt>enq_burst_size</tt> is the maximum number of requests enqueued into the Solicitor block's priority queue at one time. <tt>deq_burst_size</tt> is the maximum number of requests dequeued from the priority queue at once; it will be fewer for each iteration if there are not that many requests available in the queue or if the request channel bandwidth has been exhausted.
+
+=== Variables Unlikely to Change ===
+
+These variables likely only need to be changed under extreme circumstances or for deployment-specific reasons.
