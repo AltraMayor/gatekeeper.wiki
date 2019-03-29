@@ -160,13 +160,13 @@ For examples, see <tt>lua/examples/example_of_dynamic_config_request.lua</tt>.
 
 === Dumping a FIB ===
 
-The IPv4 and IPv6 forwarding tables can be separately dumped to the console by calling either `list_gk_fib4()` or `list_gk_fib6()`. They accept as parameters a GK configuration structure, a callback function that is invoked once for every entry in the forwarding table, and a accumulator string.
+The IPv4 and IPv6 forwarding tables can be separately dumped to the console by calling either <tt>list_gk_fib4()</tt> or <tt>list_gk_fib6()</tt>. They accept as parameters a GK configuration structure, a callback function that is invoked once for every entry in the forwarding table, and a accumulator string.
 
 For examples, see <tt>lua/examples/example_of_dynamic_config_request.lua</tt>.
 
 === Dumping a Neighbor Table ===
 
-Similar to the FIB, the IPv4 and IPv6 neighbor tables can be separately dumped to the console by calling either `list_gk_neighbor4()` or `list_gk_neighbor6()`. They accept as parameters a GK configuration structure, a callback function that is invoked once for every entry in the neighbor table, and a accumulator string.
+Similar to the FIB, the IPv4 and IPv6 neighbor tables can be separately dumped to the console by calling either <tt>list_gk_neighbor4()</tt> or <tt>list_gk_neighbor6()</tt>. They accept as parameters a GK configuration structure, a callback function that is invoked once for every entry in the neighbor table, and a accumulator string.
 
 For examples, see <tt>lua/examples/example_of_dynamic_config_request.lua</tt>.
 
