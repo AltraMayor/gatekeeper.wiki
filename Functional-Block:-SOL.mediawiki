@@ -72,7 +72,7 @@ Bandwidth limit for the priority queue of requests, specified as a fraction of t
 
 These variables likely only need to be changed under extreme circumstances or for deployment-specific reasons.
 
-==== Token Bucket ====
+==== Token Bucket Approximation Precision ====
 
 <tt>tb_rate_approx_err</tt>
 
