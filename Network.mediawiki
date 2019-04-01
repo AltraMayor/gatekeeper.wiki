@@ -123,7 +123,7 @@ A reasonable value is 5.
 
 <tt>front_ipv6_default_hop_limits</tt> & <tt>back_ipv6_default_hop_limits</tt>
 
-The maximum lifetime of a packet in terms of the number of hops, specified by the "Hop Limit" field in IPv6. It is decremented by 1 by each node that forwards the packet. The packet is discarded if the Hop Limit field is decremented to zero.
+The maximum lifetime of a packet in terms of the number of hops, specified by the "Hop Limit" field in IPv6. It is decremented by 1 by each node that forwards the packet. The packet is discarded if the Hop Limit field is decremented to zero. A reasonable value is 255.
 
 This value is used for packets encapsulated by Gatekeeper in an IPv6 header and sent to Grantor. It is also used for IPv6 policy notification packets that are sent from Grantor to Gatekeeper.
 
@@ -131,4 +131,4 @@ This value is used for packets encapsulated by Gatekeeper in an IPv6 header and 
 
 <tt>rotate_log_interval_sec</tt>
 
-The interval at which the Gatekeeper log is rotated (in seconds).
+The interval at which the Gatekeeper log is rotated (in seconds). A reasonable value is 3600 (1 hour).
