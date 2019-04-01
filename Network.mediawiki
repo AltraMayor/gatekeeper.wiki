@@ -26,10 +26,6 @@ The log level for network-related logs. Can be set to any one of the following v
 
 Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
 
-=== Variables to Change for Performance Reasons ===
-
-It is not crucial to change these variables, and they only need to be changed to fine tune the performance of Gatekeeper. Otherwise, the default values are likely fine.
-
 ==== Ports ====
 
 <tt>front_ports</tt> & <tt>back_ports</tt>
@@ -65,12 +61,74 @@ Can be set to any one of the following values: <tt>BONDING_MODE_ROUND_ROBIN</tt>
 
 The [https://en.wikipedia.org/wiki/IEEE_802.1Q 802.1q VLAN tag] applied to egress traffic on the front and back interfaces, respectively.
 
-Each interface can have a 12-bit VLAN tag (<tt>{front,back}_vlan_tag</tt>) applied to all egress traffic if <tt>{front,back}_vlan_insert</tt> is set to <tt>true</tt>. If set to <tt>false</tt>, no tag is applied.
+Each interface can have a 12-bit VLAN tag <tt>{front,back}_vlan_tag</tt> applied to all egress traffic if <tt>{front,back}_vlan_insert</tt> is set to <tt>true</tt>. If set to <tt>false</tt>, no tag is applied.
 
 ==== Maximum Transmission Unit ====
 
+<tt>front_mtu</tt> & <tt>back_mtu</tt>
 
+The MTU of the front and back interface, respectively.
+
+Since Gatekeeper encapsulates packets sent to Grantor with a 20 byte outer IP header, the back interface's MTU should be set higher than the front interface if possible.
+
+=== Variables to Change for Performance Reasons ===
+
+It is not crucial to change these variables, and they only need to be changed to fine tune the performance of Gatekeeper. Otherwise, the default values are likely fine.
+
+==== ARP and ND Cache Timeouts ====
+
+* <tt>front_arp_cache_timeout_sec</tt> & <tt>back_arp_cache_timeout_sec</tt>
+* <tt>front_nd_cache_timeout_sec</tt> & <tt>back_nd_cache_timeout_sec</tt>
+
+The ARP and ND cache timeouts for the front and back interfaces, respectively.
+
+The ARP and ND (IPv6 Neighbor Discovery Protocol) caches hold entries that map IP addresses to Ethernet addresses. These caches are occasionally scanned and their entries are marked as stale if their resolution has passed a certain timeout value. A reasonable value is 7200 seconds (2 hours).
+
+==== RX and TX Descriptors ====
+
+* <tt>front_num_rx_desc</tt> & <tt>back_num_rx_desc</tt>
+* <tt>front_num_tx_desc</tt> & <tt>back_num_tx_desc</tt>
+
+The number of receive and transmit descriptors for the front and back interfaces, respectively.
+
+A larger queue size can mitigate bursty behavior, but can also increase pressure on the memory caches and can lead to lower performance.                                                         
+
+Gatekeeper servers are expected to transmit much fewer packets than they receive, while Grantor servers are expected to transmit about as many packets as they receive. 
 
 === Variables Unlikely to Change ===
 
 These variables likely only need to be changed under extreme circumstances or for deployment-specific reasons.
+
+==== Guaranteed Random Entropy ====
+
+<tt>guarantee_random_entropy</tt>
+
+In Linux, using <tt>/dev/random</tt> may require waiting for the result as it uses the so-called entropy pool, where random data may not immediately be available. In contrast, <tt>/dev/urandom</tt> returns as many bytes as the user requested and thus it is sometimes less random than <tt>/dev/random</tt>.
+
+The <tt>flags</tt> parameter in <tt>getrandom()</tt> will alter the behavior of the call. In the case where <tt>flags == 0</tt>, <tt>getrandom()</tt> will block until the <tt>/dev/urandom</tt> pool has been initialized. Alternatively, the <tt>GRND_RANDOM</tt> flag bit can be used to switch to the <tt>/dev/random</tt> pool, subject to the entropy requirements of that pool.
+
+<tt>guarantee_random_entropy</tt> is used to decide if flag <tt>GRND_RANDOM</tt> should be passed to calls of <tt>getrandom(2)</tt>. If set to 0, <tt>GRND_RANDOM</tt> will not be used. Otherwise, it will be. This is relevant for production environments to guarantee entropy while machines are booting up.
+
+==== Number of Attempts to Get Link ====
+
+<tt>num_attempts_link_get</tt>
+
+The number of attempts to wait for each interface to come up.
+
+Gatekeeper waits for each interface to come up before continuing by calling <tt>rte_eth_link_get()</tt> and checking its status. This is especially useful for bonded ports where the slaves must be activated after starting the bonded device. The slaves are activated on a timer, so it may take a few seconds. Once the link comes up, the device is ready for full speed RX/TX. Gatekeeper checks whether a link comes up every 1 second.
+
+A reasonable value is 5.
+
+==== IPv6 Hop Limits ====
+
+<tt>front_ipv6_default_hop_limits</tt> & <tt>back_ipv6_default_hop_limits</tt>
+
+The maximum lifetime of a packet in terms of the number of hops, specified by the "Hop Limit" field in IPv6. It is decremented by 1 by each node that forwards the packet. The packet is discarded if the Hop Limit field is decremented to zero.
+
+This value is used for packets encapsulated by Gatekeeper in an IPv6 header and sent to Grantor. It is also used for IPv6 policy notification packets that are sent from Grantor to Gatekeeper.
+
+==== Log Rotation Interval ====
+
+<tt>rotate_log_interval_sec</tt>
+
+The interval at which the Gatekeeper log is rotated (in seconds).
