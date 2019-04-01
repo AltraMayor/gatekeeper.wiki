@@ -6,8 +6,71 @@ The network configuration allows users to fully specify the Gatekeeper interface
 
 Gatekeeper servers have a front and a back interface. The front interface announces routes via BGP to peers in the vantage point, and accepts incoming traffic on behalf of the protected destination. It then forwards traffic through the back interface, either to a Grantor server, to a gateway to be delivered to another network, or to a neighbor in the same network.
 
-Grantor servers have only a front interface. They accept packets from Gatekeeper servers on the front interface, and for granted packets, they transmit them back through the front interface to the ultimate destination.
+Grantor servers have only a front interface. They accept packets from Gatekeeper servers on the front interface, and for granted packets, they transmit them back through the front interface to the ultimate destination. When run as a Grantor server, any configuration done for the back interface is ignored.
 
 The network configuration allows users to specify other options on Gatekeeper interfaces, such as a VLAN tag, the MTU, and a bonding mode (when more than one port is used to compose a single Gatekeeper interface).
 
-== Configuration ==
+== Static Configuration ==
+
+All static configuration variables can be configured in <tt>lua/cps.lua</tt>.
+
+=== Variables to Change for Basic Operation ===
+
+These variables are likely to change from deployment-to-deployment based on the operator's preferences.
+
+==== Log Level ====
+
+<tt>log_level</tt>
+
+The log level for network-related logs. Can be set to any one of the following values: <tt>RTE_LOG_EMERG</tt>, <tt>RTE_LOG_ALERT</tt>, <tt>RTE_LOG_CRIT</tt>, <tt>RTE_LOG_ERR</tt>, <tt>RTE_LOG_WARNING</tt>, <tt>RTE_LOG_NOTICE</tt>, <tt>RTE_LOG_INFO</tt>, <tt>RTE_LOG_DEBUG</tt>.
+
+Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
+
+=== Variables to Change for Performance Reasons ===
+
+It is not crucial to change these variables, and they only need to be changed to fine tune the performance of Gatekeeper. Otherwise, the default values are likely fine.
+
+==== Ports ====
+
+<tt>front_ports</tt> & <tt>back_ports</tt>
+
+A comma-separated string array of interface names to compose the front and back Gatekeeper interfaces, respectively.
+
+Each interface name in the array is used as an index into the interface map specified by <tt>if_map.lua</tt>, which maps interface names to PCI addresses for use in DPDK. Therefore, to use an interface name in these arrays, it needs to have a mapping in <tt>if_map.lua</tt>.
+
+When more than one port is specified for an interface, the ports are bonded together. See the bonding mode parameters below for more information.
+
+==== IP addresses ====
+
+<tt>front_ips</tt> & <tt>back_ips</tt>
+
+A comma-separated string array of IP addresses for the front and back interfaces, respectively.
+
+Each Gatekeeper interface should have at least one IP address. It can have at most one IPv4 address and at most one IPv6 address.
+
+==== Bonding Mode ====
+
+<tt>front_bonding_mode</tt> & <tt>back_bonding_mode</tt>
+
+The bonding mode for the front and back ports (when applicable), respectively.
+
+When more than one port is specified in <tt>front_ports</tt> or <tt>back_ports</tt>, the ports are bonded together using the [https://doc.dpdk.org/guides/prog_guide/link_bonding_poll_mode_drv_lib.html DPDK bonding library]. When ports are bonded together, a bonding mode is specified to determine how the ports function together. For example, round robin mode provides load balancing across all component ports.
+
+Can be set to any one of the following values: <tt>BONDING_MODE_ROUND_ROBIN</tt>,<tt>BONDING_MODE_ACTIVE_BACKUP</tt>, <tt>BONDING_MODE_BALANCE</tt>, <tt>BONDING_MODE_BROADCAST</tt>, <tt>BONDING_MODE_8023AD</tt>, <tt>BONDING_MODE_TLB</tt>, <tt>BONDING_MODE_ALB</tt>.
+
+==== VLAN Tagging ====
+
+* <tt>front_vlan_tag</tt> & <tt>back_vlan_tag</tt>
+* <tt>front_vlan_insert</tt> & <tt>back_vlan_insert</tt>
+
+The [https://en.wikipedia.org/wiki/IEEE_802.1Q 802.1q VLAN tag] applied to egress traffic on the front and back interfaces, respectively.
+
+Each interface can have a 12-bit VLAN tag (<tt>{front,back}_vlan_tag</tt>) applied to all egress traffic if <tt>{front,back}_vlan_insert</tt> is set to <tt>true</tt>. If set to <tt>false</tt>, no tag is applied.
+
+==== Maximum Transmission Unit ====
+
+
+
+=== Variables Unlikely to Change ===
+
+These variables likely only need to be changed under extreme circumstances or for deployment-specific reasons.
