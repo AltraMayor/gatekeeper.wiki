@@ -1,16 +1,18 @@
+This page presents an overview of the Gatekeeper architecture and system.
+
 == Architecture Overview ==
 
 === Gatekeeper servers ===
 
-Gatekeeper servers are the servers allocated at Vantage Points, and that enforce policies.
+Gatekeeper servers are the servers allocated at Vantage Points. They announce routes to the protected prefixes in the destination and enforce the policies specified by Grantor servers on flows. These policies may be to drop packets or rate limit flows.
 
 === Grantor servers ===
 
-Grantor servers are the servers allocated close to the datacenter of the protected customer, and that make policy decisions and decapsulate the granted packets.
+Grantor servers are the servers allocated close to the protected destinations. They make policy decisions according to the Lua policy specified by the operator, and forward granted packets to their ultimate destinations.
 
 === Vantage Points ===
 
-Internet exchanges (IXes), some cloud providers, and peering links are examples of vantage points.
+Points at which Gatekeeper servers are deployed, such as Internet exchange points (IXPs), some cloud providers, and peering links.
 
 == System Overview ==
 
@@ -31,3 +33,5 @@ Some other useful information when choosing how to deploy Gatekeeper and set up 
 * [[Setup User Permissions]]
 
 === Configuring ===
+
+''Main article: [[Configuration]]''
