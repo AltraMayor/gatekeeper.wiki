@@ -12,11 +12,11 @@ Once the environment is setup, follow the instructions in the [https://github.co
 
 == Configuring Gatekeeper ==
 
-For more details about how to configure Gatekeeper before it runs and at runtime, check out the [[Configuring-Gatekeeper|Configuring Gatekeeper]] page.
+For more details about how to configure Gatekeeper before it runs and at runtime, see the [[Configuration]] page.
 
 == Debugging Gatekeeper ==
 
-To generate packets from an interface bound to a DPDK-compatible driver and to debug Gatekeeper, we recommended the tips on our [[Debugging-Gatekeeper|Debugging Gatekeeper]] page.
+To generate packets from an interface bound to a DPDK-compatible driver and to debug Gatekeeper, we recommended the tips on our [[Tips for Debugging]] page.
 
 == Testing Gatekeeper DoS Defense Algorithms ==
 
