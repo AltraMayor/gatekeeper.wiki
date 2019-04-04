@@ -28,6 +28,6 @@ Some other useful information when choosing what hardware to use for Gatekeeper 
 
 * [[Hardware Requirements]]
 * [[Supported Hardware]]
-* [[Setup user permissions]]
+* [[Setup User Permissions]]
 
 === Configuring ===
