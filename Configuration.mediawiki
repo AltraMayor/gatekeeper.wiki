@@ -6,9 +6,9 @@ This page provides information about how to configure Gatekeeper using configura
 
 The network and individual blocks are configured using the configuration files in the lua directory:
 
-* [[Network#configuration||Network]]
+* [[Network]]
 * [[Functional-Block:-CPS#configuration|Control Plane Services (CPS)]]
-* [[Functional-Block:-Dynamic-Config#configuration|Dynamic Configuration]]
+* [[Functional-Block:-Dynamic-Config|Dynamic Configuration]]
 * [[Functional-Block:-GGU#configuration|GT-GK Unit (GGU)]]
 * [[Functional-Block:-GK#configuration|Gatekeeper (GK)]]
 * [[Functional-Block:-GT#configuration|Grantor (GT)]]
