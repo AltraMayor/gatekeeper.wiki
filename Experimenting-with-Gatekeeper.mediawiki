@@ -80,3 +80,5 @@ Note that, '''10.0.1.1''' is the configured IP address of the back port, specifi
 == Testing Gatekeeper Configuration and Setup ==
 
 This section describes how to test the functional blocks that enable Gatekeeper to be setup and function in a network. These include the CPS (Control Plane Services) and LLS (Link Layer Services) blocks.
+
+'''TODO'''
