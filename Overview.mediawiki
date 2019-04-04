@@ -56,8 +56,8 @@ Some other useful information when choosing how to deploy Gatekeeper and set up 
 * [[Supported Hardware]]
 * [[Setup User Permissions]]
 
+Once the deployment is ready, Gatekeeper can be setup according to the steps in the [https://github.com/AltraMayor/gatekeeper README of the Gatekeeper repository].
+
 === Configuring ===
 
-''Main article: [[Configuration]]''
-
-Gatekeeper uses a set of Lua files to configure 
+<tt>gatekeeper</tt> uses a set of Lua files as its configuration. See [[Configuration]] for a complete overview of how to configure the network and individual blocks before running Gatekeeper, and how to use the dynamic configuration at runtime.
