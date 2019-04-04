@@ -4,7 +4,7 @@ This page describes how to test Gatekeeper and experiment with its functionality
 
 There are multiple options for setting up Gatekeeper:
 
-* Use dedicated hardware to natively support Gatekeeper. See our [[Supported Hardware]] and [[Hardware Requirements]] to obtain NICs that have the properties that DPDK has.
+* Use dedicated hardware to natively support Gatekeeper. See our [[Supported Hardware]] and [[Hardware Requirements]] to obtain NICs that have the properties that DPDK requires.
 * Use Amazon Elastic Compute Cloud (EC2) to set up a cloud instance. See [[Setup on EC2]].
 * Use a virtual machine with KVM. See [[Setup on Virtual Machine]].
 
