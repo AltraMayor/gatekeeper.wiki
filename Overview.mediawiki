@@ -30,6 +30,20 @@ Gatekeeper is an open source application in the [https://www.dpdk.org/ DPDK fram
 
 Gatekeeper servers and Grantor servers are both run using the <tt>gatekeeper</tt> executable, just with different configuration options as specified below.
 
+The <tt>gatekeeper</tt> program is composed of functional blocks, each performing an individual task and assigned one or more lcores (threads) to do so.
+
+'''TODO: insert overview diagram of blocks'''
+
+The blocks are:
+
+* [[Functional-Block:-CPS#configuration|CPS]]: tasks related to routing and the control plane. Can be run in either Gatekeeper or Grantor servers.
+* [[Functional-Block:-Dynamic-Config|Dynamic Config]]: tasks related to altering and viewing <tt>gatekeeper</tt> state at runtime. Can be run in either Gatekeeper or Grantor servers.
+* [[Functional-Block:-LLS#configuration|LLS]]: tasks related to link layer protocols and IP address resolution. Can be run in either Gatekeeper or Grantor servers.
+* [[Functional-Block:-GK#configuration|GK]]: tasks related to the main Gatekeeper server algorithm of receiving packets and processing them according to the cached policy. Can only be run in Gatekeeper servers.
+* [[Functional-Block:-SOL#configuration|SOL]]: tasks related to issuing requests to Grantor when Gatekeeper has no cached policy for a flow. Can only be run in Gatekeeper servers.
+* [[Functional-Block:-GGU#configuration|GT-GK Unit]]: tasks related to receiving and processing policy decisions from Grantor. Can only be run in Gatekeeper servers.
+* [[Functional-Block:-GT#configuration|GT]]: tasks related to the main Grantor server algorithm of receiving requests and issuing decisions for how to handle flows based on a policy. Can only be run in Grantor servers.
+
 === Deploying ===
 
 If you are a student, researcher, or potential user of Gatekeeper and want to test it, see the page [[Experimenting with Gatekeeper]].
@@ -45,3 +59,5 @@ Some other useful information when choosing how to deploy Gatekeeper and set up 
 === Configuring ===
 
 ''Main article: [[Configuration]]''
+
+Gatekeeper uses a set of Lua files to configure 
