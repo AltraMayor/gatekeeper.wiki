@@ -63,4 +63,4 @@ The base directory for Gatekeeper log files. The default base directory is <tt>.
 
 === Dynamic Configuration ===
 
-At runtime, Gatekeeper can be dynamically configured using the [[Functional-Block:-Dynamic-Config||Dynamic Config]]. This allows the user to add, delete, and show routes, neighbors, policies, etc.
+At runtime, Gatekeeper can be dynamically configured using the [[Functional-Block:-Dynamic-Config|Dynamic Configuration]]. This allows the user to add, delete, and show routes, neighbors, policies, etc.
