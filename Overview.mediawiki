@@ -14,7 +14,7 @@ Internet exchanges (IXes), some cloud providers, and peering links are examples 
 
 == System Overview ==
 
-Gatekeeper is an open source application in the [https://www.dpdk.org/ DPDK framework]. It is intended to be used by network operators of institutions, service and content providers, enterprise networks, etc. It is not intended to be used by individual Internet users, since it requires the privileges to be a BGP speaker to announce Gatekeeper-protected prefixes to be sent through Gatekeeper.
+Gatekeeper is an open source application in the [https://www.dpdk.org/ DPDK framework]. It is intended to be used by network operators of institutions, service and content providers, enterprise networks, etc. It is not intended to be used by individual Internet users, since it requires the resources to deploy in vantage points and the privileges to announce Gatekeeper-protected prefixes to be sent through Gatekeeper.
 
 Gatekeeper servers and Grantor servers are both run using the <tt>gatekeeper</tt> executable, just with different configuration options as specified below.
 
@@ -24,7 +24,7 @@ If you are a student, researcher, or potential user of Gatekeeper and want to te
 
 To set up a full-scale Gatekeeper deployment, you will need access and resources to deploy Gatekeeper in a vantage point. You will also need the ability to announce Gatekeeper-protected prefixes to your services or hosts using a control plane tool like [https://bird.network.cz/ BIRD].
 
-Some other useful information when choosing what hardware to use for Gatekeeper and how to set up the system:
+Some other useful information when choosing how to deploy Gatekeeper and set up the system:
 
 * [[Hardware Requirements]]
 * [[Supported Hardware]]
