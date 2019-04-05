@@ -26,6 +26,12 @@ The log level for network-related logs. Can be set to any one of the following v
 
 Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
 
+==== User ====
+
+<tt>user</tt>
+
+The user that will run Gatekeeper after it boots.
+
 ==== Ports ====
 
 <tt>front_ports</tt> & <tt>back_ports</tt>
