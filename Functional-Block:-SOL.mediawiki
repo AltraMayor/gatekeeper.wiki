@@ -1,4 +1,4 @@
-The Solicitor (SOL) block is responsible for maintaining, rate limiting, and sending requests. Requests packets are organized by priority and only permitted a fraction of the link capacity between Gatekeeper and Grantor, and it's up to the Solicitor block to enforce these constraints. It only runs when the Gatekeeper program is being run as a Gatekeeper server.
+The Solicitor (SOL) block is responsible for maintaining, rate limiting, and sending requests. Request packets are organized by priority and only permitted a fraction of the link capacity between Gatekeeper and Grantor, and it's up to the Solicitor block to enforce these constraints. It only runs when the Gatekeeper program is being run as a Gatekeeper server.
 
 The SOL block is allocated one lcore in Gatekeeper.
 
