@@ -30,7 +30,7 @@ Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, 
 
 <tt>user</tt>
 
-The user that will run Gatekeeper after it boots.
+The user that will run Gatekeeper after it boots. If this parameter is left undefined (i.e. <tt>nil</tt>), Gatekeeper will run as the user it is called, which is typically the root user.
 
 ==== Ports ====
 
