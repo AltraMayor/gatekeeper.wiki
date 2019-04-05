@@ -11,7 +11,7 @@ The basic algorithm of the GK block is to repeatedly load a set of packets from 
 ** If there is an entry for the destination, initialize an entry in the flow table. Proceed with the policy decision that the LPM entry instructs: send request to Grantor, transmit packet according to some rate limit, or drop packet.
 ** Otherwise, drop the packet.
 
-This is the path that most packets will take. However, the GK block also forwards flows that have been configured by bypass the Gatekeeper algorithm, as well as forwarding packets from the back interface to the front interface.
+This is the path that most packets will take. However, the GK block also forwards flows that have been configured to bypass the Gatekeeper algorithm, as well as forwarding packets from the back interface to the front interface.
 
 == Static Configuration ==
 
