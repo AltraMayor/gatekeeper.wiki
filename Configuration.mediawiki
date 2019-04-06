@@ -61,7 +61,7 @@ The name format of log files. The default name format is <tt>gatekeeper_%Y_%m_%d
 
 The base directory for Gatekeeper log files. The default base directory is <tt>.</tt>.
 
-<tt>--log-file-mode</tt>
+<tt>--log-file-mode <val></tt>
 
 The file permissions for Gatekeeper log files. The default mode is <tt>S_IRUSR | S_IWUSR</tt>.
 
