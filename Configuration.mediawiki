@@ -61,6 +61,10 @@ The name format of log files. The default name format is <tt>gatekeeper_%Y_%m_%d
 
 The base directory for Gatekeeper log files. The default base directory is <tt>.</tt>.
 
+<tt>--log-file-mode</tt>
+
+The file permissions for Gatekeeper log files. The default mode is <tt>S_IRUSR | S_IWUSR</tt>.
+
 === Dynamic Configuration ===
 
 At runtime, Gatekeeper can be dynamically configured using the [[Functional-Block:-Dynamic-Config|Dynamic Configuration]]. This allows the user to add, delete, and show routes, neighbors, policies, etc.
