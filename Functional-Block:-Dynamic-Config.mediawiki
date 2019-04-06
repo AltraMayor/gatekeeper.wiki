@@ -30,6 +30,12 @@ The log level for the Dynamic Configuration block. Can be set to any one of the 
 
 Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
 
+==== Socket file mode ====
+
+<tt>mode</tt>
+
+The permissions of the UNIX socket file created by the Dynamic Configuration block.
+
 === Variables to Change for Performance Reasons ===
 
 ==== Log Rate Limit Interval ====
