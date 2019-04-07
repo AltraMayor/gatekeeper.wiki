@@ -6,7 +6,8 @@ This is important due to two main reasons: (1) depending on which user we are us
 According to the discussion on [http://mails.dpdk.org/archives/users/2016-July/000720.html Running DPDK as non-root] in DPDK mailing list, we know that DPDK only needs the physical address to set up a memory map. So after proper mapping, DPDK is just using virtual addresses.
 
 == Configuration ==
-=== User and access mode ===
-One can specify the user that will run Gatekeeper after it boots in <tt>lua/net.lua</tt> by changing the <tt>user</tt> variable. The current running user is <tt>gatekeeper</tt>.
+=== User ===
+One can specify the user that will run Gatekeeper after it boots in <tt>lua/net.lua</tt> by changing the <tt>user</tt> variable. If this parameter is left undefined (i.e. <tt>nil</tt>), Gatekeeper will run as the user it is called, which is typically the root user.
 
-One can specify the access mode that Gatekeeper should set on files after it boots in <tt>lua/net.lua</tt> by changing the <tt>mode</tt> variable. The current access mode is <tt>S_IRWXU</tt>, i.e., read, write, execute/search by owner.
+=== Log files access mode ===
+One can specify the access mode that Gatekeeper should set on log files after it boots via command line parameter: <tt>--log-file-mode <val></tt>. The default mode is <tt>S_IRUSR | S_IWUSR</tt>, i.e., read and write by owner.
