@@ -11,3 +11,6 @@ One can specify the user that will run Gatekeeper after it boots in <tt>lua/net.
 
 === Log files access mode ===
 One can specify the access mode that Gatekeeper should set on log files after it boots via command line parameter: <tt>--log-file-mode <val></tt>. The default mode is <tt>S_IRUSR | S_IWUSR</tt>, i.e., read and write by owner.
+
+=== Socket file access mode ===
+The permissions of the UNIX socket file created by the Dynamic Configuration block can be specified by the variable <tt>mode</tt> in <tt>lua/dyn_cfg.lua</tt>.
