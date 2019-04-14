@@ -17,5 +17,15 @@ Start from the [https://chameleoncloud.org/hardware hardware page].
 <br>
 Click on "View" to see the list of nodes filtered according to our choices.
 
+=== Create a lease ===
+
+=== Create and launch a stack ===
+
+TODO: write a Heat Orchestration Template for setting up Gatekeeper automatically.
+
+=== Terminate ===
+
+Note that, each time after the experiments, the stack/lease should be terminated. Otherwise, it will continue to consume the Service Units (SUs) allocated to our project, which is 20000 SUs in total.
+
 === Getting help ===
 For more information, please refer to the [https://chameleoncloud.readthedocs.io/en/latest/getting-started/index.html Chameleon Documentation].
