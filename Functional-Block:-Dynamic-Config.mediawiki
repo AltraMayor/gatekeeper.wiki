@@ -64,13 +64,13 @@ To facilitate inter-process communication between a client and the Dynamic Confi
 
 <tt>lua_dy_base_dir</tt> 
 
-The variable <tt>lua_dy_base_dir</tt> defines the directory for the Lua files of Dynamic Configuration. This will typically be a directory named <tt>'./lua/gatekeeper'</tt>.
+The variable <tt>lua_dy_base_dir</tt> defines the directory for the Lua files of Dynamic Configuration. This will typically be a directory named <tt>'./lua'</tt>.
 
 ==== Dynamic Configuration Lua Library ====
 
 <tt>lua_dy_lib</tt>
 
-The variable <tt>lua_dy_lib</tt> defines the Lua file that contains the Dynamic Configuration library. This library includes definitions of constants, data types, and functions related to dynamic configuration of Gatekeeper. This will typically be a file named <tt>'dylib.lua'</tt>.
+The variable <tt>lua_dy_lib</tt> defines the Lua file that contains the Dynamic Configuration library. This library includes definitions of constants, data types, and functions related to dynamic configuration of Gatekeeper. This will typically be a file named <tt>'gatekeeper/dylib.lua'</tt>.
 
 ==== Receive Timeout ====
 
