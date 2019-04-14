@@ -10,7 +10,7 @@ According to the discussion on [http://mails.dpdk.org/archives/users/2016-July/0
 One can specify the user that will run Gatekeeper after it boots in <tt>lua/net.lua</tt> by changing the <tt>user</tt> variable. If this parameter is left undefined (i.e. <tt>nil</tt>), Gatekeeper will run as the user it is called, which is typically the root user.
 
 === Log files access mode ===
-One can specify the access mode that Gatekeeper should set on log files after it boots via command line parameter: <tt>--log-file-mode <val></tt>. The default mode is <tt>S_IRUSR | S_IWUSR</tt>, i.e., read and write by owner.
+One can specify the access mode in octal that Gatekeeper should set on log files after it boots via command line parameter: <tt>--log-file-mode <val></tt>. The default mode is <tt>S_IRUSR | S_IWUSR</tt>, i.e., read and write by owner.
 
 === Socket file access mode ===
 The permissions of the UNIX socket file created by the Dynamic Configuration block can be specified by the variable <tt>mode</tt> in <tt>lua/dyn_cfg.lua</tt>.
