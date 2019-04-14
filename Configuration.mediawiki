@@ -63,7 +63,7 @@ The base directory for Gatekeeper log files. The default base directory is <tt>.
 
 <tt>--log-file-mode <val></tt>
 
-The file permissions for Gatekeeper log files. The default mode is <tt>S_IRUSR | S_IWUSR</tt>, which corresponds to <tt>-rw-------</tt>.
+The file permissions in octal value for Gatekeeper log files. The default mode is <tt>S_IRUSR | S_IWUSR</tt>, which corresponds to <tt>-rw-------</tt>.
 
 === Dynamic Configuration ===
 
