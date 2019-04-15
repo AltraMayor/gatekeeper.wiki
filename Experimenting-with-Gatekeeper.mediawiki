@@ -7,7 +7,7 @@ There are multiple options for setting up Gatekeeper:
 * Use dedicated hardware to natively support Gatekeeper. See our [[Supported Hardware]] and [[Hardware Requirements]] to obtain NICs that have the properties that DPDK requires.
 * Use Amazon Elastic Compute Cloud (EC2) to set up a cloud instance. See [[Setup on EC2]].
 * Use a virtual machine with KVM. See [[Setup on Virtual Machine]].
-* Use Chameleon testbed to set up Gatekeeper in scale. See [[Setup on Chameleon]].
+* Use Chameleon testbed to set up Gatekeeper at scale. See [[Setup on Chameleon]].
 
 Once the environment is setup, follow the instructions in the [https://github.com/AltraMayor/gatekeeper/blob/master/README.md README] to compile, configure, and run Gatekeeper.
 
