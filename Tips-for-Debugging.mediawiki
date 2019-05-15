@@ -92,4 +92,4 @@ Note that, to have more debugging information, it's better to compile Gatekeeper
 
 From there, you can use <tt>gdb</tt> as described in its [http://sourceware.org/gdb/current/onlinedocs/gdb/ documentation]. You will need to run Gatekeeper without hugepages, so once <tt>gdb</tt> starts, you can run:
 
-    (gdb) run --no-huge
+    (gdb) run
