@@ -90,5 +90,6 @@ Since Gatekeeper is compiled with the <tt>-g</tt> option, <tt>gdb</tt> can be di
 
 Note that, to have more debugging information, it's better to compile Gatekeeper without the <tt>-O3</tt> option.
 
-From there, you can use <tt>gdb</tt> as described in its [http://sourceware.org/gdb/current/onlinedocs/gdb/ documentation].
+From there, you can use <tt>gdb</tt> as described in its [http://sourceware.org/gdb/current/onlinedocs/gdb/ documentation]. You will need to run Gatekeeper without hugepages, so once <tt>gdb</tt> starts, you can run:
 
+    (gdb) run --no-huge
