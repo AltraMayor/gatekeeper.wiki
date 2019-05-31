@@ -112,6 +112,8 @@ It is necessary to limit the number of ICMP replies Gatekeeper issues per second
 
 <tt>front_icmp_msgs_per_sec</tt> and <tt>front_icmp_msgs_burst</tt> represent the rate and burst size of the ICMP messages for the front interface, and <tt>back_icmp_msgs_per_sec</tt> and <tt>back_icmp_msgs_burst</tt> represent the rate and burst size of the ICMP messages for the back interface.
 
+GK blocks only issue ICMP messages when a packet to be forwarded exceeds its hop count limit.
+
 ==== Request Timeout ====
 
 <tt>request_timeout_sec</tt>
