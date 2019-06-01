@@ -72,17 +72,13 @@ The interval at which logs are rate limited (in milliseconds). For a given inter
 
 The number of entries per interval allowed to be logged. When the number of log entries exceeds this limit in a given interval, the entries will be dropped.
 
-==== ICMP Rate Limiting (Front and Back) ====
+==== Interface Maximum Packet Burst (Front and Back) ====
 
-* <tt>front_icmp_msgs_per_sec</tt> & <tt>front_icmp_msgs_burst</tt>
-* <tt>back_icmp_msgs_per_sec</tt> & <tt>back_icmp_msgs_burst</tt>
+<tt>front_max_pkt_burst</tt> & <tt>back_max_pkt_burst</tt>
 
-<br>
-It is necessary to limit the number of ICMP Echo replies LLS block issues per second to avoid a scenario where Gatekeeper servers are the source of an attack. We limit the rate of ICMP Echo reply messages using the token bucket algorithm, and the limit is set per network interface.
+Maximum number of packets received in each burst on the front and back interfaces, respectively.
 
-<tt>front_icmp_msgs_per_sec</tt> and <tt>front_icmp_msgs_burst</tt> represent the rate and burst size of the ICMP Echo reply messages for the front interface, and <tt>back_icmp_msgs_per_sec</tt> and <tt>back_icmp_msgs_burst</tt> represent the rate and burst size of the ICMP Echo reply messages for the back interface.
-
-LLS block only issues ICMP Echo reply messages when it receives an ICMP Echo request message.
+The LLS block only receives bursts of packets directly from the interfaces when EtherType filters are available in hardware, since in that case ARP packets can be directly received. Otherwise, ARP packets are received through the LLS mailbox and these variables are not used. Note that ND packets are always received via the mailbox, since they can not be matched using EtherType or ntuple filters.
 
 === Variables Unlikely to Change ===
 
