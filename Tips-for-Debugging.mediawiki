@@ -93,3 +93,20 @@ Note that, to have more debugging information, it's better to compile Gatekeeper
 From there, you can use <tt>gdb</tt> as described in its [http://sourceware.org/gdb/current/onlinedocs/gdb/ documentation]. You will need to run Gatekeeper without hugepages, so once <tt>gdb</tt> starts, you can run:
 
     (gdb) run
+
+== Disassembling BPF programs ==
+
+Flow entries may have BPF programs associated with them, and one may need to verify that these programs were correctly compiled. To do so, one can disassemble a BPF program as follows:
+ 
+ $ llvm-objdump -S -no-show-raw-insn -section=init declined.bpf
+ 
+ declined.bpf:	file format ELF64-BPF
+ 
+ Disassembly of section init:
+ declined_init:
+       0:	r0 = 0
+       1:	exit
+
+The option <tt>-no-show-raw-insn</tt> suppresses the hexadecimal representation of the instructions, which is only useful if one is debugging the BPF VM itself.
+
+Gatekeeper BPF programs have two sections: "init" and "pkt". Section "init" is used to initialize a BPF state, whereas the section "pkt" is used to process a packet associate with a flow.
