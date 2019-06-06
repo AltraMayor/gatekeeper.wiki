@@ -33,6 +33,14 @@ The log level for the GK block. Can be set to any one of the following values: <
 
 Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
 
+==== BPF programs ====
+
+<tt>bpf_base_directory</tt> & <tt>bpf_programs</tt>
+
+<tt>bpf_base_directory</tt> is the directory in which Gatekeeper servers can find BPF programs that will be associated to flow entries. <tt>bpf_programs</tt> is a list of these programs. <tt>bpf_programs</tt> is table whose key is the program index of the program and the value is the name of the program. Currently, the program index goes from 0 to 255, and the indexes from 0 to 15 should be reserved for BPF programs that come with Gatekeeper.
+
+Notice that these program indexes are used by policies. Thus, a mismatch of these program indexes between Gatekeeper and Grantor servers can lead to unexpected behavior.
+
 === Variables to Change for Performance Reasons ===
 
 It is not crucial to change these variables, and they only need to be changed to fine tune the performance of Gatekeeper. Otherwise, the default values are likely fine.
