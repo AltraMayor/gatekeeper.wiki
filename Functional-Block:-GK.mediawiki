@@ -136,7 +136,11 @@ The interval at which basic measurements of the GK instances are taken (in milli
 
 === Variables Unlikely to Change ===
 
-None.
+==== BPF programs ====
+
+<tt>bpf_enable_jit</tt>
+
+When <tt>bpf_enable_jit</tt> is <tt>false</tt>, Gatekeeper servers run BPF programs using a VM, whereas it is <tt>true</tt>, the default, Gatekeeper servers compile BPF programs to the host instructions to run them natively. The only reasons to disable the just in time (JIT) compilation are (1) if Gatekeeper cannot compile the program to your platform, or (2) you are diagnosing if the JIT compiler is wrongly compiling the programs.
 
 == Dynamic Configuration ==
 
