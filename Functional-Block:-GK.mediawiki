@@ -200,3 +200,18 @@ int gk_flush_flow_table(const char *src_prefix,
 Each GK instance will prune its flow table of any entries whose source and destination IP address fall within these ranges.
 
 For examples, see <tt>lua/examples/example_of_dynamic_config_request.lua</tt>.
+
+=== Logging Flow State from Flow Table ===
+
+The dynamic configuration enables the user to log a flow state from the corresponding GK flow table using the following C function:
+
+```
+int gk_log_flow_state(const char *src_addr,
+	const char *dst_addr, struct gk_config *gk_conf)
+```
+
+* <tt>src_addr</tt> is an IP address
+* <tt>dst_addr</tt> is an IP address
+* <tt>gk_conf</tt> is the context for the GK block currently running
+
+For examples, see <tt>lua/examples/example_of_dynamic_config_request.lua</tt>.
