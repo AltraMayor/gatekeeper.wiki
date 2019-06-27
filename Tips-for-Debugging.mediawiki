@@ -94,6 +94,14 @@ From there, you can use <tt>gdb</tt> as described in its [http://sourceware.org/
 
     (gdb) run
 
+=== Compiling DPDK with debuf information ===
+
+Sometimes one has to investigate the code of DPDK with `gdb` as well, and having DPDK compiled with debug information is very helpful in these cases. To compile the DPDK and sample applications with debugging information included and the optimization level set to 0, the EXTRA_CFLAGS environment variable should be set before compiling as follows:
+
+    export EXTRA_CFLAGS='-O0 -g'
+
+Once the variable `EXTRA_CFLAGS` is exported, just call `make` as you would to compile DPDK.
+
 == Disassembling BPF programs ==
 
 Flow entries may have BPF programs associated with them, and one may need to verify that these programs were correctly compiled. To do so, one can disassemble a BPF program as follows:
