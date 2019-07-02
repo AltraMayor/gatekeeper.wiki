@@ -215,3 +215,19 @@ int gk_log_flow_state(const char *src_addr,
 * <tt>gk_conf</tt> is the context for the GK block currently running
 
 For examples, see <tt>lua/examples/example_of_dynamic_config_request.lua</tt>.
+
+=== Loading BPF programs ===
+
+The dynamic configuration can load BPF programs in runtime using the following C function:
+
+```
+int gk_load_bpf_flow_handler(struct gk_config *gk_conf, unsigned int index,
+	const char *filename, int jit)
+```
+
+* <tt>gk_conf</tt> is the context for the GK blocks currently running;
+* <tt>index</tt> is the index to be used for the new BPF program. Lua policies must refer to this index in order to associate the program to a flow;
+* <tt>filename</tt> is the name of the file from where to load the BPF program;
+* <tt>jit</tt> if true and possible, compile the BPF program to the machine instructions.
+
+For examples, see <tt>lua/examples/example_of_dynamic_config_request.lua</tt>.
