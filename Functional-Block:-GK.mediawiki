@@ -94,6 +94,8 @@ Gatekeeper uses the [http://dpdk.org/doc/guides/prog_guide/hash_lib.html DPDK Ha
 
 <tt>flow_table_full_scan_ms</tt> is the interval at which a complete scan of flow table occurs (in milliseconds). Each instance's flow table is pruned of expired entries periodically.
 
+<tt>flow_table_full_agg_scan_ms</tt> is the interval at which a complete scan of flow table occurs (in milliseconds) during aggressive scanning mode. Aggressive scanning mode is activated when a GK instance's flow table becomes flow, and therefore must be more aggressively pruned to accommodate new entries.
+
 ==== LPM Table ====
 
 * <tt>max_num_ipv4_rules</tt> & <tt>max_num_ipv6_rules</tt>
