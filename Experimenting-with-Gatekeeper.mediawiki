@@ -83,3 +83,25 @@ Note that, '''10.0.1.1''' is the configured IP address of the back port, specifi
 This section describes how to test the functional blocks that enable Gatekeeper to be setup and function in a network. These include the CPS (Control Plane Services) and LLS (Link Layer Services) blocks.
 
 '''TODO'''
+
+== Stress Testing Gatekeeper on XIA1 ==
+
+For those with access, you can perform stress testing of the GK block on the XIA1 server.
+
+You can find a Git branch configured to work in this environment here:
+
+https://github.com/cjdoucette/gatekeeper/tree/scale_tests
+
+This branch:
+
+* Is configured to work with only a Gatekeeper server. All requests are dropped (as if they are declined) and declined decisions that are expiring are not attempted as requests.
+* Includes a dynamic configuration script (<tt>lua/examples/add.lua</tt>) that adds the FIB entry to be repeatedly looked up.
+* Provides GK measurements every 30 seconds.
+* Disables VLAN tagging.
+* Contains code that reports how specific addresses are mapped to lcores so that flows can be targeted for lcores, if desired.
+
+We also have scripts for generating client traffic, changing configuration files, and collecting measurements:
+
+https://github.com/cjdoucette/gk-test-files
+
+Follow the README in the <tt>gk-test-files</tt> repository to use it.
