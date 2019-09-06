@@ -104,4 +104,4 @@ We also have scripts for generating client traffic, changing configuration files
 
 https://github.com/cjdoucette/gk-test-files
 
-Follow the README in the <tt>gk-test-files</tt> repository to use it.
+This should be placed alongside the <tt>gatekeeper</tt> directory (not inside of it). Follow the README in the <tt>gk-test-files</tt> repository to use it.
