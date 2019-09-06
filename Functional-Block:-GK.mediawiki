@@ -125,12 +125,6 @@ It is necessary to limit the number of ICMP replies Gatekeeper issues per second
 
 GK blocks only issue ICMP messages when a packet to be forwarded exceeds its hop count limit.
 
-==== Request Timeout ====
-
-<tt>request_timeout_sec</tt>
-
-The amount of time a flow's request to be granted can be considered before expiring. Unanswered requests that reach expiration can be pruned from a GK instance's flow table.
-
 ==== Basic Measurement Interval ====
 
 <tt>basic_measurement_logging_ms</tt>
