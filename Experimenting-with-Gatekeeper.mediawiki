@@ -105,3 +105,19 @@ We also have scripts for generating client traffic, changing configuration files
 https://github.com/cjdoucette/gk-test-files
 
 This should be placed alongside the <tt>gatekeeper</tt> directory (not inside of it). Follow the README in the <tt>gk-test-files</tt> repository to use it.
+
+== Gatekeeper Profiling ==
+
+To improve the performance of Gatekeeper, one may need to profile Gatekeeper. One option to do the profiling is to use [https://perf.wiki.kernel.org/index.php/Main_Page Linux perf] command. The detailed command usage is available on its wiki.
+
+To record the call-graph of Gatekeeper, one can use the following command:
+
+ $ sudo perf record -g ./build/gatekeeper
+
+After running Gatekeeper for a period of time, one can terminate Gatekeeper using <tt>Ctr + C</tt> command. Note that, one can specify the running time of the test using scripts. Finally, <tt>Linux perf</tt> records Gatekeeper profile into <tt>perf.data</tt>. One can use the following command to check the details of call-graph in Gatekeeper:
+
+ $ sudo perf report
+
+Similarly, one can profile cache misses of Gatekeeper, which are important metrics for evaluating the effectiveness of memory prefetching techniques:
+
+ $ sudo perf stat -d -d -d ./build/gatekeeper
