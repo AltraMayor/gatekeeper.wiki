@@ -97,7 +97,7 @@ Gatekeeper uses the [http://dpdk.org/doc/guides/prog_guide/hash_lib.html DPDK Ha
 
 <tt>flow_table_scan_iter</tt> is the number of iterations of the GK block's main loop that occur between scanning entries of the flow table. Set to 0 to scan an entry every iteration of the loop.
 
-<tt>scan_del_thresh</tt> is the number of flow entries that need to be released before a new flow entry can be added again to the flow table. Trying to add a flow entry is very costly When the flow table is full or nearly full. Thus, a GK block stops adding new flow entries when its flow table is nearly full until <tt>scan_del_thresh</tt> flow entries are released.
+<tt>scan_del_thresh</tt> is the number of flow entries that need to be released before a new flow entry can be added again to the flow table. Trying to add a flow entry is very costly when the flow table is full or nearly full. Thus, a GK block stops adding new flow entries when its flow table is nearly full until <tt>scan_del_thresh</tt> flow entries are released.
 
 ==== LPM Table ====
 
