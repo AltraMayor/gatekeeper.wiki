@@ -110,6 +110,8 @@ This should be placed alongside the <tt>gatekeeper</tt> directory (not inside of
 
 To improve the performance of Gatekeeper, one may need to profile Gatekeeper. One option to do the profiling is to use [https://perf.wiki.kernel.org/index.php/Main_Page Linux perf] command. The detailed command usage is available on its wiki.
 
+=== CPU cycles profiling ===
+
 To record the call-graph of Gatekeeper, one can use the following command:
 
  $ sudo perf record -g ./build/gatekeeper
@@ -118,6 +120,160 @@ After running Gatekeeper for a period of time, one can terminate Gatekeeper usin
 
  $ sudo perf report
 
+Below is an example output after running this command:
+
+```
+Samples: 864K of event 'cycles:ppp', Event count (approx.): 8360255027836
+  Children      Self  Command          Shared Object       Symbol
++   22.15%     0.00%  lcore-slave-4    gatekeeper          [.] eal_thread_loop
++   19.97%    10.06%  lcore-slave-4    gatekeeper          [.] ggu_proc
++   17.56%     0.00%  gatekeeper       [unknown]           [.] 0x0000000000000005
++   16.09%     1.77%  gatekeeper       gatekeeper          [.] lls_proc
++   11.28%     9.46%  lcore-slave-4    gatekeeper          [.] ixgbe_recv_scattered_pkts_vec
++   10.80%     0.00%  lcore-slave-5    gatekeeper          [.] eal_thread_loop
++   10.51%     6.65%  gatekeeper       gatekeeper          [.] process_pkts
++    8.52%     6.64%  lcore-slave-5    gatekeeper          [.] sol_proc
++    6.70%     0.00%  lcore-slave-2    gatekeeper          [.] eal_thread_loop
++    6.32%     1.31%  lcore-slave-2    gatekeeper          [.] gk_proc
++    5.86%     0.00%  lcore-slave-3    gatekeeper          [.] eal_thread_loop
++    5.57%     0.65%  lcore-slave-3    gatekeeper          [.] gk_proc
++    4.75%     0.00%  lcore-slave-1    gatekeeper          [.] eal_thread_loop
++    4.52%     0.49%  lcore-slave-1    gatekeeper          [.] gk_proc
++    4.08%     3.39%  lcore-slave-1    gatekeeper          [.] rte_hash_cuckoo_make_space_mw
+......
+```
+
+Note that the first two columns represent the <tt>children</tt> and <tt>self</tt> overhead respectively. The overhead means the percentage of overall samples collected in the corresponding function. According to the [http://man7.org/linux/man-pages/man1/perf-report.1.html perf manual page]: the <tt>self</tt> overhead is simply calculated by adding all period values of the entry - usually a function (symbol). This is the value that perf shows traditionally and sum of all the self overhead values should be 100%; The <tt>children</tt> overhead is calculated by adding all period values of the child functions so that it can show the total overhead of the higher level functions even if they don't directly execute much. Children here means functions that are called from another (parent) function.
+
+We are particularly interested in how GK blocks perform,as they are on the critical path. We can zoom into <tt>lcore-slave-1 thread</tt> which runs the core function <tt>gk_proc()</tt>, the results are shown as follows:
+
+```
+Samples: 864K of event 'cycles:ppp', Event count (approx.): 8360255027836, Thread: lcore-slave-1
+  Children      Self  Command        Shared Object       Symbol                                                                                                                  ◆
++    4.75%     0.00%  lcore-slave-1  gatekeeper          [.] eal_thread_loop                                                                                                     ▒
++    4.52%     0.49%  lcore-slave-1  gatekeeper          [.] gk_proc                                                                                                             ▒
++    4.08%     3.39%  lcore-slave-1  gatekeeper          [.] rte_hash_cuckoo_make_space_mw                                                                                       ▒
++    2.40%     1.02%  lcore-slave-1  gatekeeper          [.] process_pkts_front                                                                                                  ▒
+......
+```
+
+
+=== CPU memory loads profiling ===
+
+To record the call-graph of Gatekeeper for memory loads, one can use the following command:
+
+ $ sudo perf mem record ./build/gatekeeper
+
+Similarly, one can use the following command to check the details of call-graph in Gatekeeper:
+
+ $ sudo perf report
+
+Below is an example output after running this command:
+
+```
+Samples: 2M of event 'cpu/mem-loads,ldlat=30/P', Event count (approx.): 295025233
+Overhead  Command         Shared Object       Symbol
+  11.14%  lcore-slave-5   gatekeeper          [.] sol_proc
+   8.96%  lcore-slave-1   gatekeeper          [.] rte_hash_cuckoo_make_space_mw
+   7.26%  lcore-slave-3   gatekeeper          [.] rte_hash_cuckoo_make_space_mw
+   4.82%  lcore-slave-5   gatekeeper          [.] common_ring_mp_enqueue
+   4.30%  lcore-slave-5   gatekeeper          [.] ixgbe_xmit_pkts
+   2.15%  lcore-slave-2   gatekeeper          [.] __rte_hash_del_key_with_hash
+   1.93%  lcore-slave-1   gatekeeper          [.] __rte_hash_lookup_bulk_with_hash_l.constprop.29
+   1.90%  lcore-slave-3   gatekeeper          [.] __rte_hash_lookup_bulk_with_hash_l.constprop.29
+   1.87%  lcore-slave-2   gatekeeper          [.] __rte_hash_lookup_bulk_with_hash_l.constprop.29
+```
+
+We can also zoom into <tt>lcore-slave-1 thread</tt>, as the GK block core function <tt>gk_proc()</tt> was running on it:
+
+```
+Samples: 2M of event 'cpu/mem-loads,ldlat=30/P', Event count (approx.): 295025233, Thread: lcore-slave-1
+Overhead  Command        Shared Object      Symbol                                                                                                                               ◆
+   8.96%  lcore-slave-1  gatekeeper         [.] rte_hash_cuckoo_make_space_mw                                                                                                    ▒
+   1.93%  lcore-slave-1  gatekeeper         [.] __rte_hash_lookup_bulk_with_hash_l.constprop.29                                                                                  ▒
+   1.35%  lcore-slave-1  gatekeeper         [.] ixgbe_recv_pkts_vec                                                                                                              ▒
+   1.32%  lcore-slave-1  gatekeeper         [.] __rte_hash_del_key_with_hash                                                                                                     ▒
+   1.13%  lcore-slave-1  gatekeeper         [.] gk_process_request.isra.15                                                                                                       ▒
+   1.11%  lcore-slave-1  gatekeeper         [.] __rte_hash_add_key_with_hash                                                                                                     ▒
+   0.89%  lcore-slave-1  gatekeeper         [.] common_ring_mc_dequeue                                                                                                           ▒
+   0.87%  lcore-slave-1  gatekeeper         [.] extract_packet_info                                                                                                              ▒
+   0.87%  lcore-slave-1  gatekeeper         [.] encapsulate                                                                                                                      ▒
+   0.82%  lcore-slave-1  gatekeeper         [.] process_pkts_front                                                                                                               ▒
+   0.79%  lcore-slave-1  gatekeeper         [.] adjust_pkt_len                                                                                                                   ▒
+   0.50%  lcore-slave-1  gatekeeper         [.] memcmp@plt
+......
+```
+
+=== Single function profiling ===
+
+We may also be interested in annotating the overhead of a function, assuming we are interested in <tt>encapsulate()</tt>, we can choose to annotate it as follows:
+
+```
+encapsulate  /home/qiaobin/gatekeeper/build/gatekeeper
+Percent│                     outer_ip4hdr->src_addr = iface->ip4_addr.s_addr;
+  0.53 │       mov    0x258(%rbp),%edx
+       │       mov    %edx,0xc(%rax)
+       │                     outer_ip4hdr->dst_addr = gt_addr->ip.v4.s_addr;
+  1.01 │       mov    0x4(%r13),%edx
+  0.00 │       mov    %edx,0x10(%rax)
+       │                             rte_cpu_to_be_16(pkt->pkt_len - iface->l2_len_out);
+ 26.21 │       movzwl 0x24(%r12),%edx
+       │       sub    %ecx,%edx
+       │     rte_arch_bswap16():
+       │       xchg   %dl,%dh
+       │     encapsulate():
+       │                     outer_ip4hdr->hdr_checksum = 0;
+       │       xor    %ecx,%ecx
+       │                     outer_ip4hdr->total_length =
+       │       mov    %dx,0x2(%rax)
+       │             return 0;
+  0.01 │       xor    %r14d,%r14d
+       │                     outer_ip4hdr->hdr_checksum = 0;
+       │       mov    %cx,0xa(%rax)
+       │                     pkt->l3_len = sizeof(struct rte_ipv4_hdr);
+ 68.42 │       movzwl 0x58(%r12),%eax
+       │     }
+......
+```
+
+Note that numbers on the left side of the bar indicate the percentage of total samples that are recorded against that particular instruction.  For example, 68.42% samples of <tt>encapsulate()</tt> were recorded on the <tt>movzwl 0x58(%r12),%eax</tt> instruction. Perf also shows these numbers in different colors based on how hot the instruction is.
+
+=== CPU performance counter statistics ===
+
 Similarly, one can profile cache misses of Gatekeeper, which are important metrics for evaluating the effectiveness of memory prefetching techniques:
 
  $ sudo perf stat -d -d -d ./build/gatekeeper
+
+An example output is shown below:
+
+```
+ Performance counter stats for './build/gatekeeper --file-prefix gk -w 0000:85:00.0 -w 0000:85:00.1 -- -l testx/gk_2.25_3lcore_16bots_1.log':
+
+    1882191.927242      task-clock (msec)         #    5.641 CPUs utilized          
+            96,075      context-switches          #    0.051 K/sec                  
+                32      cpu-migrations            #    0.000 K/sec                  
+             3,028      page-faults               #    0.002 K/sec                  
+ 5,626,153,554,672      cycles                    #    2.989 GHz                      (26.67%)
+ 3,504,193,848,377      stalled-cycles-frontend   #   62.28% frontend cycles idle     (26.67%)
+ 6,434,258,804,285      instructions              #    1.14  insn per cycle         
+                                                  #    0.54  stalled cycles per insn  (33.34%)
+   869,134,076,984      branches                  #  461.767 M/sec                    (33.33%)
+    10,250,878,156      branch-misses             #    1.18% of all branches          (33.33%)
+ 2,140,112,178,105      L1-dcache-loads           # 1137.032 M/sec                    (26.66%)
+    46,108,065,164      L1-dcache-load-misses     #    2.15% of all L1-dcache hits    (13.33%)
+    23,588,717,202      LLC-loads                 #   12.533 M/sec                    (13.33%)
+    12,093,886,730      LLC-load-misses           #   51.27% of all LL-cache hits     (20.00%)
+   <not supported>      L1-icache-loads                                             
+       970,829,847      L1-icache-load-misses                                         (26.67%)
+ 2,140,378,400,472      dTLB-loads                # 1137.173 M/sec                    (26.66%)
+     7,915,973,786      dTLB-load-misses          #    0.37% of all dTLB cache hits   (13.33%)
+       184,116,114      iTLB-loads                #    0.098 M/sec                    (13.33%)
+         9,409,649      iTLB-load-misses          #    5.11% of all iTLB cache hits   (20.00%)
+   <not supported>      L1-dcache-prefetches                                        
+     9,212,035,328      L1-dcache-prefetch-misses #    4.894 M/sec                    (26.67%)
+
+     333.635510550 seconds time elapsed
+
+```
+
+Note that the percentage on the last column of this report is the scaling factor. As documented on the Linux perf wiki [https://perf.wiki.kernel.org/index.php/Tutorial#multiplexing_and_scaling_events multiplexing and scaling events]: <tt>if there are more events than counters, the kernel uses time multiplexing (switch frequency = HZ, generally 100 or 1000) to give each event a chance to access the monitoring hardware. Multiplexing only applies to PMU events. With multiplexing, an event is not measured all the time. At the end of the run, the tool scales the count based on total time enabled vs time running.</tt>
