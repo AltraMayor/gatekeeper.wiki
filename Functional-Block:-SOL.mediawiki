@@ -32,12 +32,6 @@ Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, 
 
 It is not crucial to change these variables, and they only need to be changed to fine tune the performance of Gatekeeper. Otherwise, the default values are likely fine.
 
-==== Mailbox Cache Size ====
-
-<tt>mailbox_mem_cache_size</tt>
-
-Number of mailbox entries to keep in the cache for more efficient use of the mailbox. Set to 0 to disable the cache of the memory pool for the mailbox.
-
 ==== Log Rate Limit Interval ====
 
 <tt>log_ratelimit_interval_ms</tt>
