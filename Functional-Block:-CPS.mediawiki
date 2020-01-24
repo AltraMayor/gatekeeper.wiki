@@ -70,6 +70,22 @@ Maximum number of packets received in each burst on the front and back interface
 
 The CPS block only receives bursts of packets directly from the interfaces when ntuple filters are available in hardware. Otherwise, packets relevant to the CPS block are received through the CPS mailbox and these variables are not used.
 
+==== ARP Maximum Entries (Exponential) ====
+
+<tt>arp_max_entries_exp</tt>
+
+The log (base 2) of the maximum size of the ARP memory pool. For example, if the variable is set to 10, then room for 2^10 = 1024 entries will be made in the memory pool.
+
+Also used to determine how many entries will ''actually'' be available for use in the memory pool, which for efficiency reasons is one less than the maximum size of the memory pool (1023 in the example above).
+
+==== ND Maximum Entries (Exponential) ====
+
+<tt>nd_max_entries_exp</tt>
+
+The log (base 2) of the maximum size of the ND memory pool. For example, if the variable is set to 10, then room for 2^10 = 1024 entries will be made in the memory pool.
+
+Also used to determine how many entries will ''actually'' be available for use in the memory pool, which for efficiency reasons is one less than the maximum size of the memory pool (1023 in the example above).
+
 === Variables Unlikely to Change ===
 
 These variables likely only need to be changed under extreme circumstances or for deployment-specific reasons.
