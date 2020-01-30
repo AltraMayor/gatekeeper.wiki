@@ -74,17 +74,17 @@ The CPS block only receives bursts of packets directly from the interfaces when 
 
 <tt>arp_max_entries_exp</tt>
 
-The log (base 2) of the maximum size of the ARP memory pool. For example, if the variable is set to 10, then room for 2^10 = 1024 entries will be made in the memory pool.
+This parameter sets the maximum number of parallel ARP address resolutions that users of the KNI interfaces, usually the Linux kernel, can have. This parameter is important, for example, in an Internet exchange at which a large number of peers are constantly being probed.
 
-Also used to determine how many entries will ''actually'' be available for use in the memory pool, which for efficiency reasons is one less than the maximum size of the memory pool (1023 in the example above).
+This parameter is the exponent in the following expression: 2^n - 1. Thus, if this parameter is set to 10, the maximum number of parallel ARP requests is 2^10 - 1 = 1023.
 
 ==== ND Maximum Entries (Exponential) ====
 
 <tt>nd_max_entries_exp</tt>
 
-The log (base 2) of the maximum size of the ND memory pool. For example, if the variable is set to 10, then room for 2^10 = 1024 entries will be made in the memory pool.
+This parameter sets the maximum number of parallel ND address resolutions that users of the KNI interfaces, usually the Linux kernel, can have. This parameter is important, for example, in an Internet exchange at which a large number of peers are constantly being probed.
 
-Also used to determine how many entries will ''actually'' be available for use in the memory pool, which for efficiency reasons is one less than the maximum size of the memory pool (1023 in the example above).
+This parameter is the exponent in the following expression: 2^n - 1. Thus, if this parameter is set to 10, the maximum number of parallel ND requests is 2^10 - 1 = 1023.
 
 === Variables Unlikely to Change ===
 
