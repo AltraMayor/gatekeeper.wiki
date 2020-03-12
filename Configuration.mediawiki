@@ -68,3 +68,25 @@ The file permissions in octal value for Gatekeeper log files. The default mode i
 === Dynamic Configuration ===
 
 At runtime, Gatekeeper can be dynamically configured using the [[Functional-Block:-Dynamic-Config|Dynamic Configuration]]. This allows the user to add, delete, and show routes, neighbors, policies, etc.
+
+== Configuring Routers ==
+
+Routers along the path from Gatekeeper servers to Grantor servers can support Gatekeeper's packet priority assignment scheme by using  the Traffic Control (<tt>tc(8)</tt>) mechanism in Linux.
+
+Such routers should configure interfaces that receive Gatekeeper traffic by assigning queue disciplines for granted traffic and for request traffic. Granted traffic corresponds to IP packets with a DS field value of 1 or 2. All other DS field values (3-63) are for request traffic. Request channel traffic should also be bandwidth limited (e.g. to 5% of the ingress bandwidth) consistent with the configuration of the Solicitor block(s) of the Gatekeeper server.
+
+Granted traffic should utilize RED queues with ECN, and request traffic should utilize the `tc-skbprio(8)` queuing discipline. This queue discipline maintains priority queues for each request priority (3-63), but also enforces a global limit over the number of packets among all priorities.
+
+=== Example Router Queuing Configuration === 
+
+ tc qdisc add dev eth0 handle 1:0 root htb default 4
+ tc class add dev eth0 parent 1:0 classid 1:1 htb rate 10gbit
+ tc class add dev eth0 parent 1:1 classid 1:2 htb rate 0.5gbit prio 1
+ tc class add dev eth0 parent 1:1 classid 1:3 htb rate 9.5gbit prio 2
+ tc class add dev eth0 parent 1:1 classid 1:4 htb rate 8bit ceil 10gbit prio 3
+ tc qdisc add dev eth0 parent 1:2 skbprio
+ tc qdisc add dev eth0 parent 1:3 handle 30: sfq limit 3000 flows 512 divisor 1024 redflowlimit 1992296 min 83012 max 249037 probability 0.01 ecn headdrop
+ tc filter add dev eth0 parent 1:0 prio 1 matchall action skbedit inheritdsfield action goto chain 10
+ tc filter add dev eth0 parent 1:0 prio 2 chain 10 basic match 'meta(priority gt 2)' and 'meta(priority lt 64)' flowid 1:2
+ tc filter add dev eth0 parent 1:0 prio 3 chain 10 basic match 'meta(priority eq 1)' or 'meta(priority eq 2)' flowid 1:3
+ tc filter add dev eth0 parent 1:3 handle 0x1 flow hash keys dst
