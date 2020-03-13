@@ -91,6 +91,8 @@ Granted traffic should utilize RED queues with ECN, and request traffic should u
 
 === Example Router Queuing Configuration === 
 
+Below is an example configuration to enable a Linux router to adhere to Gatekeeper's queuing scheme:
+
  tc qdisc add dev eth0 handle 1:0 root htb default 4
  tc class add dev eth0 parent 1:0 classid 1:1 htb rate 10gbit
  tc class add dev eth0 parent 1:1 classid 1:2 htb rate 0.5gbit prio 1
@@ -102,3 +104,24 @@ Granted traffic should utilize RED queues with ECN, and request traffic should u
  tc filter add dev eth0 parent 1:0 prio 2 chain 10 basic match 'meta(priority gt 2)' and 'meta(priority lt 64)' flowid 1:2
  tc filter add dev eth0 parent 1:0 prio 3 chain 10 basic match 'meta(priority eq 1)' or 'meta(priority eq 2)' flowid 1:3
  tc filter add dev eth0 parent 1:3 handle 0x1 flow hash keys dst
+
+The above rules create three queuing classes for a 10 Gbps link: for (1) request, (2) granted, and (3) operational traffic. The request channel is given 5% of the egress link bandwidth, the granted channel is given 95% of the egress link bandwidth, and the operational channel is given any residual amount of bandwidth available, up to the capacity of the link.
+
+The request channel is assigned an <tt>skbprio</tt> ([http://man7.org/linux/man-pages/man8/tc-skbprio.8.html <tt>tc-skbprio(8)</tt>]) queuing discipline.
+
+The granted channel is assigned a stochastic fair queuing discipline ([http://man7.org/linux/man-pages/man8/tc-sfq.8.html <tt>tc-sfq(8)</tt>]), which performs round robin queuing over flows so that a single flow can not drown out other flows.  On enqueueing, each packet is assigned to a hash bucket, based on the packet's hash value. The hash function for deciding the bucket is configured to be the destination IP field, according to the <tt>tc filter</tt> rule above. The granted channel also utilizes the [https://en.wikipedia.org/wiki/Random_early_detection random-early-detection (RED)] algorithm, parameterized by:
+
+* <tt>redflowlimit</tt>: the limit on the queue size of SFQ flows in bytes
+* <tt>min</tt>: the average queue size at which marking becomes a possibility
+* <tt>max</tt>: the average queue size at which the marking probability is maximal
+* <tt>probability</tt>: the maximum probability for marking
+* <tt>ecn</tt>: mark packets using the ECN field to indicate congestion instead of dropping when possible
+* <tt>headdrop</tt>: when drops are required, drop packets from the head of the queue instead of the tail
+
+To determine which queuing discipline packets should be assigned (request channel or granted channel), filters are added that assign the buffer's priority by inheriting it from the DS field. Other filter rules then match against the buffer's priority to determine which queuing discipline to choose.
+
+It is also possible to specify the bandwidth of the request or granted channel as a percentage of the device's bandwidth. For example:
+
+ tc class add dev eth0 parent 1:1 classid 1:2 htb rate 5% prio 1
+
+Note that if the speed of the device changes, the bandwidth of the channel will not automatically be updated. 
