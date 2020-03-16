@@ -36,7 +36,7 @@ A diagram showing how Gatekeeper queues outgoing packets is below.
 [[images/queues.png | height = 300px]]
 </p>
 
-Request packets are given their own channel, which utilizes some small portion of the bandwidth of the link. See [[Overview#Request Channel|Request Channel]] below for a full explanation of how capability requests are handled.
+Request packets are given their own channel, which utilizes some small portion of the bandwidth of the link. The Solicitor block can be configured to [[Functional-Block:-SOL#request-channel-bandwidth-rate|adjust this rate]]. See [[Overview#Request Channel|Request Channel]] below for a full explanation of how capability requests are handled.
 
 Granted packets are also given their own channel, and are allocated most of the bandwidth of the link. The granted queues also utilize the [https://en.wikipedia.org/wiki/Random_early_detection random-early-detection (RED)] algorithm.
 
