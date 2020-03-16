@@ -22,6 +22,22 @@ Grantor servers are the servers allocated close to the protected destinations. T
 
 Points at which Gatekeeper servers are deployed, such as Internet exchange points (IXPs), some cloud providers, and peering links. Vantage points give a network operator control over what happens to packets close to the source of the attack, which was previously not easy to do; typically, a destination network does not have control over the policies of the network of the attack source. Vantage points make Gatekeeper effective because they allow for inspection (and dropping) of packets ''early'' in the path to the target destination without needing the cooperation of other operators.
 
+=== Packet Priority Queuing ===
+
+Gatekeeper servers and routers along the Gatekeeper to Grantor path queue packets according to their priority. Packets are given a priority by Gatekeeper servers, which write the priority to the differentiated services ("DiffServ" or "DS") field in IP (both IPv4 and IPv6) packets. The type to value mapping is:
+
+* Legacy/unclassified packets: DS field value of 0
+* Granted packet, or granted packet in flow whose capability is about to expire: DS field value of 1 or 2, respectively
+* Request packet: DS field value of 3-63, where a larger value is a higher priority. See [[Overview#Request Channel|Request Channel] below for how capability requests are handled.
+
+A diagram showing how Gatekeeper queues outgoing packets is below.
+
+<p align="center">
+[[images/queues.png | height = 300px]]
+</p>
+
+Note that Gatekeeper does not explicitly pass operational, control plane packets (ARP, ND, BGP, etc.) through the Gatekeeper to Grantor channel, and therefore any such packets do not fall under the above queuing scheme either because they are below the IP layer (ARP) or would be given a DS field value of 0 by legacy software (ND, BGP). This is represented by the Operational RED Queue in the above figure. Any such packets are transmitted using either a small amount of reserved bandwidth, or as best-effort utilizing whatever residual bandwidth is left after processing granted and request packets.
+
 === Request Channel ===
 
 == System Overview ==
