@@ -28,7 +28,7 @@ Gatekeeper servers and routers along the Gatekeeper to Grantor path queue packet
 
 * Legacy/unclassified packets: DS field value of 0
 * Granted packet, or granted packet in flow whose capability is about to expire: DS field value of 1 or 2, respectively
-* Request packet: DS field value of 3-63, where a larger value is a higher priority. See [[Overview#Request Channel|Request Channel] below for how capability requests are handled.
+* Request packet: DS field value of 3-63, where a larger value is a higher priority. See [[Overview#Request Channel|Request Channel]] below for how capability requests are handled.
 
 A diagram showing how Gatekeeper queues outgoing packets is below.
 
