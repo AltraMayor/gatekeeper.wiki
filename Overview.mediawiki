@@ -52,7 +52,9 @@ Gatekeeper servers and Grantor servers are both run using the <tt>gatekeeper</tt
 
 The <tt>gatekeeper</tt> program is composed of functional blocks, each performing an individual task and assigned one or more lcores (threads) to do so.
 
-'''TODO: insert overview diagram of blocks'''
+<p align="center">
+[[images/Gatekeeper-DPDK.png | height = 300px]]
+</p>
 
 The blocks are:
 
