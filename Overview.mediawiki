@@ -44,6 +44,12 @@ Finally, operational packets are queued separately. Note that Gatekeeper does no
 
 === Request Channel ===
 
+The request channel between Gatekeeper and Grantor servers is a critical component of the system, since it is used to restrict the ability of senders without a capability to overwhelm target servers. There are three mechanisms that make this possible: allocating a small percentage of the available bandwidth to requests, assigning priorities to requests based on the speed at which a sender is transmitting, and dropping low-priority packets when the bandwidth of the request channel is consumed.
+
+Request packets are given a priority based on the  log  of  the  flow's  waiting  time, i.e. log2(delta_time). Senders that wait longer between packets to transmit are awarded a higher priority. This is similar to the exponential back-off method used in [https://dl.acm.org/doi/10.1145/1282427.1282413 Portcullis].
+
+A critical aspect of our system is the priority allocated toeach  request  packet,  which  (in  addition  to  the5%requestchannel  bandwidth  limit)  helps  prevent  attacks  on  the  re-quest  channel.   Since  our  system  is  designed  to  support  asingle  AS,  we  can  assume  that  the  Gatekeeper  servers  aretrusted, which allows us to employ a simpler solution thanthe  one  in  Portcullis  [28].   The  priority  assignment  algo-rithm  simply  returns  the  log  of  the  packet’s  waiting  time,i.e.,log2(delta_time).  Therefore, senders who wait longerto send a packet are assigned a higher priority, which is sim-ilar to the exponential back-off method used in Portculli
+
 == System Overview ==
 
 Gatekeeper is an open source application in the [https://www.dpdk.org/ DPDK framework]. It is intended to be used by network operators of institutions, service and content providers, enterprise networks, etc. It is not intended to be used by individual Internet users, since it requires the resources to deploy in vantage points and the privileges to announce Gatekeeper-protected prefixes to be sent through Gatekeeper.
