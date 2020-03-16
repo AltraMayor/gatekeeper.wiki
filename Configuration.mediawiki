@@ -71,19 +71,7 @@ At runtime, Gatekeeper can be dynamically configured using the [[Functional-Bloc
 
 == Configuring Routers ==
 
-Gatekeeper uses a packet queuing system that classifies IP (both IPv4 and IPv6) packets between Gatekeeper and Grantor servers according to whether they are request packets, granted packets, or legacy/unclassified packets. Gatekeeper servers mark packets with such a classification by writing to the differentiated services ("DiffServ" or "DS") field in IP packets. The type to value mapping is:
-
-* Legacy/unclassified packets: DS field value of 0
-* Granted packet, or granted packet in flow whose capability is about to expire: DS field value of 1 or 2, respectively
-* Request packet: DS field value of 3-63, where a larger value is a higher priority
-
-A diagram showing how Gatekeeper queues outgoing packets is below.
-
-<p align="center">
-[[images/queues.png | height = 300px]]
-</p>
-
-Note that Gatekeeper does not explicitly pass operational, control plane packets (ARP, ND, BGP, etc.) through the Gatekeeper to Grantor channel, and therefore any such packets do not fall under the above queuing scheme either because they are below the IP layer (ARP) or would be given a DS field value of 0 by legacy software (ND, BGP). This is represented by the Operational RED Queue in the above figure. Any such packets are transmitted using either a small amount of reserved bandwidth, or as best-effort utilizing whatever residual bandwidth is left after processing granted and request packets.
+Gatekeeper uses a packet queuing system that classifies IP (both IPv4 and IPv6) packets between Gatekeeper and Grantor servers according to whether they are request packets, granted packets, or legacy/unclassified packets. See [[Overview#Packet Priority Queuing|Packet Priority Queuing]] for an overview of this queuing scheme.
 
 Routers along the path from Gatekeeper servers to Grantor servers can adhere to Gatekeeper's packet queuing scheme by using the Traffic Control ([http://man7.org/linux/man-pages/man8/tc.8.html <tt>tc(8)</tt>]) mechanism in Linux. Such routers should configure interfaces that transmit Gatekeeper traffic by assigning queue disciplines for granted traffic and for request traffic. Request channel traffic should also be bandwidth limited (e.g. to 5% of the egress bandwidth) consistent with the configuration of the Solicitor block(s) of the Gatekeeper server.
 
