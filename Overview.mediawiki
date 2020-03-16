@@ -40,7 +40,7 @@ Request packets are given their own channel, which utilizes some small portion o
 
 Granted packets are also given their own channel, and are allocated most of the bandwidth of the link. The granted queues also utilize the [https://en.wikipedia.org/wiki/Random_early_detection random-early-detection (RED)] algorithm.
 
-Finally, operational packets are queued separately as well. Note that Gatekeeper does not explicitly pass operational, control plane packets (ARP, ND, BGP, etc.) through the Gatekeeper to Grantor channel, and therefore any such packets do not fall under the request/granted scheme either because they are below the IP layer (ARP) or would be given a DS field value of 0 by legacy software (ND, BGP). This is represented by the Operational RED Queue in the above figure. Any such packets are transmitted using either a small amount of reserved bandwidth, or as best-effort utilizing whatever residual bandwidth is left after processing granted and request packets.
+Finally, operational packets are queued separately. Note that Gatekeeper does not explicitly pass operational, control plane packets (ARP, ND, BGP, etc.) through the Gatekeeper to Grantor channel, and therefore any such packets do not fall under the request/granted scheme either because they are below the IP layer (ARP) or would be given a DS field value of 0 by legacy software (ND, BGP). This is represented by the Operational RED Queue in the above figure. Any such packets are transmitted using either a small amount of reserved bandwidth, or as best-effort utilizing whatever residual bandwidth is left after processing granted and request packets.
 
 === Request Channel ===
 
