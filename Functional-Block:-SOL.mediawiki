@@ -1,20 +1,22 @@
 The Solicitor (SOL) block is responsible for maintaining, rate limiting, and sending requests. Request packets are organized by priority and only permitted a fraction of the link capacity between Gatekeeper and Grantor, and it's up to the Solicitor block to enforce these constraints. It only runs when the Gatekeeper program is being run as a Gatekeeper server.
 
-The SOL block is allocated one lcore in Gatekeeper.
+We use multiple SOL instances to spread the load from GK blocks. The GK-to-SOL mapping will be done when Gatekeeper boots.
 
 == Description ==
 
-After a GK instance decides that a flow needs to request permission from Grantor to send to the destination, it enqueues the request packet in the Solicitor block's mailbox. The Solicitor block repeatedly takes request packets from its mailbox and enqueues it into a priority queue to be sent to Grantor.
+After a GK instance decides that a flow needs to request permission from Grantor to send to the destination, it enqueues the request packet in one Solicitor instance's mailbox associated with that GK instance. Each Solicitor instance repeatedly takes request packets from its mailbox and enqueues it into a priority queue to be sent to Grantor.
 
 The priority queue is implemented as a length-limited linked list, providing constant time insertion, dequeuing of the highest priority request, and deletion of the lowest priority request when the queue is full.
 
-After enqueueing a set of requests into the priority queue, the Solicitor block dequeues requests to transmit to Grantor. It uses a token bucket algorithm to only utilize 5% of the link bandwidth for requests, so when under high usage (or an attack) it may not completely empty the priority queue at every iteration.
+After enqueueing a set of requests into the priority queue, each Solicitor instance dequeues requests to transmit to Grantor. Each SOL instance uses a token bucket algorithm to only utilize <tt>5%/#sol instances</tt> of the link bandwidth for requests, so when under high usage (or an attack) it may not completely empty the priority queue at every iteration. Notice that all the SOL instances will utilize up to 5% of the link bandwidth for requests in aggregate.
 
 == Configuration ==
 
 === Static Configuration ===
 
-All static configuration variables can be configured in <tt>lua/sol.lua</tt>.
+To change the number of lcores assigned to the SOL block on each NUMA node (i.e. the number of SOL instances on each NUMA node), change the variable <tt>local n_sol_lcores_per_socket</tt> in <tt>lua/main_config.lua</tt>.
+
+All other static configuration variables can be configured in <tt>lua/sol.lua</tt>.
 
 === Variables to Change for Basic Operation ===
 
@@ -48,13 +50,13 @@ The number of entries per interval allowed to be logged. When the number of log 
 
 <tt>pri_req_max_len</tt>
 
-Maximum length of the priority queue for requests. When the priority queue is full and an additional request is made, the lowest priority request will be dropped. If the new request is the lowest priority, then is dropped.
+Maximum length of the priority queue for requests for each SOL instance. When the priority queue is full and an additional request is made, the lowest priority request will be dropped. If the new request is the lowest priority, then is dropped.
 
 ==== Request Channel Bandwidth Rate ====
 
 <tt>req_bw_rate</tt>
 
-Bandwidth limit for the priority queue of requests, specified as a fraction of the link capacity.
+Aggregated bandwidth limit for the priority queue of requests of all the SOL instances, specified as a fraction of the link capacity.
 
 ==== Priority Queue Maximum Packet Bursts ====
 
