@@ -1,4 +1,4 @@
-The Gatekeeper (GK) block can be considered the main component of Gatekeeper servers, as its task is to accept incoming packets, lookup policy decisions on those packets, and queue requests and granted packets for transmission to Grantor. It is in the data plane and can scale across multiple lcores.  It only runs when the Gatekeeper executable is being run as a Gatekeeper server (as opposed to a Grantor Server).
+The Gatekeeper (GK) block can be considered the main component of Gatekeeper servers, as its task is to accept incoming packets, lookup policy decisions on those packets, and queue requests and granted packets for transmission to Grantor. It is in the data plane and can scale across multiple lcores.  It only runs when the Gatekeeper executable is being run as a Gatekeeper server (as opposed to a Grantor Server). To better balance the load among the NUMA nodes, we spread the GK instances among all the NUMA nodes.
 
 == Description ==
 
@@ -17,7 +17,7 @@ This is the path that most packets will take. However, the GK block also forward
 
 To run the executable as a Gatekeeper server (as opposed to a Grantor server), then <tt>local gatekeeper_server</tt> in <tt>lua/main_config.lua</tt> should be set to <tt>true</tt>
 
-To change the number of lcores assigned to the GK block (i.e. the number of GK instances), change the variable <tt>local n_lcores</tt> in <tt>lua/main_config.lua</tt>.
+To change the number of lcores assigned to the GK block on all NUMA nodes (i.e. the number of GK instances), change the variable <tt>local n_gk_lcores</tt> in <tt>lua/main_config.lua</tt>.
 
 All other static configuration variables can be configured in lua/gk.lua.
 
