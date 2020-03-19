@@ -3,12 +3,14 @@ We have tested Gatekeeper on a Linux server as well as Amazon Elastic Compute Cl
 __TOC__
 
 ==Minimum Requirements==
-* To fully utilize the potentials of the modern multi-/manycore CPUs, the NICs should support multiple queues (e.g., Receive Side Scaling (RSS))
-* Hardware offloading for IP and UDP headers checksum
+* To fully utilize the potentials of the modern multi-/manycore CPUs, the NICs must support multiple queues for receiving and transmitting packets and support Receive Side Scaling (RSS)
 
 ==Good Features==
-It would be nice for best performance if the NICs can support the following features in hardware. Moreover, we have already implemented the software version of these filters, if Gatekeeper detects that the NICs don't support these filters, it will fall back to the software filters.
+It would be nice for the best performance if the NICs can support the following features in hardware. Moreover, we have already implemented the software version of these features, if Gatekeeper detects that the NICs don't support these features, it will fall back to their software equivalents.
 
 * L2 Ethertype Filters: these filters identify packets by their L2 Ethertype and assigns them to receive queues
 * N-tuple filter: these filters identify specific L3/L4 flows or sets of L3/L4 flows
+* Hardware offloading for IP and UDP headers checksum
+
+The following are important features expected from the mainboard/CPUs in order to reach the best performance:
 * Hardware memory transactions (HTM)
