@@ -85,7 +85,9 @@ Whether the front and back interfaces should support UDP checksum offloading in 
 
 If hardware support is available for UDP checksumming, these fields can be set to <tt>true</tt> to offload the checksum computation. Typically, a NIC will support both IPv4 and IPv6, but we have found at least one driver or NIC with issues supporting IPv6 (Amazon's ENA). Therefore, IPv4 and IPv6 UDP checksumming are configured separately.
 
-UDP checksumming is only used by the GT block (in Grantor servers), which only use a front interface. Therefore, setting the UDP checksumming options for the back interface will currently have no effect.
+If these parameters are <tt>true</tt>, but NICs do not support offloading UDP checksumming, Gatekeeper will issue warnings in the log and will fall back to computing the checksum in software. Thus, unless a NIC shows problems with checksum computation, it is safe to set all these parameters to <tt>true</tt>.
+
+UDP checksumming is only used by the GT block (in Grantor servers), which only uses a front interface. Therefore, setting the UDP checksumming options for the back interface will currently have no effect.
 
 === Variables to Change for Performance Reasons ===
 
