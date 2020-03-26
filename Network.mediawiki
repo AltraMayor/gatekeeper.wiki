@@ -77,6 +77,14 @@ The MTU of the front and back interface, respectively.
 
 Since Gatekeeper encapsulates packets sent to Grantor with a 20 byte outer IP header, the back interface's MTU should be set higher than the front interface if possible.
 
+==== UDP Checksum Offloading ====
+
+<tt>front_ipv4_udp_cksum</tt>, <tt>front_ipv6_udp_cksum</tt>, <tt>back_ipv4_udp_cksum</tt>, and <tt>back_ipv6_udp_cksum</tt>
+
+Whether the front and back interfaces should support UDP checksum offloading in hardware, for IPv4 and IPv6.
+
+If hardware support is available for UDP checksumming, these fields can be set to <tt>true</tt> to offload the checksum computation. Typically, a NIC will support both IPv4 and IPv6, but we have found at least one driver or NIC with issues supporting IPv6 (Amazon's ENA). Therefore, IPv4 and IPv6 UDP checksumming are configured separately.
+
 === Variables to Change for Performance Reasons ===
 
 It is not crucial to change these variables, and they only need to be changed to fine tune the performance of Gatekeeper. Otherwise, the default values are likely fine.
