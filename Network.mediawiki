@@ -154,7 +154,7 @@ UDP checksumming is only used by the GT block (in Grantor servers), which only u
 
 ==== IPv4 Checksum Offloading ====
 
-<tt>front_ipv4_hw_cksum</tt> & <tt>back_ipv6_udp_cksum</tt>
+<tt>front_ipv4_hw_cksum</tt> & <tt>back_ipv4_hw_cksum</tt>
 
 Whether the front and back interfaces should use IPv4 checksumming in hardware.
 
