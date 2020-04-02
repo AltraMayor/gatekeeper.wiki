@@ -4,6 +4,10 @@ Welcome to the Gatekeeper wiki! Check out the available pages on the list on the
 
 Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-service_attack DoS] protection system. It is designed to scale to any peak bandwidth, so it can withstand DoS attacks both of today, and of tomorrow. In spite of the geographically distributed architecture of Gatekeeper, the network policy that describes all decisions that have to be enforced on the incoming traffic is centralized. This centralized policy enables network operators to leverage distributed algorithms that would not be viable under very high latency (e.g. distributed databases) and to fight multiple multi-vector DoS attacks at once.
 
+=Latest news=
+
+April 2nd, 2020. The first release candidate of the first stable version of Gatekeeper is out!
+
 =How does Gatekeeper work?=
 
 Gatekeeper has two components: Gatekeeper servers and Grantor servers. Gatekeeper servers are deployed throughout the Internet at locations called vantage points (VPs). Vantage points are Internet exchange points (IXPs), border and peering-link routers, and (potentially) cloud providers. The aggregated bandwidth of all Gatekeeper servers is what enables a Gatekeeper deployment to scale its incoming bandwidth to match the peak bandwidth of DoS attacks.
