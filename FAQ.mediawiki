@@ -4,9 +4,13 @@
 
 Gatekeeper supports IPv4 and IPv6 networks.
 
-==Why does Gatekeeper servers need two network interfaces?==
+==Why do Gatekeeper servers need two network interfaces?==
 
 If Gatekeeper servers had a single network interface, a Gatekeeper server under a DDoS attack may not receive policy decisions coming from Grantor servers due to the saturation of the interface.
+
+==Where do I find the packages to install Grantor servers?==
+
+The packages to install Gatekeeper servers and Grantor servers are the same. The binary `gatekeeper` can run as a Gatekeeper server or as a Grantor server; this choice is defined in the configuration file [https://github.com/AltraMayor/gatekeeper/blob/master/lua/main_config.lua `lua/main_config.lua`]. If you have installed Gatekeeper using the packages, you find the file `main_config.lua` in folder `/etc/gatekeeper`.
 
 =Concepts=
 
