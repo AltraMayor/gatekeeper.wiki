@@ -10,7 +10,7 @@ If Gatekeeper servers had a single network interface, a Gatekeeper server under 
 
 ==Where do I find the packages to install Grantor servers?==
 
-The packages to install Gatekeeper servers and Grantor servers are the same. The binary `gatekeeper` can run as a Gatekeeper server or as a Grantor server; this choice is defined in the configuration file [https://github.com/AltraMayor/gatekeeper/blob/master/lua/main_config.lua `lua/main_config.lua`]. If you have installed Gatekeeper using the packages, you find the file `main_config.lua` in folder `/etc/gatekeeper`.
+The packages to install Gatekeeper servers and Grantor servers are the same. The binary `gatekeeper` can run as a Gatekeeper server or as a Grantor server. This choice is defined in the configuration file [https://github.com/AltraMayor/gatekeeper/blob/master/lua/main_config.lua `/main_config.lua`] found in folder `/etc/gatekeeper`.
 
 =Concepts=
 
