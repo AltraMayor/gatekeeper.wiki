@@ -2,11 +2,11 @@ The Control Plane Services (CPS) block has the responsibility of handling all co
 
 == Description ==
 
-Although Gatekeeper servers' main role is only in the data plane, they still need to peer in vantage points and with internal routers of the AS in order to become a node in the ingoing and outgoing network paths.
+Although Gatekeeper servers' main role is only in the data plane, they still need to peer in vantage points and with internal routers of the AS in order to become a node in the incoming and outgoing network paths.
 
-Instead of adding support for individual control plane protocols like BGP, OSPF, and IS-IS in Gatekeeper, we enable network operators to run control plane daemons on the host. This is a win-win scenario, as Gatekeeper avoids the trouble of supporting these protocols and network operators do not need to learn another tool to manage their routes.
+Instead of implementing individual control plane protocols like BGP, OSPF, and IS-IS in Gatekeeper, we enable network operators to run control plane daemons on the host alongside Gatekeeper. This is a win-win scenario, as Gatekeeper avoids the trouble of supporting these protocols directly and network operators do not need to learn another tool to manage their routes.
 
-The control plane component accomplishes its goal by steering packets from control plane protocols received on the front and back interfaces and sending them to [https://doc.dpdk.org/guides/prog_guide/kernel_nic_interface.html Kernel NIC Interfaces] (KNIs). Routing daemons can receive the control plane packets on KNIs, update and compute new routes, and send them back to Gatekeeper through the KNI as well.
+The control plane component accomplishes its goal by steering packets from control plane protocols received on the front and back interfaces and sending them to [https://doc.dpdk.org/guides/prog_guide/kernel_nic_interface.html Kernel NIC Interfaces] (KNIs) running on Gatekeeper. Routing daemons receive the control plane packets on KNIs, update and compute new routes, and send them back to Gatekeeper through the KNI as well.
 
 The CPS block is allocated one lcore in Gatekeeper.
 
