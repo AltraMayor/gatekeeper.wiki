@@ -123,3 +123,31 @@ The time in seconds between scans of outstanding IP address resolution requests.
 The KNI mechanism in DPDK requires the support of a kernel module. If not specified (default), the system automatically searches for the kernel module in <tt>/lib/modules/</tt>.
 
 If specified, this variable defines where in the filesystem the <tt>rte_kni.ko</tt> kernel module file is found. It should be an absolute (not relative) path, such as <tt>"/home/user/gatekeeper/dependencies/dpdk/build/kmod/rte_kni.ko"</tt>. Specifying a particular <tt>"rte_kni.ko"</tt> file in this way could be useful while working to port Gatekeeper to a newer version of DPDK or patching the file rte_kni.ko.
+
+== Routing Daemon Configuration ==
+
+Instead of implementing its own routing protocols, Gatekeeper makes use of standalone routing daemons. One such option is the [https://bird.network.cz/ BIRD Internet Routing Daemon]. We maintain a [https://github.com/cjdoucette/bird/tree/gatekeeper modified version of BIRD 2.0] that is packaged with Gatekeeper (<tt>gatekeeper-bird_*_amd64.deb</tt>), which allows the daemon to be configured to interact with userspace routing tables (in Gatekeeper) instead of kernel routing tables via Netlink socket port IDs. Note that other routing daemons could be used, but they must have a similar way of interacting with a userspace client.
+
+By default, Gatekeeper listens for routing updates on port <tt>0x6A7E</tt>, though this can be changed in the configuration of the CPS block variable <tt>nl_pid</tt>.
+
+=== BIRD Configuration ===
+
+If using the BIRD utility packaged with Gatekeeper, the [https://bird.network.cz/?get_doc&v=20&f=bird-3.html BIRD configuration] files should reference the userspace port that Gatekeeper is using to listen for routing table updates. This port should be mentioned in two places:
+
+* In the device configuration:
+ protocol device {
+     ...
+     port 0x6A7E;
+     ...
+ }
+
+This configures BIRD to interact with a userspace process listening on a socket identified by the given port ID, instead of scanning network interfaces via the kernel.
+
+* In the kernel configuration:
+ protocol kernel {
+     ...
+     port 0x6A7E;
+     ...
+ }
+
+This configures BIRD to interact with a userspace process listening on a socket identified by the given port ID, instead of scanning and sending route updates to the kernel.
