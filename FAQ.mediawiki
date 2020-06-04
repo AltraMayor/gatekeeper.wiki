@@ -30,6 +30,10 @@ The packages to install Gatekeeper servers and Grantor servers are the same. The
 
 =BGP sessions=
 
+==Can I use Gatekeeper without BGP?==
+
+Currently, no. The milestone [https://github.com/AltraMayor/gatekeeper/milestone/7 Minimal deployments] intends to change this answer to yes, but this milestone has been dormant in favor of the other milestones.
+
 ==Can I use Bird to establish BGP neighbors in spite of setting `port 0x6A7E`?==
 
 Yes. In fact, there's no restriction on how you set Bird up. The patch we added to Bird is to switch from talking to the kernel to talk to Gatekeeper, so Gatekeeper receives the computed routing table.
