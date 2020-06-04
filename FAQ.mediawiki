@@ -4,9 +4,17 @@
 
 Gatekeeper supports IPv4 and IPv6 networks.
 
+=Gatekeeper servers=
+
 ==Why do Gatekeeper servers need two network interfaces?==
 
 If Gatekeeper servers had a single network interface, a Gatekeeper server under a DDoS attack may not receive policy decisions coming from Grantor servers due to the saturation of the interface.
+
+==How do Gatekeeper servers learn the IP addresses of Grantor servers?==
+
+This information is passed to Gatekeeper servers dynamically to quickly accommodate network changes. An example is found in file [https://github.com/AltraMayor/gatekeeper/blob/master/lua/examples/example_of_dynamic_config_request.lua lua/examples/example_of_dynamic_config_request.lua] (search for `GK_FWD_GRANTOR`); there's an example for IPv4 and another for IPv6. More information can be found [https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-GK#Adding_and_Deleting_FIB_Entries here]. One can use the shell command [https://github.com/AltraMayor/gatekeeper/blob/master/gkctl/main.c gkctl] to send requests to Gatekeeper and Grantor servers.
+
+=Grantor servers=
 
 ==Where do I find the packages to install Grantor servers?==
 
