@@ -27,3 +27,11 @@ This information is passed to Gatekeeper servers dynamically to quickly accommod
 ==Where do I find the packages to install Grantor servers?==
 
 The packages to install Gatekeeper servers and Grantor servers are the same. The binary `gatekeeper` can run as a Gatekeeper server or as a Grantor server. This choice is defined in the configuration file [https://github.com/AltraMayor/gatekeeper/blob/master/lua/main_config.lua `main_config.lua`] found in folder `/etc/gatekeeper`.
+
+=BGP sessions=
+
+==Can I use Bird to establish BGP neighbors in spite of setting `port 0x6A7E`?==
+
+Yes. In fact, there's no restriction on how you set Bird up. The patch we added to Bird is to switch from talking to the kernel to talk to Gatekeeper, so Gatekeeper receives the computed routing table.
+
+Although the interfaces of Gatekeeper and Grantor servers are not available to the operating system, the Control Plane Support (CPS) block creates network interfaces in the kernel that mirror the front and back networks. Thus, once can set Bird up over these interfaces to establish BGP sessions with routers. These interfaces are called KNI interfaces.
