@@ -4,6 +4,14 @@
 
 Gatekeeper supports IPv4 and IPv6 networks.
 
+==What defines a flow in Gatekeeper?==
+
+A flow is defined as the pair of source and destination IP addresses. All policy decisions are enforced over flows.
+
+==What are vantage points?==
+
+Vantage points (VPs) are locations that support the deployment of Gatekeeper servers. Besides basic hardware demands, these locations must provide BGP speakers to announce protected network prefixes and private links between the VP and the protected destination. The private links are used to make Gatekeeper servers the entry points of traffic toward the protected destinations. These private links can be implemented using a number of technologies, including regular tunnels. Typical VPs are Internet exchanges, peering-link locations, and (some) cloud providers; not all cloud providers support BGP announcements.
+
 =Gatekeeper servers=
 
 ==Why do Gatekeeper servers need two network interfaces?==
@@ -19,13 +27,3 @@ This information is passed to Gatekeeper servers dynamically to quickly accommod
 ==Where do I find the packages to install Grantor servers?==
 
 The packages to install Gatekeeper servers and Grantor servers are the same. The binary `gatekeeper` can run as a Gatekeeper server or as a Grantor server. This choice is defined in the configuration file [https://github.com/AltraMayor/gatekeeper/blob/master/lua/main_config.lua `main_config.lua`] found in folder `/etc/gatekeeper`.
-
-=Concepts=
-
-==What defines a flow in Gatekeeper?==
-
-A flow is defined as the pair of source and destination IP addresses. All policy decisions are enforced over flows.
-
-==What are vantage points?==
-
-Vantage points (VPs) are locations that support the deployment of Gatekeeper servers. Besides basic hardware demands, these locations must provide BGP speakers to announce protected network prefixes and private links between the VP and the protected destination. The private links are used to make Gatekeeper servers the entry points of traffic toward the protected destinations. These private links can be implemented using a number of technologies, including regular tunnels. Typical VPs are Internet exchanges, peering-link locations, and (some) cloud providers; not all cloud providers support BGP announcements.
