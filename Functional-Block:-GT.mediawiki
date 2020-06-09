@@ -135,4 +135,4 @@ These variables represent the UDP port numbers used in packets sent from Grantor
 
 === Policy Update ===
 
-The Grantor policy can be updated by calling <tt>gt_update_lua_states()</tt> in the dynamic configuration. It accepts as a parameter a GT configuration structure (<tt>struct gt_config</tt>) set with a new policy file.
+The Grantor policy can be updated by calling <tt>update_gt_lua_states()</tt> in the dynamic configuration. It accepts as a parameter a GT configuration structure (<tt>struct gt_config</tt>) set with a new policy file.
