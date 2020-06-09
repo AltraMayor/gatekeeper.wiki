@@ -156,3 +156,5 @@ These two functions return the configuration parameters of an LPM table and LPM6
 === Policy Update ===
 
 The Grantor policy can be updated by calling <tt>update_gt_lua_states()</tt> in the dynamic configuration. It accepts as a parameter a GT configuration structure (<tt>struct gt_config</tt>) set with a new policy file.
+
+For examples, see <tt>lua/examples/example_of_dynamic_config_request.lua</tt>.
