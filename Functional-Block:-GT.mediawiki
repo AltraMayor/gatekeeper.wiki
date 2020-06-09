@@ -133,6 +133,14 @@ These variables represent the UDP port numbers used in packets sent from Grantor
 
 == Dynamic Configuration ==
 
+=== Lua C LPM Library for Policy ===
+
+==== LPM Configuration Parameters ====
+
+<tt>lpm_get_paras()</tt> & <tt>lpm6_get_paras()</tt>
+
+These two functions return the configuration parameters of an LPM table and LPM6 table, respectively. The first returned configuration parameter is the maximum number of rules in the table; the second returned configuration parameter is the number of <tt>tbl8s</tt> allocated to the table.
+
 === Policy Update ===
 
 The Grantor policy can be updated by calling <tt>update_gt_lua_states()</tt> in the dynamic configuration. It accepts as a parameter a GT configuration structure (<tt>struct gt_config</tt>) set with a new policy file.
