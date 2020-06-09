@@ -133,11 +133,23 @@ These variables represent the UDP port numbers used in packets sent from Grantor
 
 == Dynamic Configuration ==
 
-=== Lua C LPM Library for Policy ===
+=== LPM Configuration Parameters ===
 
-==== LPM Configuration Parameters ====
+The dynamic configuration enables the user to get the configuration parameters of an LPM table using the following function:
 
-<tt>lpm_get_paras()</tt> & <tt>lpm6_get_paras()</tt>
+```
+int, int lpm_get_paras(struct rte_lpm *lpm)
+```
+
+* <tt>lpm</tt> is an LPM object handle
+
+The following function is for an LPM6 table:
+
+```
+int, int lpm6_get_paras(struct rte_lpm6 *lpm)
+```
+
+* <tt>lpm</tt> is an LPM6 object handle
 
 These two functions return the configuration parameters of an LPM table and LPM6 table, respectively. The first returned configuration parameter is the maximum number of rules in the table; the second returned configuration parameter is the number of <tt>tbl8s</tt> allocated to the table.
 
