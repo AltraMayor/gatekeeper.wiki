@@ -50,6 +50,26 @@ The interval at which logs are rate limited (in milliseconds). For a given inter
 
 The number of entries per interval allowed to be logged. When the number of log entries exceeds this limit in a given interval, the entries will be dropped.
 
+==== Mailbox Maximum Entries (Exponential) ====
+
+<tt>mailbox_max_entries_exp</tt>
+
+The log (base 2) of the maximum size of the Dynamic Config mailbox. For example, if the variable is set to 7, then room for 2^7 = 128 entries will be made in the mailbox.
+
+Also used to determine how many entries will ''actually'' be available for use in the mailbox, which for efficiency reasons is one less than the maximum size of the mailbox (127 in the example above).
+
+==== Mailbox Cache Size ====
+
+<tt>mailbox_mem_cache_size</tt>
+
+Number of mailbox entries to keep in the cache for more efficient use of the mailbox. Set to 0 to disable the cache of the memory pool for the mailbox.
+
+==== Mailbox Burst Size ====
+
+<tt>mailbox_burst_size</tt>
+
+Maximum number of entries to receive in a burst every time the mailbox is checked.
+
 === Variables Unlikely to Change ===
 
 These variables likely only need to be changed under extreme circumstances or for deployment-specific reasons.
