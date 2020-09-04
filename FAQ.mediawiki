@@ -20,13 +20,13 @@ If Gatekeeper servers had a single network interface, a Gatekeeper server under 
 
 ==How do Gatekeeper servers learn the IP addresses of Grantor servers?==
 
-This information is passed to Gatekeeper servers dynamically to quickly accommodate network changes. An example is found in file [https://github.com/AltraMayor/gatekeeper/blob/master/lua/examples/example_of_dynamic_config_request.lua lua/examples/example_of_dynamic_config_request.lua] (search for `GK_FWD_GRANTOR`); there's an example for IPv4 and another for IPv6. More information can be found [https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-GK#Adding_and_Deleting_FIB_Entries here]. One can use the shell command [https://github.com/AltraMayor/gatekeeper/blob/master/gkctl/main.c gkctl] to send requests to Gatekeeper and Grantor servers.
+This information is passed to Gatekeeper servers dynamically to quickly accommodate network changes. An example is found in file [https://github.com/AltraMayor/gatekeeper/blob/master/lua/examples/example_of_dynamic_config_request.lua lua/examples/example_of_dynamic_config_request.lua] (search for <tt>GK_FWD_GRANTOR</tt>); there's an example for IPv4 and another for IPv6. More information can be found [https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-GK#Adding_and_Deleting_FIB_Entries here]. One can use the shell command [https://github.com/AltraMayor/gatekeeper/blob/master/gkctl/main.c gkctl] to send requests to Gatekeeper and Grantor servers.
 
 =Grantor servers=
 
 ==Where do I find the packages to install Grantor servers?==
 
-The packages to install Gatekeeper servers and Grantor servers are the same. The binary `gatekeeper` can run as a Gatekeeper server or as a Grantor server. This choice is defined in the configuration file [https://github.com/AltraMayor/gatekeeper/blob/master/lua/main_config.lua `main_config.lua`] found in folder `/etc/gatekeeper`.
+The packages to install Gatekeeper servers and Grantor servers are the same. The binary <tt>gatekeeper</tt> can run as a Gatekeeper server or as a Grantor server. This choice is defined in the configuration file [https://github.com/AltraMayor/gatekeeper/blob/master/lua/main_config.lua <tt>main_config.lua</tt>] found in folder <tt>/etc/gatekeeper</tt>.
 
 =BGP sessions=
 
@@ -34,7 +34,7 @@ The packages to install Gatekeeper servers and Grantor servers are the same. The
 
 Currently, no. The milestone [https://github.com/AltraMayor/gatekeeper/milestone/7 Minimal deployments] intends to change this answer to yes, but this milestone has been dormant in favor of the other milestones.
 
-==Can I use Bird to establish BGP neighbors in spite of setting `port 0x6A7E`?==
+==Can I use Bird to establish BGP neighbors in spite of setting <tt>port 0x6A7E</tt>?==
 
 Yes. In fact, there's no restriction on how you set Bird up. The patch we added to Bird is to switch from talking to the kernel to talk to Gatekeeper, so Gatekeeper receives the computed routing table.
 
