@@ -39,3 +39,9 @@ Currently, no. The milestone [https://github.com/AltraMayor/gatekeeper/milestone
 Yes. In fact, there's no restriction on how you set Bird up. The patch we added to Bird is to switch from talking to the kernel to talk to Gatekeeper, so Gatekeeper receives the computed routing table.
 
 Although the interfaces of Gatekeeper and Grantor servers are not available to the operating system, the Control Plane Support (CPS) block creates network interfaces in the kernel that mirror the front and back networks. Thus, you can set Bird up over these interfaces to establish BGP sessions with routers. These interfaces are called KNI interfaces.
+
+==I am noticing odd behavior with the Linux interfaces created by Gatekeeper for the BGP speaker. Is this a bug?==
+
+If using the [[Functional Block: CPS|Control Plane Services]] block, Gatekeeper will create Linux interfaces (only one for Grantor) using the DPDK KNI library. These interfaces are used to relay control plane information such as BGP packets to a BGP speaker application. Gatekeeper handles the lifecycle and configuration of these interfaces, so you should not need to configure them directly using applications like `ethtool` or `iproute2`. In fact, doing so can create issues for Gatekeeper. [https://en.wikipedia.org/wiki/NetworkManager NetworkManager] is [https://github.com/AltraMayor/gatekeeper/issues/417#issuecomment-685892425 known] to attempt to configure the interfaces, which can cause IP addresses to be dropped.
+
+[https://github.com/AltraMayor/gatekeeper/issues/417#issuecomment-685892425 
