@@ -37,9 +37,7 @@ The Gatekeeper log level is used for all logs that are not directly related to t
 
 ==== Application Configuration ====
 
-In addition to the EAL configuration, Gatekeeper can be configured via application parameters.
-
-There are four application parameters that may be especially useful when running Gatekeeper:
+In addition to the EAL configuration, Gatekeeper can be configured via application parameters:
 
 ===== Gatekeeper Lua Files =====
 
