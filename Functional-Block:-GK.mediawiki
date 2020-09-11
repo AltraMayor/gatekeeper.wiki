@@ -93,7 +93,7 @@ A suggestion for the maximum number of packets received in each burst on the fro
 Gatekeeper uses the [http://dpdk.org/doc/guides/prog_guide/hash_lib.html DPDK Hash library] for its flow table. Each GK instance maintains its own flow table for flows that it has handled.
 <br>
 
-<tt>flow_ht_size</tt> specifies the size of the flow hash table for each GK instance.
+<tt>flow_ht_size</tt> specifies the number of entries of the flow hash table for each GK instance.
 
 <tt>flow_table_scan_iter</tt> is the number of iterations of the GK block's main loop that occur between scanning entries of the flow table. Set to 0 to scan an entry every iteration of the loop.
 
