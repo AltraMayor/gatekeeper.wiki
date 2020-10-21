@@ -28,7 +28,7 @@ Summarizing, a Gatekeeper deployment consists of a number of vantage points form
 
 =Anatomy of a Gatekeeper Response=
 
-For an example of what all this means, consider [https://blog.cloudflare.com/the-rise-of-multivector-amplifications/ the nearly 1Tbps SYN flood that Cloudflare recently faced]. A Gatekeeper deployment with enough bandwidth at VPs and enough Gatekeeper servers to process the incoming packets would, before any policy evaluation or priority adjustments, reduce that incoming flood to 50Gbps (i.e. 5% of 1Tbps).
+For an example of what all this means, consider [https://blog.cloudflare.com/the-rise-of-multivector-amplifications/ the nearly 1Tbps SYN flood that Cloudflare faced in 2018]. A Gatekeeper deployment with enough bandwidth at VPs and enough Gatekeeper servers to process the incoming packets would, before any policy evaluation or priority adjustments, reduce that incoming flood to 50Gbps (i.e. 5% of 1Tbps).
 
 How? Since it was a direct attack and the attacker was targeting bandwidth capacity -- that is, there was no attempt to establish connections -- the request channel would start to automatically filter the flood before reaching Grantor servers in a couple of seconds. This couple of seconds would become the delay experienced by legitimate senders to have their policy decisions installed into the Gatekeeper servers. 
 
