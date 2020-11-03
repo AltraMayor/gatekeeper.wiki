@@ -6,6 +6,8 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
+November 3rd, 2020. The second release candidate of Gatekeeper 1.0.0 is out. This release candidate addresses a number of small issues, bugs, and needs identified during tests of the first release candidate in production.
+
 October 26th, 2020. Gatekeeper has made to [https://github.com/search?o=desc&p=3&q=ddos&s=stars&type=Repositories the top of the third page on GitHub] of all the repositories related to DDoS; many, if not most, repositories in this list are attack tools. There is still a long way to go to the top of the first page, but we are already grateful to have received your stars. Thank you very much to all stargazers!
 
 October 12th, 2020. Alexander Pavlov, deputy director for network operations at [https://mail.ru/ Mail.ru], presented at the conference [https://yandex.ru/promo/events/generated/nexthop2020/ NextHop 2020] how they fight DDoS at Mail.ru. [https://www.youtube.com/watch?v=IZEDxxJYVdo&t=9097s Watch the presentation in English] to see how Gatekeeper is being used in production.
