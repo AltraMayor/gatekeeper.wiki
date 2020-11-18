@@ -6,6 +6,8 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
+November 18th, 2020. We are going to present Gatekeeper at [https://gtergts.nic.br/ GTER 49] on 30th. The presentation will be available live on YouTube. We will post the slides on this wiki afterward. Although the slides are going to be in English, the presentation will be in Portuguese.
+
 November 3rd, 2020. The second release candidate of Gatekeeper 1.0.0 is out. This release candidate addresses a number of small issues, bugs, and needs identified during tests of the first release candidate in production.
 
 October 26th, 2020. Gatekeeper has made to [https://github.com/search?o=desc&p=3&q=ddos&s=stars&type=Repositories the top of the third page on GitHub] of all the repositories related to DDoS; many, if not most, repositories in this list are attack tools. There is still a long way to go to the top of the first page, but we are already grateful to have received your stars. Thank you very much to all stargazers!
