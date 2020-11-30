@@ -6,7 +6,7 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
-November 30th, 2020. We have presented Gatekeeper at [https://gtergts.nic.br/ GTER 49 | GTS 35]. Watch [https://youtu.be/nfxR5_W59tg the presentation] and download [https://github.com/AltraMayor/gatekeeper/wiki/docs/GTER-2020-Gatekeeper.pdf the slides]. Although the slides are in English, the presentation is in Portuguese.
+November 30th, 2020. We have presented Gatekeeper at [https://gtergts.nic.br/ GTER 49 | GTS 35]. Watch [https://youtu.be/nfxR5_W59tg?t=2732 the presentation] and download [https://github.com/AltraMayor/gatekeeper/wiki/docs/GTER-2020-Gatekeeper.pdf the slides]. Although the slides are in English, the presentation is in Portuguese.
 
 November 3rd, 2020. The second release candidate of Gatekeeper 1.0.0 is out. This release candidate addresses a number of small issues, bugs, and needs identified during tests of the first release candidate in production.
 
