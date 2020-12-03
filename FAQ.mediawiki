@@ -10,7 +10,7 @@ A flow is defined as the pair of source and destination IP addresses. All policy
 
 ==What are vantage points?==
 
-Vantage points (VPs) are locations that support the deployment of Gatekeeper servers. Besides basic hardware demands, these locations must provide BGP speakers to announce protected network prefixes and private links between the VP and the protected destination. The private links are used to make Gatekeeper servers the entry points of traffic toward the protected destinations. These private links can be implemented using a number of technologies, including regular tunnels. Typical VPs are Internet exchanges, points of presence, peering-link locations, and (some) cloud providers; not all cloud providers support BGP announcements.
+Vantage points (VPs) are locations that support the deployment of Gatekeeper servers. Besides basic hardware demands, these locations must provide BGP speakers to announce protected network prefixes and private links between the VP and the protected destination. The private links are used to make Gatekeeper servers the entry points of traffic toward the protected destinations. These private links can be implemented using a number of technologies, including regular tunnels. Typical VPs are [https://en.wikipedia.org/wiki/List_of_Internet_exchange_points_by_size Internet exchanges], points of presence, peering-link locations, and [http://bgp.services/ (some) cloud providers]; not all cloud providers support BGP announcements.
 
 =Gatekeeper servers=
 
