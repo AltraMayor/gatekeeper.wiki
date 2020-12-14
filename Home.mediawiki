@@ -6,6 +6,8 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
+December 3rd, 2020. Cody Doucette, a member of our team, successfully defended his Ph.D. thesis: an architectural approach for mitigating next-generation denial of service attacks. [https://youtu.be/nDGnrv7kWa8 The presentation] is an excellent introduction to Gatekeeper for those that want a deep understanding of Gatekeeper and insights into where it is going. On behave of our whole team, congratulations to Dr. Doucette, and thank you for your contributions.
+
 November 30th, 2020. We presented Gatekeeper at [https://gtergts.nic.br/ GTER 49 | GTS 35]. Watch [https://youtu.be/nfxR5_W59tg?t=2732 the presentation] and download [https://github.com/AltraMayor/gatekeeper/wiki/docs/GTER-2020-Gatekeeper.pdf the slides]. Although the slides are in English, the presentation is in Portuguese.
 
 November 3rd, 2020. The second release candidate of Gatekeeper 1.0.0 is out. This release candidate addresses a number of small issues, bugs, and needs identified during tests of the first release candidate in production.
