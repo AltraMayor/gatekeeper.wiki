@@ -16,6 +16,8 @@ October 26th, 2020. Gatekeeper has made to [https://github.com/search?o=desc&p=3
 
 October 12th, 2020. Alexander Pavlov, deputy director for network operations at [https://mail.ru/ Mail.ru], presented at the conference [https://yandex.ru/promo/events/generated/nexthop2020/ NextHop 2020] how they fight DDoS at Mail.ru. [https://www.youtube.com/watch?v=IZEDxxJYVdo&t=9097s Watch the presentation in English] to see how Gatekeeper is being used in production.
 
+April 27th, 2020. Qiaobin Fu, a member of our team, successfully defended his Ph.D. thesis: high-performance software packet processing. His thesis presents many techniques that have been employed as well as some that will eventually be employed in Gatekeeper to make it go faster. On behave of our whole team, congratulations to Dr. Fu, and thank you for your contributions.
+
 April 2nd, 2020. The first release candidate of the first stable version of Gatekeeper is out.
 
 =How does Gatekeeper work?=
