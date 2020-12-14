@@ -1,4 +1,4 @@
 This is a collection of Gatekeeper related publications from the Linux XIA research group.
 
-=PhD Thesis=
-* Qiaobin's PhD thesis [https://drive.google.com/file/d/1-Vj8K1Kmh3FP_RmsbCW6AFsfhKREsXbf/view?usp=sharing High-performance software package processing] presents Gatekeeper and our future work in Chapters 4 and 5, which should satisfy those interested in diving deep into Gatekeeper as well as its performance optimizations.
+= Ph.D. Thesis=
+* Qiaobin's Ph.D. thesis [https://github.com/AltraMayor/gatekeeper/wiki/docs/Qiaobin-Thesis.pdf High-performance software package processing] presents Gatekeeper and our future work in Chapters 4 and 5, which should satisfy those interested in diving deep into Gatekeeper as well as its performance optimizations. A copy of the thesis is also available [https://drive.google.com/file/d/1-Vj8K1Kmh3FP_RmsbCW6AFsfhKREsXbf/view?usp=sharing here].
