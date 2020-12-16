@@ -104,17 +104,14 @@ Gatekeeper uses the [http://dpdk.org/doc/guides/prog_guide/hash_lib.html DPDK Ha
 * <tt>max_num_ipv4_rules</tt> & <tt>max_num_ipv6_rules</tt>
 * <tt>num_ipv4_tbl8s</tt> & <tt>num_ipv6_tbl8s</tt>
 * <tt>max_num_ipv6_neighbors</tt>
-* <tt>max_num_ipv4_fib_entries</tt> & <tt>max_num_ipv6_fib_entries</tt>
 <br>
 For its global LPM table shared among the GK instances, Gatekeeper uses the [http://dpdk.org/doc/guides/prog_guide/lpm_lib.html?highlight=lpm DPDK LPM library]. This library implements the DIR-24-8 algorithm using two types of tables: (1) tbl24, a table with 2^24 entries; (2) tbl8, a table with 2^8 entries. To configure an LPM component instance, one needs to specify: (1) the maximum number of rules to support and (2) the number of tbl8 tables.
 
-<tt>max_num_ipv4_rules</tt> and <tt>max_num_ipv6_rules</tt> represent the maximum number of rules to support for the IPv4 and IPv6 LPM tables, respectively.
+<tt>max_num_ipv4_rules</tt> and <tt>max_num_ipv6_rules</tt> represent the maximum number of rules to support for the IPv4 and IPv6 LPM tables, respectively. The IPv4 LPM reserves 24 bits for the next-hop field, whereas IPv6 LPM reserves 21 bits. Given that each FIB entry has its own entry, the bit length of the next-hop field effectively limits the largest size of each FIB table to 2^24 and 2^21 entries, respectively. These limits are enough for the current size of routing tables.
 
 <tt>num_ipv4_tbl8s</tt> and <tt>num_ipv6_tbl8s</tt> represent the number of tbl8 tables used in the DIR-24-8 algorithm for the IPv4 and IPv6 LPM tables, respectively.
 
 <tt>max_num_ipv6_neighbors</tt> is the maximum number of neighbor entries for the IPv6 forwarding table. For IPv4, the address space is small enough that we can allocate enough room for all possible neighbors. For IPv6, the address space is too large; therefore, we specify the expected maximum size of this table in the configuration.
-
-<tt>max_num_ipv4_fib_entries</tt> and <tt>max_num_ipv6_fib_entries</tt> represent the maximum number of entries in the IPv4 and IPv6 forwarding tables, respectively.
 
 ==== ICMP Rate Limiting ====
 
