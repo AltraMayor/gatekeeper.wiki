@@ -2,11 +2,17 @@ This is a collection of Gatekeeper related publications and presentations from t
 
 = Publications =
 
-== Ph.D. Thesis==
-* Qiaobin's Ph.D. thesis [https://github.com/AltraMayor/gatekeeper/wiki/docs/Qiaobin-Thesis.pdf High-performance software package processing] presents Gatekeeper and our future work in Chapters 4 and 5, which should satisfy those interested in diving deep into Gatekeeper as well as its performance optimizations. A copy of the thesis is also available [https://drive.google.com/file/d/1-Vj8K1Kmh3FP_RmsbCW6AFsfhKREsXbf/view?usp=sharing here].
+== Ph.D. Theses ==
+
+* Cody Doucette. "An Architectural Approach for Mitigating Next-Generation Denial of Service Attacks. Boston University Ph.D. Thesis. 2021. ([https://github.com/AltraMayor/gatekeeper/wiki/docs/Cody-Thesis.pdf Paper])
+** ''Note: Cody's thesis provides an overview of Gatekeeper in Chapter 2 and shows how to define destination policies in Chapter 3. Chapter 4 shows how Gatekeeper can be used to combat large-scale link attacks.''
+
+* Qiaobin Fu. "High-performance software package processing." Boston University Ph.D. Thesis. 2020. ([https://github.com/AltraMayor/gatekeeper/wiki/docs/Qiaobin-Thesis.pdf Paper])
+** ''Note: Qiaobin's thesis presents Gatekeeper and our future work in Chapters 4 and 5, which should satisfy those interested in diving deep into Gatekeeper as well as its performance optimizations.''
 
 = Presentations =
 
-Cody Doucette. "An Architectural Approach for Mitigating Next-Generation Denial of Service Attacks." Ph.D. Thesis Defense. December 3, 2020. ([https://youtu.be/nDGnrv7kWa8 Video]) ([https://github.com/AltraMayor/gatekeeper/wiki/docs/Cody-Thesis-Slides.pdf Slides])
+* Cody Doucette. "An Architectural Approach for Mitigating Next-Generation Denial of Service Attacks." Ph.D. Thesis Defense. December 3, 2020. ([https://youtu.be/nDGnrv7kWa8 Video]) ([https://github.com/AltraMayor/gatekeeper/wiki/docs/Cody-Thesis-Slides.pdf Slides])
 
-Michel Machado. "Gatekeeper: First Open Source DDoS Protection System." GTER 49 | GTS 35. November 30, 2020. ([https://youtu.be/nfxR5_W59tg?t=2732 Video]) ([https://github.com/AltraMayor/gatekeeper/wiki/docs/GTER-2020-Gatekeeper.pdf Slides]). ''Note: although the slides are in English, the presentation is in Portuguese.''
+* Michel Machado. "Gatekeeper: First Open Source DDoS Protection System." GTER 49 | GTS 35. November 30, 2020. ([https://youtu.be/nfxR5_W59tg?t=2732 Video]) ([https://github.com/AltraMayor/gatekeeper/wiki/docs/GTER-2020-Gatekeeper.pdf Slides])
+** ''Note: although the slides are in English, the presentation is in Portuguese.''
