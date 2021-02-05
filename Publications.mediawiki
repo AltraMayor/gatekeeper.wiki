@@ -1,4 +1,4 @@
-This is a collection of Gatekeeper related publications and presentations from the Linux XIA research group.
+This is a collection of Gatekeeper related publications and presentations from our research group and third parties.
 
 = Publications =
 
