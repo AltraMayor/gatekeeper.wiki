@@ -12,6 +12,10 @@ A flow is defined as the pair of source and destination IP addresses. All policy
 
 Vantage points (VPs) are locations that support the deployment of Gatekeeper servers. Besides basic hardware demands, these locations must provide BGP speakers to announce protected network prefixes and private links between the VP and the protected destination. The private links are used to make Gatekeeper servers the entry points of traffic toward the protected destinations. These private links can be implemented using a number of technologies, including regular tunnels. Typical VPs are [https://en.wikipedia.org/wiki/List_of_Internet_exchange_points_by_size Internet exchanges], points of presence, peering-link locations, and [http://bgp.services/ (some) cloud providers]; not all cloud providers support BGP announcements.
 
+==How much of the RAM of a Gatekeeper or Grantor server should be allocated as huge pages?==
+
+Gatekeeper and Grantor servers are designed to process as many packets as possible on the hardware they are installed. This makes them exhaust the resources of their hardware, so we recommend having each server being a dedicated Gatekeeper or Grantor server. Under this assumption, we have found that reserving 16GB for the operating system, and all the remaining memory for huge pages to work fine.
+
 ==How do I address the following log entry "GATEKEEPER: net: there are only X network ports available to DPDK/Gatekeeper, but configuration is using Y ports"?==
 
 The number "Y" in the log entry should always be two on a Gatekeeper server, and one on a Grantor server. If it is not the case, there is an error in your configuration files. The number "X" is always less than the number "Y" in this log entry, and the likely cause for this issue is that at least one of the network interfaces has not been bound to DPDK. You find how to do it in [https://github.com/AltraMayor/gatekeeper#configure-network-adapters-1 section Configure Network Adapters] of file README.md.
