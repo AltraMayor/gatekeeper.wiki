@@ -12,6 +12,17 @@ A flow is defined as the pair of source and destination IP addresses. All policy
 
 Vantage points (VPs) are locations that support the deployment of Gatekeeper servers. Besides basic hardware demands, these locations must provide BGP speakers to announce protected network prefixes and private links between the VP and the protected destination. The private links are used to make Gatekeeper servers the entry points of traffic toward the protected destinations. These private links can be implemented using a number of technologies, including regular tunnels. Typical VPs are [https://en.wikipedia.org/wiki/List_of_Internet_exchange_points_by_size Internet exchanges], points of presence, peering-link locations, and [http://bgp.services/ (some) cloud providers]; not all cloud providers support BGP announcements.
 
+==How do I address the following log entry "GATEKEEPER: net: there are only X network ports available to DPDK/Gatekeeper, but configuration is using Y ports"?==
+
+The number "Y" in the log entry should always be two on a Gatekeeper server, and one on a Grantor server. If it is not the case, there is an error in your configuration files. The number "X" is always less than the number "Y" in this log entry, and the likely cause for this issue is that at least one of the network interfaces has not been bound to DPDK. You find how to do it in [https://github.com/AltraMayor/gatekeeper#configure-network-adapters-1 section Configure Network Adapters] of file README.md.
+
+If none of the previous solutions works and your server has more than a processor socket, also known as NUMA node, you may have an unbalanced allocation of huge pages per NUMA node. You can easily verify this with the command <tt>cat /sys/devices/system/node/node*/hugepages/hugepages-1048576kB/nr_hugepages</tt>. You might need to replace <tt>hugepages-1048576kB</tt> in the command with the proper size of your huge pages. We recommend setting up your servers to use the largest huge pages possible, typically 1GB. The output of this command on a properly set up server should include as many lines as the number of sockets in the server, each line should have a single number, and all numbers should be equal or have a difference of one. See [http://doc.dpdk.org/guides/linux_gsg/sys_reqs.html#use-of-hugepages-in-the-linux-environment information on how to configure huge pages] if you need to make changes.
+
+If you have properly set up huge pages on your server, and it still shows an unbalanced allocation, it means that the RAM modules are unevenly attached to the memory banks of your server. While this is a rare problem, the solution for it is simple: open your server and evenly split the memory modules between the sockets. If splitting the modules is not possible, you will need either to buy more memory modules or to exchange the ones you have, so you can have the total memory evenly split between sockets.
+
+If you are still reading this answer and have not solved your problem yet, you have found a problem that we are not aware of, so [https://github.com/AltraMayor/gatekeeper/issues/new/choose open a new issue].
+
+
 =Gatekeeper servers=
 
 ==Why do Gatekeeper servers need two network interfaces?==
