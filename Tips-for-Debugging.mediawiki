@@ -171,3 +171,5 @@ To run Gatekeeper under GDB, it is first necessary to perform manually a few ste
 ```
 
 Notice that the directory must be the root of a recursively-cloned gatekeeper repository when calling <tt>gdb</tt>. Otherwise, <tt>gdb</tt> will not find the source code.
+
+Finally, it's worth remembering that the Debian package of Gatekeeper also installs <tt>gkctl</tt>. The associated scripts are available at <tt>/usr/share/gatekeeper/</tt>. For example, to call script <tt>show_fib6.lua</tt>, enter: <tt>gkctl /usr/share/gatekeeper/show_fib6.lua</tt>.
