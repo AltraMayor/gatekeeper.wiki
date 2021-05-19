@@ -160,3 +160,12 @@ The package can then be controlled via systemd with the usual commands. For exam
  # systemctl enable gatekeeper  # enable startup on boot
  # systemctl disable gatekeeper # disable startup on boot
 ```
+
+To run Gatekeeper under GDB, it is first necessary to perform manually a few steps that the systemd unit performs before startup. These assume the `GATEKEEPER_INTERFACES` environment variable has been set in <tt>/etc/gatekeeper/envvars</tt>:
+
+```
+# . /etc/gatekeeper/envvars
+# install -oroot -ggatekeeper -m0770 -d /var/run/gatekeeper /var/run/dpdk/rte
+# /usr/share/gatekeeper/devbind.sh $GATEKEEPER_INTERFACES
+# gdb /usr/sbin/gatekeeper $DPDK_ARGS -- $GATEKEEPER_ARGS
+```
