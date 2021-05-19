@@ -118,3 +118,45 @@ Flow entries may have BPF programs associated with them, and one may need to ver
 The option <tt>-no-show-raw-insn</tt> suppresses the hexadecimal representation of the instructions, which is only useful if one is debugging the BPF VM itself.
 
 Gatekeeper BPF programs have two sections: "init" and "pkt". Section "init" is used to initialize a BPF state, whereas the section "pkt" is used to process a packet associate with a flow.
+
+== Generating a Debian package for debugging ==
+
+Building a debug-enabled Debian package for Gatekeeper can be useful because it eases the uninstallation procedure, which must be done manually when performing the the build process with the `setup.sh` script.
+
+The following procedure assumes one is at the root of a recursively-cloned gatekeeper repository, i.e. `git clone --recursive http://github.com/AltraMayor/gatekeeper.git` followed by `cd gatekeeper`.
+
+1) Edit the `Makefile` to disable compiler optimizations and enable debug information:
+
+```
+-EXTRA_CFLAGS += -O3 -g -Wfatal-errors -DALLOW_EXPERIMENTAL_API \
++EXTRA_CFLAGS += -O0 -ggdb -Wfatal-errors -DALLOW_EXPERIMENTAL_API \
+```
+
+2) Edit the `debian/rules` file and add the `EXTRA_CFLAGS` to do the same when building Gatekeeper:
+
+```
+-               make config T="$(RTE_TARGET)"; \
++               make config T="$(RTE_TARGET)" EXTRA_CFLAGS="-O0 -ggdb"; \
+```
+
+3) Build the package:
+
+```
+$ tar --exclude-vcs -zcvf ../gatekeeper_1.0.0.orig.tar.gz -C .. gatekeeper
+$ debuild -uc -us
+```
+
+4) Install the gatekeeper package and corresponding debug symbols package.
+
+```
+# dpkg -i ../gatekeeper_1.0.0-0_amd64.deb ../gatekeeper-dbgsym_1.0.0-0_amd64.ddeb
+```
+
+The package can then be controlled via systemd with the usual commands. For example,
+
+```
+ # systemctl start gatekeeper   # start the service
+ # systemctl stop gatekeeper    # stop the service
+ # systemctl enable gatekeeper  # enable startup on boot
+ # systemctl disable gatekeeper # disable startup on boot
+```
