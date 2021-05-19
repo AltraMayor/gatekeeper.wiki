@@ -121,18 +121,18 @@ Gatekeeper BPF programs have two sections: "init" and "pkt". Section "init" is u
 
 == Generating a Debian package for debugging ==
 
-Building a debug-enabled Debian package for Gatekeeper can be useful because it eases the uninstallation procedure, which must be done manually when performing the the build process with the `setup.sh` script.
+Building a debug-enabled Debian package for Gatekeeper can be useful because it eases the uninstallation procedure, which must be done manually when performing the the build process with the <tt>setup.sh</tt> script.
 
-The following procedure assumes one is at the root of a recursively-cloned gatekeeper repository, i.e. `git clone --recursive http://github.com/AltraMayor/gatekeeper.git` followed by `cd gatekeeper`.
+The following procedure assumes one is at the root of a recursively-cloned gatekeeper repository, i.e. <tt>git clone --recursive http://github.com/AltraMayor/gatekeeper.git</tt> followed by <tt>cd gatekeeper</tt>.
 
-1) Edit the `Makefile` to disable compiler optimizations and enable debug information:
+1) Edit the <tt>Makefile</tt> to disable compiler optimizations and enable debug information:
 
 ```
 -EXTRA_CFLAGS += -O3 -g -Wfatal-errors -DALLOW_EXPERIMENTAL_API \
 +EXTRA_CFLAGS += -O0 -ggdb -Wfatal-errors -DALLOW_EXPERIMENTAL_API \
 ```
 
-2) Edit the `debian/rules` file and add the `EXTRA_CFLAGS` to do the same when building Gatekeeper:
+2) Edit the <tt>debian/rules</tt> file and add the <tt>EXTRA_CFLAGS</tt> to do the same when building Gatekeeper:
 
 ```
 -               make config T="$(RTE_TARGET)"; \
