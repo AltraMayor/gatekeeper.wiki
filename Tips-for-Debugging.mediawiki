@@ -132,11 +132,28 @@ The following procedure assumes one is at the root of a recursively-cloned gatek
 +EXTRA_CFLAGS += -O0 -ggdb -Wfatal-errors -DALLOW_EXPERIMENTAL_API \
 ```
 
-2) Edit the <tt>debian/rules</tt> file and add the <tt>EXTRA_CFLAGS</tt> to do the same when building Gatekeeper:
+2) Edit the <tt>debian/rules</tt> file make the following changes:
+
+* Replace the `-g -O2` flags in the <tt>CFLAGS</tt> and <tt>LDFLAGS</tt> environment variables with <tt>-ggdb -O0</tt>:
+
+```
+-CFLAGS  += -g -O2 -fno-strict-aliasing -fno-strict-overflow -fPIC
+-LDFLAGS += -g -O2 -fno-strict-aliasing -fno-strict-overflow -fPIC -Wl,-z,defs -Wl,--as-needed
++CFLAGS  += -ggdb -O0 -fno-strict-aliasing -fno-strict-overflow -fPIC
++LDFLAGS += -ggdb -O0 -fno-strict-aliasing -fno-strict-overflow -fPIC -Wl,-z,defs -Wl,--as-needed
+```
+
+* Add the <tt>EXTRA_CFLAGS</tt> to do the same when building DPDK:
 
 ```
 -               make config T="$(RTE_TARGET)"; \
 +               make config T="$(RTE_TARGET)" EXTRA_CFLAGS="-O0 -ggdb"; \
+```
+
+* Prevent binary stripping by adding the following line at the end of the file:
+
+```
+override_dh_strip:
 ```
 
 3) Build the package:
