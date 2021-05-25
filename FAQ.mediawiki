@@ -30,9 +30,9 @@ If you are still reading this answer and have not solved your problem yet, you h
 
 The name "X" depends on how you configured Gatekeeper or Grantor, but it's typically "kni_front" or "kni_back". Due to the nature of this issue, you may not see the log entry above, but another log entry that states that a KNI interface is not found; the "No such device" part of the log entry.
 
-The root cause of this issue is as follows: `systemd` (or any other daemon) is renaming the KNI interfaces, so the kernel, Gatekeeper, and the routing daemon have different names for the same interface. Very likely, `systemd` is configured to rename an interface based only on its MAC address. This is done in production to have friendly interface names to be used in scripts. However, a KNI interface in Gatekeeper has the same MAC address as its corresponding physical interface.
+The root cause of this issue is as follows: <tt>systemd</tt> (or any other daemon) is renaming the KNI interfaces, so the kernel, Gatekeeper, and the routing daemon have different names for the same interface. Very likely, <tt>systemd</tt> is configured to rename an interface based only on its MAC address. This is done in production to have friendly interface names to be used in scripts. However, a KNI interface in Gatekeeper has the same MAC address as its corresponding physical interface.
 
-The solution is to use the PCI addresses of physical interfaces instead of their MAC addresses to identify them for `systemd`.
+The solution is to use the PCI addresses of physical interfaces instead of their MAC addresses to identify them for <tt>systemd</tt>.
 
 
 =Gatekeeper servers=
