@@ -26,6 +26,14 @@ If you have properly set up huge pages on your server, and it still shows an unb
 
 If you are still reading this answer and have not solved your problem yet, you have found a problem that we are not aware of, so [https://github.com/AltraMayor/gatekeeper/issues/new/choose open a new issue].
 
+==How do I address the following log entry "GATEKEEPER CPS: mnl_cb_run: cannot bring KNI X up: No such device"?==
+
+The name "X" depends on how you configured Gatekeeper or Grantor, but it's typically "kni_front" or "kni_back". Due to the nature of this issue, you may not see the log entry above, but another log entry that states that a KNI interface is not found; the "No such device" part of the log entry.
+
+The root cause of this issue is as follows: `systemd` (or any other daemon) is renaming the KNI interfaces, so the kernel, Gatekeeper, and the routing daemon have different names for the same interface. Very likely, `systemd` is configured to rename an interface based only on its MAC address. This is done in production to have friendly interface names to be used in scripts. However, a KNI interface in Gatekeeper has the same MAC address as its corresponding physical interface.
+
+The solution is to use the PCI addresses of physical interfaces instead of their MAC addresses to identify them for `systemd`.
+
 
 =Gatekeeper servers=
 
