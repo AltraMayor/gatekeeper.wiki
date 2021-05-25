@@ -59,6 +59,9 @@ The <tt>gatekeeper</tt> program is composed of functional blocks, each performin
 <p align="center">
 [[images/Gatekeeper-DPDK.png]]
 </p>
+<p align="center">
+[[images/Grantor-DPDK.png]]
+</p>
 
 The blocks are:
 
