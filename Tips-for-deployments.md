@@ -3,6 +3,8 @@
 These are notes on a Gatekeeper deployment consisting of one Gatekeeper server and two Grantor servers.
 They assume Ubuntu 20.04 servers with Gatekeeper installed via [packages](https://github.com/AltraMayor/gatekeeper/releases).
 
+This small deployment is meant to help new users to get started with Gatekeeper, so they can evaluate Gatekeeper, write their policy, and incrementally grow their deployment from this first step.
+
 The network topology is shown below, where the Gatekeeper server has its front port connected to a data center uplink and its back port connected to a router.
 The router works as a gateway for a number of servers which provide services to the Internet via the external network, while the internal network is used for administrative purposes.
 The Gatekeeper server uses a [patched version](https://github.com/cjdoucette/bird/tree/gatekeeper) of the [Bird](https://bird.network.cz/) routing daemon to establish a full-routing BGP session with the uplink provider and an iBGP session with the router.
