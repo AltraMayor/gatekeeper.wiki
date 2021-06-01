@@ -125,7 +125,19 @@ local max_num_ipv6_rules = 200000
 local num_ipv6_tbl8s = 50000
 ```
 
-These variables have been calculated considering full routing BGP sessions for IPv4 e IPv6.
+To calculate these values, we first generated IPv4 and IPv6 routing table dumps from full routing BGP sessions, creating, respectively, the `ipv4-ranges` and `ipv6-ranges` text files, each containing one CIDR per line.
+The `flow_ht_size` variable is then set to the rounded up sum of the number of prefixes in both files, multiplied by 256 bytes.
+The `max_num_ipv[46]_rules` and `num_ipv[46]_tbl8s` variables are set to a round number that is approximately twice the values given by the [gtctl](https://github.com/andrenth/gtctl) tool as described in the project's [README](https://github.com/andrenth/gtctl/blob/master/README.md) file, using the `gtcl estimate` command, where the `ipv4-ranges` and `ipv6-ranges` files are lists of prefixes obtained from routing table dumps of full routing IPv4 and IPv6 BGP sessions.
+
+```sh
+$ gtctl estimate -4 ipv4-ranges
+ipv4: rules=849892, tbl8s=451
+
+$ gtctl estimate -6 ipv6-ranges
+ipv6: rules=119871, tbl8s=30881
+```
+
+The `flow_ht_size` is set to a round number 
 
 #### [Solicitor block](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-SOL): `/etc/gatekeeper/sol.lua`
 
