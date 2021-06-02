@@ -156,7 +156,7 @@ Examples have been given below for a front port named `front` and a back port na
 In this deployment, the front port belongs to a VLAN and uses LACP, so we set the appropriate VLAN tags for IPv4 and IPv6, and the bonding mode to `staticlib.c.BONDING_MODE_8023AD`.
 In our environment, the back port is not in a VLAN, nor does it use link aggregation.
 The `back_mtu` variable is set to a high value to account for IP-IP encapsulation in packets sent to the Grantor servers.
-Note that the router interface connected to the external network should have a matching MTU for packets sent from the Gatekeeper the Grantor servers.
+Note that the router interface connected to the external network should have a matching MTU for packets sent from the Gatekeeper to the Grantor servers.
 
 ```lua
 local user = "gatekeeper"
