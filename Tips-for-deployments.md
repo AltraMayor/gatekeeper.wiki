@@ -126,7 +126,6 @@ local num_ipv6_tbl8s = 50000
 ```
 
 To calculate these values, we first generated IPv4 and IPv6 routing table dumps from full routing BGP sessions, creating, respectively, the `ipv4-ranges` and `ipv6-ranges` text files, each containing one CIDR per line.
-The `flow_ht_size` variable is then set to the rounded up sum of the number of prefixes in both files, multiplied by 256 bytes.
 The `max_num_ipv[46]_rules` and `num_ipv[46]_tbl8s` variables are set to a round number that is approximately twice the values given by the [gtctl](https://github.com/andrenth/gtctl) tool as described in the project's [README](https://github.com/andrenth/gtctl/blob/master/README.md) file, using the `gtcl estimate` command, where the `ipv4-ranges` and `ipv6-ranges` files are lists of prefixes obtained from routing table dumps of full routing IPv4 and IPv6 BGP sessions.
 
 ```sh
@@ -137,7 +136,7 @@ $ gtctl estimate -6 ipv6-ranges
 ipv6: rules=119871, tbl8s=30881
 ```
 
-The `flow_ht_size` is set to a round number 
+The `flow_ht_size` variable is set close to the largest number that enables Gatekeeper to boot up. The larger the flow table, the better Gatekeeper can deal with complex attacks since it can keep state for more flows. To estimate how much memory a given value will consume, multiply `flow_ht_size` by the number of NUMA nodes, two (i.e. the default number of instances of GK blocks per NUMA node), and 256 bytes. The Gatekeeper server in this deployment has two Intel Xeon processors, that is, two NUMA nodes, so our setting consumes 250000000 * 2 * 2 * 256 bytes ~ 238GB. Notice that this is an upper bound, so it, in fact, consumes less than this.
 
 #### [Solicitor block](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-SOL): `/etc/gatekeeper/sol.lua`
 
