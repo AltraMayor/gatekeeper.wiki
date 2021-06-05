@@ -24,8 +24,6 @@ If none of the previous solutions works and your server has more than a processo
 
 If you have properly set up huge pages on your server, and it still shows an unbalanced allocation, it means that the RAM modules are unevenly attached to the memory banks of your server. While this is a rare problem, the solution for it is simple: open your server and evenly split the memory modules between the sockets. If splitting the modules is not possible, you will need either to buy more memory modules or to exchange the ones you have, so you can have the total memory evenly split between sockets.
 
-If you are still reading this answer and have not solved your problem yet, you have found a problem that we are not aware of, so [https://github.com/AltraMayor/gatekeeper/issues/new/choose open a new issue].
-
 ==How do I address the following log entry "GATEKEEPER CPS: mnl_cb_run: cannot bring KNI X up: No such device"?==
 
 The name "X" depends on how you configured Gatekeeper or Grantor, but it's typically "kni_front" or "kni_back". Due to the nature of this issue, you may not see the log entry above, but another log entry that states that a KNI interface is not found; the "No such device" part of the log entry.
