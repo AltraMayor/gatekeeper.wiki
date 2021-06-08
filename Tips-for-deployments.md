@@ -285,11 +285,220 @@ local log_level = staticlib.c.RTE_LOG_WARNING
 
 #### The policy script
 
-The Grantor configuration in `gt.lua` points to a Lua policy script.
-This script must define a `lookup_policy()` function that is called by the Grantor server to decide whether packets will be forwarded or dropped by the Gatekeeper server.
+The Grantor configuration in `gt.lua` points to a Lua policy script. This is a fundamental element of the Gatekeeper architecture,s run by the Grantor server, and responsible for deciding whether to grant or decline access to packet flows, as well as the maximum bandwidth for the granted flows and the duration of each decision.
 
-What a policy script does is highly dependent on the services provided by your network.
-The Gatekeeper repository contains an [example policy script](https://github.com/AltraMayor/gatekeeper/blob/master/lua/examples/policy.lua) that can be used as a model for policy writing.
+In its simplest possible form, the policy script must define a single function called `lookup_policy`, which receives as arguments a packet information object, which allows policy decisions to be made based on layer 2, 3 and 4 header fields, and a policy object, which can be used to set bandwidth and duration limits to the policy decision.
+This function must return a boolean value to indicate whether the policy decision is to grant or decline the flow.
+In practice, we can use the `decision_granted` and `decision_declined` functions and their variations from the [`policylib`](https://github.com/AltraMayor/gatekeeper/blob/master/lua/gatekeeper/policylib.lua) Lua package.
+They have the following signatures:
+
+```lua
+function policylib.decision_granted(
+  policy,          -- the policy object
+  tx_rate_kib_sec, -- maximum bandwidth in KiB/s
+  cap_expire_sec,  -- policy decision (capability) duration, in seconds
+  next_renewal_ms, -- how long until sending a renewal request for this flow, in milliseconds
+  renewal_step_ms  -- when sending renewal requests, don't send more than one per this duration, in milliseconds.
+)
+
+function policylib.decision_declined(
+  policy,    -- the policy object
+  expire_sec -- policy decision (capability) duration, in seconds
+)
+```
+
+As a practical example, we show below a policy script that is able to do the following decisions:
+
+* Grant or decline flows depending on their source IPv4 addresses, based on labeled prefixes loaded from an external file;
+* Grant or decline TCP segments depending on their destination port;
+* Decline malformed packets;
+* Grant packets not matching the rules above, with limited bandwidth.
+
+We start by requiring the libraries `policylib` from Gatekeeper and `ffi` from [LuaJIT](https://luajit.org/ext_ffi.html).
+
+```lua
+local policylib = require("gatekeeper/policylib")
+local ffi = require("ffi")
+```
+
+Next, we define helper functions that represent our policy decisions.
+These functions take a `policy` argument, a [`struct ggu_policy`](https://github.com/AltraMayor/gatekeeper/blob/master/include/gatekeeper_ggu.h#L239), but which can be considered as an opaque object for our purposes, as it's simply forwarded to either `policylib.decision_granted` or `policylib.decision_declined`, described above.
+
+```lua
+-- Decline flows with malformed packets.
+local function decline_malformed_packet(policy)
+  return policylib.decision_declined(policy, 10)
+end
+
+-- Decline flows by policy decision.
+local function decline(policy)
+  return policylib.decision_declined(policy, 60)
+end
+
+-- Grant flow by policy decision.
+local function grant(policy)
+  return policylib.decision_granted(policy,
+    2048,   -- tx_rate_kib_sec
+    600,    -- cap_expire_sec
+    540000, -- next_renewal_ms
+    3000    -- renewal_step_ms
+  )
+end
+
+-- Grant flow not matching any policy, with reduced bandwidth.
+local function grant_unmatched(policy)
+  return policylib.decision_granted(policy,
+    1024,   -- tx_rate_kib_sec
+    300,    -- cap_expire_sec
+    240000, -- next_renewal_ms
+    3000    -- renewal_step_ms
+  )
+end
+```
+
+We then define a Lua table that maps its indices to policy decisions.
+The indices in this table correspond to the label that is associated to a network prefix when inserted in an LPM (Longest Prefix Match) table defined below.
+Therefore, when inspecting a packet, we can perform a lookup for its source and/or destination IP addresses on this LPM table, using the returned label to obtain the function that will grant or decline this flow.
+
+In the table below, flows from sources labelled `1` in the LPM table will be granted, whereas those labelled `255` will be declined.
+
+```lua
+local policy_decision_by_label = {
+  [1]   = grant,
+  [255] = decline,
+}
+```
+
+The policy script continues with the definition of the aforementioned LPM table, with the use of the helper function `new_lpm_from_file`.
+The fact that the `lpm` variable is global (i.e. its definition does not use the `local` keyword) is relevant, because it allows the LPM table to be accessed by other scripts.
+This is useful, for example, to update the LPM table, or to print it for inspection.
+
+The `new_lpm_from_file` function, given below, assumes the input file is in a two-column format, where the first column is a network prefix in CIDR notation, and the second column is its label.
+The function uses the [`lpmlib`](https://github.com/AltraMayor/gatekeeper/blob/master/lua/gatekeeper/lpmlib.lua) package, available automatically when requiring `policylib`, to create and populate the LPM table.
+Given the `policy_decision_by_label` table above, the input file should use label `1` for the prefixes we want to grant, and label `255` for the prefixes we want to decline.
+
+```lua
+lpm = new_lpm_from_file("/path/to/lpm/input/file")
+
+function new_lpm_from_file(path)
+  -- Find minimum values for num_rules and num_tbl8s.
+  local num_rules = 0
+  local num_tbl8s = 0
+
+  local prefixes = {}
+  for line in io.lines(path) do
+    local prefix, label = string.match(line, "^(%S+)%s+(%d+)$")
+    if not prefix or not label then
+      error(path .. ": invalid line: " .. line)
+    end
+    -- Convert string in CIDR notation to IP address and prefix length.
+    local ip_addr, prefix_len = lpmlib.str_to_prefix(prefix)
+    num_rules = num_rules + 1
+    num_tbl8s = num_tbl8s + lpmlib.lpm_add_tbl8s(ip_addr, prefix_len, prefixes)
+  end
+
+  -- Adjust parameters.
+  local scaling_factor_rules = 2
+  local scaling_factor_tbl8s = 2
+  num_rules = math.max(1, scaling_factor_rules * num_rules)
+  num_tbl8s = math.max(1, scaling_factor_tbl8s * num_tbl8s)
+
+  -- Create and populate LPM table.
+  local lpm = lpmlib.new_lpm(num_rules, num_tbl8s)
+  for line in io.lines(path) do
+    local prefix, label = string.match(line, "^(%S+)%s+(%d+)$")
+    if not prefix or not label then
+      error(path .. ": invalid line: " .. line)
+    end
+    -- Convert string in CIDR notation to IP address and prefix length.
+    local ip_addr, prefix_len = lpmlib.str_to_prefix(prefix)
+    lpmlib.lpm_add(lpm, ip_addr, prefix_len, tonumber(label))
+  end
+
+  return lpm
+end
+```
+
+We also define a Lua table that maps port numbers to policy decision functions.
+The purpose of this table is to provide an example of policy decisions which are not based on LPM table lookups.
+
+The table below maps ports `80` and `443` to the `grant` function and port `23` to the `decline` function.
+The calls to `policylib.c.gt_cpu_to_be_16` are necessary as the destination port is stored in network byte order (big endian) in the packet headers.
+
+```lua
+local policy_decision_by_destination_port = {
+  [policylib.c.gt_cpu_to_be_16(23)]  = decline,
+  [policylib.c.gt_cpu_to_be_16(80)]  = grant,
+  [policylib.c.gt_cpu_to_be_16(443)] = grant,
+}
+```
+
+Finally, we implement the `lookup_policy` function.
+As described above, this is the entry point of the policy script, i.e., the function called by the Grantor server to obtain a policy decision for a given packet.
+
+The function receives two arguments.
+The first is `pkg_info`, which is a [`gt_packet_headers` struct](https://github.com/AltraMayor/gatekeeper/blob/master/include/gatekeeper_gt.h#L35), accessible to the policy script via the `ffi` module.
+These are the headers of the IP-in-IP encapsulated packet sent from Gatekeeper to Grantor.
+The second argument is `policy`, which we will simply pass along to the policy decision functions.
+
+The `lookup_policy` function starts by checking if the inner packet is an IPv4 packet.
+In production we have IPv6-specific LPM tables and other policies, but for simplicity, in this example we will just apply the default policy for non-IPv4 traffic.
+The function then proceeds with an LPM policy lookup, which, if successful, will return a policy decision function that is then applied.
+Otherwise, the policy script attempts to obtain a policy by inspecting a TCP packet's destination port.
+These two steps are performed by the helper functions `lookup_lpm_policy` and `lookup_tcp_destination_port_policy`, respectively, which are given below.
+Finally, if no policy is found, we apply the default policy decision function.
+
+```lua
+function lookup_policy(pkg_info, policy)
+  if pkg_info.inner_ip_ver ~= policylib.c.IPV4 then
+    return grant_unmatched(policy)
+  end
+
+  local fn = lookup_lpm_policy(pkg_info)
+  if fn then
+    return fn(policy)
+  end
+
+  local fn = lookup_tcp_destination_port_policy(pkg_info)
+  if fn then
+    return fn(policy)
+  end
+
+  return grant_unmatched(policy)
+end
+```
+
+The `lookup_lpm_policy` function performs a lookup on the `lpm` table populated with network prefixes loaded from a file, as described above.
+We use the `ffi.cast` function to obtain an IPv4 header, so that we can access the packet's source IP address and look it up in the LPM table, with `lpmlib.lpm_lookup`.
+This function returns the matching label for the network prefix to which the flow's source address belongs, which will be used to obtain its associated policy decision function via the mapping in the `policy_decision_by_label` Lua table.
+Note that `lpmlib.lpm_lookup` returns a negative number if no match is found, and since the `policy_decision_by_label` table has no negative indices, the table lookup will return `nil`, and the `lookup_policy` function will proceed with the TCP destination port lookup.
+
+```lua
+function lookup_lpm_policy(pkg_info)
+  local ipv4_header = ffi.cast("struct rte_ipv4_hdr *", pkg_info.inner_l3_hdr)
+  local label = lpmlib.lpm_lookup(lpm, ipv4_header.src_addr)
+  return policy_decision_by_label[label]
+end
+```
+
+The TCP destination port policy lookup starts by checking if this is indeed a TCP segment, returning the default policy otherwise.
+We then check for malformed packets by ensuring the packet is large enough to accommodate the TCP headers.
+Finally, we use `ffi.cast` to obtain the TCP headers and use the destination port as a key to the policy decision lookup against the `policy_decision_by_destination_port` table.
+
+```lua
+function lookup_tcp_destination_port_policy(pkg_info)
+  if pkg_info.l4_proto ~= policylib.c.TCP then
+    return grant_unmatched
+  end
+
+  if pkg_info.upper_len < ffi.sizeof("struct rte_tcp_hdr") then
+    return decline_malformed_packet
+  end
+
+  local tcp_header = ffi.cast("struct rte_tcp_hdr *", pkg_info.l4_hdr)
+  return policy_decision_by_destination_port[tcp_header.dst_port]
+end
+```
 
 ##### Dynamic policies with drib and gtctl
 
