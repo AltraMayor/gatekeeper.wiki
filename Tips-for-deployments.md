@@ -41,7 +41,7 @@ Grantor front IPv4: 1.2.3.4 and 1.2.3.5
 Grantor front IPv6: 2001:db8:123::4 and 2001:db8:123::5
 ```
 
-### Basic configuration
+## Basic configuration
 
 These steps can be performed for both Gatekeeper and Grantor servers, with the caveat that Grantors only have a front port, so any references to the back port can be ignored.
 
@@ -93,9 +93,9 @@ Name=back
 Once these two changes are in place, reboot the machine for them to take effect.
 It's also important to remember that DPDK won't take over an interface that is in the UP state, so it's advised to remove the `front` and `back` interfaces from the operating system's network configuration (e.g. `/etc/network/interfaces` in Ubuntu).
 
-### Gatekeeper server configuration
+## Gatekeeper server configuration
 
-#### Environment variables
+### Environment variables
 
 The first step is to edit the `/etc/gatekeeper/envvars` and set the `GATEKEEPER_INTERFACES` variable with the PCI addresses of the front and back interfaces:
 
@@ -103,7 +103,7 @@ The first step is to edit the `/etc/gatekeeper/envvars` and set the `GATEKEEPER_
 GATEKEEPER_INTERFACES="01:00.0 02:00.0"
 ```
 
-#### Main configuration
+### Main configuration
 
 For the Gatekeeper server, set `gatekeeper_server` to `true` in `/etc/gatekeeper/main_config.lua`:
 
@@ -113,7 +113,7 @@ local gatekeeper_server = true
 
 Gatekeeper is composed of multiple functional blocks, each one with its own Lua configuration script located in `/etc/gatekeeper`.
 
-##### [GK block](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-GK): `/etc/gatekeeper/gk.lua`
+#### [GK block](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-GK): `/etc/gatekeeper/gk.lua`
 
 In this file, the following variables have been set as below:
 
@@ -138,7 +138,7 @@ ipv6: rules=119871, tbl8s=30881
 
 The `flow_ht_size` variable is set close to the largest number that enables Gatekeeper to boot up. The larger the flow table, the better Gatekeeper can deal with complex attacks since it can keep state for more flows. To estimate how much memory a given value will consume, multiply `flow_ht_size` by the number of NUMA nodes, two (i.e. the default number of instances of GK blocks per NUMA node), and 256 bytes. The Gatekeeper server in this deployment has two Intel Xeon processors, that is, two NUMA nodes, so our setting consumes 250000000 * 2 * 2 * 256 bytes ~ 238GB. Notice that this value is an upper bound, so it, in fact, consumes less memory than this estimate. Finally, it is worth pointing out that this setup tracks 250000000 * 2 * 2 = 1 billion flows.
 
-#### [Solicitor block](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-SOL): `/etc/gatekeeper/sol.lua`
+### [Solicitor block](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-SOL): `/etc/gatekeeper/sol.lua`
 
 By default, Gatekeeper limits the request bandwitdh to 5% of the link capacity.
 In our deployment, we are using 10 Gbps interfaces for the Gatekeeper server and router, but the external network runs on 1 Gbps ethernet.
@@ -148,7 +148,7 @@ With this configuration, 5% of the link capacity would amount to 50% of the exte
 local req_bw_rate = 0.005
 ```
 
-#### [Network block](https://github.com/AltraMayor/gatekeeper/wiki/Network) configuration: `/etc/gatekeeper/net.lua`
+### [Network block](https://github.com/AltraMayor/gatekeeper/wiki/Network) configuration: `/etc/gatekeeper/net.lua`
 
 In this file, set the variables below according to your network setup.
 Examples have been given below for a front port named `front` and a back port named `back`.
@@ -177,7 +177,7 @@ local back_vlan_insert = false
 local back_mtu = 2048
 ```
 
-#### Other functional blocks
+### Other functional blocks
 
 In the remaining Lua configuration files, we simply set the `log_level` variable.
 For production use, we specify the `WARNING` level:
@@ -186,7 +186,7 @@ For production use, we specify the `WARNING` level:
 local log_level = staticlib.c.RTE_LOG_WARNING
 ```
 
-#### Configuring grantors in Gatekeeper
+### Configuring grantors in Gatekeeper
 
 The Grantor servers must be configured using Gatekeeper's [dynamic configuration](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-Dynamic-Config) mechanism.
 
@@ -227,7 +227,7 @@ ExecStartPost=/usr/sbin/gkctl -t 300 /etc/gatekeeper/grantors.lua
 TimeoutStartSec=300
 ```
 
-#### Start Gatekeeper
+### Start Gatekeeper
 
 Simply start and enable Gatekeeper via systemd:
 
@@ -236,9 +236,9 @@ Simply start and enable Gatekeeper via systemd:
 # systemctl enable gatekeeper
 ```
 
-### Grantor server configuration
+## Grantor server configuration
 
-#### Main configuration
+### Main configuration
 
 For the Grantor server, set `gatekeeper_server` to `false` in `/etc/gatekeeper/main_config.lua`:
 
@@ -246,7 +246,7 @@ For the Grantor server, set `gatekeeper_server` to `false` in `/etc/gatekeeper/m
 local gatekeeper_server = false
 ```
 
-##### [GT block](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-GT): `/etc/gatekeeper/gt.lua`
+#### [GT block](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-GT): `/etc/gatekeeper/gt.lua`
 
 In this file, the following variables have been set as below:
 
@@ -256,7 +256,7 @@ local lua_policy_file = "policy.lua"
 local lua_base_directory = "/etc/gatekeeper"
 ```
 
-#### [Network block](https://github.com/AltraMayor/gatekeeper/wiki/Network) configuration: `/etc/gatekeeper/net.lua`
+### [Network block](https://github.com/AltraMayor/gatekeeper/wiki/Network) configuration: `/etc/gatekeeper/net.lua`
 
 For Grantor servers, the network configuration is analogous to the one for the Gatekeeper servers, with the exception that there's no back port when running Gatekeeper in Grantor mode.
 
@@ -274,7 +274,7 @@ local front_vlan_insert = false
 local front_mtu = 1500
 ```
 
-#### Other functional blocks
+### Other functional blocks
 
 In the remaining Lua configuration files, we simply set the `log_level` variable.
 For production use, we specify the `WARNING` level:
@@ -283,7 +283,7 @@ For production use, we specify the `WARNING` level:
 local log_level = staticlib.c.RTE_LOG_WARNING
 ```
 
-#### The policy script
+### The policy script
 
 The Grantor configuration in `gt.lua` points to a Lua policy script, a fundamental element of the Gatekeeper architecture.
 It is run by the Grantor server, and is responsible for deciding whether to grant or decline access to packet flows, as well as the maximum bandwidth for the granted flows and the duration of each decision.
@@ -521,9 +521,9 @@ function del_src_v4_prefix(prefix)
 end
 ```
 
-##### Dynamic policies with drib and gtctl
+### Updating LPM tables with with drib and gtctl
 
-* Fetching IP prefixes
+#### Fetching IP prefixes
 
 The example policy script given above loads network prefixes and labels from a file.
 In practice, these prefixes are usually assembled from multiple online sources of unwanted source networks, such as Spamhaus' [EDROP](http://www.spamhaus.org/drop/) or Team Cymru's [Bogon](https://team-cymru.com/community-services/bogon-reference/) prefixes to decline flows whose source address belongs to these prefixes.
@@ -614,7 +614,7 @@ ExecStartPre=/usr/sbin/drib bootstrap --no-download
 
 This ensures the policy script will load up to date data when Gatekeeper starts in Grantor mode.
 
-* Updating policies incrementally
+#### Updating LPM tables incrementally
 
 The setup described above works well for the generation of an initial (bootstrap) list of prefixes on Gatekeeper startup.
 However, the EDROP and Bogons lists, as well as similar online unwanted prefix lists, are continually updated, and Gatekeeper's in-memory LPM tables should be kept up to date.
