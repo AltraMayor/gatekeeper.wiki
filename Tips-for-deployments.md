@@ -360,12 +360,12 @@ We then define a Lua table that maps its indices to policy decisions.
 The indices in this table correspond to the label that is associated to a network prefix when inserted in an LPM (Longest Prefix Match) table defined below.
 Therefore, when inspecting a packet, we can perform a lookup for its source and/or destination IP addresses on this LPM table, using the returned label to obtain the function that will grant or decline this flow.
 
-In the table below, flows from sources labelled `1` in the LPM table will be granted, whereas those labelled `255` will be declined.
+In the table below, flows from sources labeled `1` in the LPM table will be granted, whereas those labeled `2` will be declined.
 
 ```lua
 local policy_decision_by_label = {
   [1]   = grant,
-  [255] = decline,
+  [2] = decline,
 }
 ```
 
@@ -375,7 +375,7 @@ This is useful, for example, to update the LPM table, or to print it for inspect
 
 The `new_lpm_from_file` function, given below, assumes the input file is in a two-column format, where the first column is a network prefix in CIDR notation, and the second column is its label.
 The function uses the [`lpmlib`](https://github.com/AltraMayor/gatekeeper/blob/master/lua/gatekeeper/lpmlib.lua) package, available automatically when requiring `policylib`, to create and populate the LPM table.
-Given the `policy_decision_by_label` table above, the input file should use label `1` for the prefixes we want to grant, and label `255` for the prefixes we want to decline.
+Given the `policy_decision_by_label` table above, the input file should use label `1` for the prefixes we want to grant, and label `2` for the prefixes we want to decline.
 
 ```lua
 lpm = new_lpm_from_file("/path/to/lpm/input/file")
@@ -504,26 +504,69 @@ end
 
 * Fetching IP prefixes
 
-The example policy script loads a file with [Bogon](https://team-cymru.com/community-services/bogon-reference/) prefixes to decline packets whose source addresses belong to these prefixes.
-In practice, however, the Bogons list is dynamic and must be kept up to date.
+The example policy script given above loads network prefixes and labels from a file.
+In practice, these prefixes are usually assembled from multiple online sources of unwanted source networks, such as Spamhaus' [EDROP](http://www.spamhaus.org/drop/) or Team Cymru's [Bogon](https://team-cymru.com/community-services/bogon-reference/) prefixes to decline flows whose source address belongs to these prefixes.
 
-We have used the [Drib](https://github.com/andrenth/drib) tool to manage multiple public online feeds of unwanted IP prefixes such as the Bogons list.
+These online unwanted prefix lists are continuously updated, and may contain intersecting network blocks, so it makes sense to use a tool designed to fetch and label them automatically, generating a file that can be consumed by the policy script.
+The [Drib](https://github.com/andrenth/drib) tool has been developed with this purpose.
+
 This tool aggregates IP prefixes from configurable online and offline sources and allows each source to be labeled with its own "class", which is just an arbitrary string.
 Once the prefixes are aggregated, Drib can render a template, feeding it with the prefixes and their respective class.
-We use this class to indicate which action is to be taken for that specific prefix.
+We use the source class configuration in Drib as the label to be associated with a prefix when inserted in the policy's LPM table.
 
-To give a concrete example, consider the example policy's [`group` variable](https://github.com/AltraMayor/gatekeeper/blob/master/lua/examples/policy.lua#L28), which is a table of functions that perform different policy decisions:
+Going back to the policy script, recall the definition of the `policy_decision_by_label` variable:
 
 ```lua
-local groups = {
-  [1] = dcs_friendly,
-  [253] = dcs_declined,
-  [254] = dcs_malformed,
-  [255] = dcs_default,
+local policy_decision_by_label = {
+  [1] = grant,
+  [2] = decline,
 }
 ```
 
-In the Drib configuration file we specify that the prefixes obtained from the Bogons source have class `253`, and use the following template to generate a file in a two-column format, where the first column is a network prefix and the second column is its class:
+This means prefixes labeled with `1` will be granted and those labeled with `2` will be declined.
+Below we show a Drib configuration file, `/etc/drib/drib.yaml`, that labels network blocks fetched from the EDROP and Bogons lists with a class value of `2`.
+To make the example more complete, we also add a static network block labeled with a class value of `1` as an "office" network from which we always want to accept traffic.
+
+```yaml
+log_level: "warn"
+
+ipv4: {
+  grant: {
+    priority: 20,
+    kind: "src",
+
+    office: {
+      range: "100.90.80.0/24",
+      class: "1",
+    },
+  },
+
+  decline: {
+    priority: 10,
+    kind: "src",
+
+    fullbogons: {
+      remote: {
+        url: "https://www.team-cymru.org/Services/Bogons/fullbogons-ipv4.txt",
+        check_interval: "1d",
+        parser: ranges: {one_per_line: {comment: "#"}},
+      },
+      class: "2",
+    },
+
+    spamhaus_edrop: {
+      remote: {
+        url: "https://www.spamhaus.org/drop/edrop.txt",
+        check_interval: "12h",
+        parser: ranges: {one_per_line: {comment: ";"}},
+      },
+      class: "2",
+    },
+  },
+}
+```
+
+Given this configuration, the following bootstrap template file, `/etc/drib/bootstrap.tpl`, is used to generate an input file in the format expected by the policy script, that is, a two-column file with a network prefix in CIDR format in the first column, and an integer label in the second one:
 
 ```
 {% for entry in ranges -%}
@@ -531,21 +574,8 @@ In the Drib configuration file we specify that the prefixes obtained from the Bo
 {% endfor -%}
 ```
 
-This file is then read by our policy script, which calls the `lpmlib.lpm_add()` function, passing it the prefix, its length and its class as parameters.
-Therefore, Bogon prefixes will have `253` as their label value.
-Gatekeeper's in-memory prefix tables can be queried with the `lpmlib.lpm_lookup` function, which will return the label associated to the prefix containing the given source IP address, referred to in the code as the "policy ID".
-The label is then used as an index into the `groups` table, allowing us to obtain the appropriate policy decision function:
+A cron job is set up to run the `drib aggregate` command, which will download the EDROP and Bogon prefixes, merge them, exclude the office network range from the resulting set, and save them in an aggregate file.
 
-```lua
-local policy_id = lpmlib.lpm_lookup(lpm, ipv4_hdr.src_addr)
-if policy_id < 0 then
-  return nil
-end
-
-return groups[policy_id]
-```
-
-A cron job is set up to run the `drib aggregate` command to download the Bogon prefixes and save them in an aggregate file.
 We tie everything together by calling the `drib bootstrap --no-download` command in a systemd override `ExecStartPre` command.
 This will make Drib read an existing aggregate file (generated by the aforementioned cron job) and render the above template.
 When Gateekeeper runs in Grantor mode, it will run the policy script, which will then read the recently-rendered template with the set of prefixes obtained from Drib.
