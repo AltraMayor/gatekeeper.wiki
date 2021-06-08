@@ -1,3 +1,24 @@
+- [Introduction](#introduction)
+- [Basic configuration](#basic-configuration)
+- [Gatekeeper server configuration](#gatekeeper-server-configuration)
+  * [Environment variables](#environment-variables)
+  * [Main configuration](#main-configuration)
+    + [[GK block](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-GK): `/etc/gatekeeper/gk.lua`](#-gk-block--https---githubcom-altramayor-gatekeeper-wiki-functional-block--gk-----etc-gatekeeper-gklua-)
+  * [[Solicitor block](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-SOL): `/etc/gatekeeper/sol.lua`](#-solicitor-block--https---githubcom-altramayor-gatekeeper-wiki-functional-block--sol-----etc-gatekeeper-sollua-)
+  * [[Network block](https://github.com/AltraMayor/gatekeeper/wiki/Network) configuration: `/etc/gatekeeper/net.lua`](#-network-block--https---githubcom-altramayor-gatekeeper-wiki-network--configuration----etc-gatekeeper-netlua-)
+  * [Other functional blocks](#other-functional-blocks)
+  * [Configuring grantors in Gatekeeper](#configuring-grantors-in-gatekeeper)
+  * [Start Gatekeeper](#start-gatekeeper)
+- [Grantor server configuration](#grantor-server-configuration)
+  * [Main configuration](#main-configuration-1)
+    + [[GT block](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-GT): `/etc/gatekeeper/gt.lua`](#-gt-block--https---githubcom-altramayor-gatekeeper-wiki-functional-block--gt-----etc-gatekeeper-gtlua-)
+  * [[Network block](https://github.com/AltraMayor/gatekeeper/wiki/Network) configuration: `/etc/gatekeeper/net.lua`](#-network-block--https---githubcom-altramayor-gatekeeper-wiki-network--configuration----etc-gatekeeper-netlua--1)
+  * [Other functional blocks](#other-functional-blocks-1)
+  * [The policy script](#the-policy-script)
+  * [Updating LPM tables with with drib and gtctl](#updating-lpm-tables-with-with-drib-and-gtctl)
+    + [Fetching IP prefixes](#fetching-ip-prefixes)
+    + [Updating LPM tables incrementally](#updating-lpm-tables-incrementally)
+
 ## Introduction
 
 These are notes on a Gatekeeper deployment consisting of one Gatekeeper server and two Grantor servers.
