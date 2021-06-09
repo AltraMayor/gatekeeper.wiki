@@ -6,6 +6,8 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
+June 9, 2021. We just posted a [https://github.com/AltraMayor/gatekeeper/wiki/docs/Gatekeeper-Tech-Report.pdf technical report] that gives a 12-page overview of the Gatekeeper architecture, implementation, and evaluation. It is a good introduction to Gatekeeper because it balances high-level insights with technical details.
+
 May 20, 2021. We are going to present Gatekeeper at [https://www.nanog.org/events/nanog-82/ NANOG 82]. It's going to be a great opportunity to learn about Gatekeeper from a practical perspective and to ask questions to our team.
 
 February 4, 2021. Cody Doucette's Ph.D. thesis, "An architectural approach for mitigating next-generation denial of service attacks," is now available [https://github.com/AltraMayor/gatekeeper/wiki/docs/Cody-Thesis.pdf here]. The thesis presents an overview of Gatekeeper and includes information about how to write destination policies.
