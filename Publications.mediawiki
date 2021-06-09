@@ -2,6 +2,10 @@ This is a collection of Gatekeeper related publications and presentations from o
 
 = Publications =
 
+== Technical Reports ==
+
+* Michel Machado, Cody Doucette, Qiaobin Fu, and John W. Byers. "Gatekeeper: The Design and Deployment of a DDoS Protection System." Technical Report. 2021. ([https://github.com/AltraMayor/gatekeeper/wiki/docs/Gatekeeper-Tech-Report.pdf Paper])
+
 == Ph.D. Theses ==
 
 * Cody Doucette. "An Architectural Approach for Mitigating Next-Generation Denial of Service Attacks. Boston University Ph.D. Thesis. 2021. ([https://github.com/AltraMayor/gatekeeper/wiki/docs/Cody-Thesis.pdf Paper])
