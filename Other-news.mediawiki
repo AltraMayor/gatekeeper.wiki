@@ -1,5 +1,9 @@
 The latest news is available on our [[Home]].
 
+=2021=
+
+February 4, 2021. Cody Doucette's Ph.D. thesis, "An architectural approach for mitigating next-generation denial of service attacks," is now available [https://github.com/AltraMayor/gatekeeper/wiki/docs/Cody-Thesis.pdf here]. The thesis presents an overview of Gatekeeper and includes information about how to write destination policies.
+
 =2020=
 
 December 3rd, 2020. Cody Doucette, a member of our team, successfully defended [https://github.com/AltraMayor/gatekeeper/wiki/docs/Cody-Thesis.pdf his Ph.D. thesis]: an architectural approach for mitigating next-generation denial of service attacks. [https://youtu.be/nDGnrv7kWa8 The presentation] is an excellent introduction to Gatekeeper for those that want a deep understanding of Gatekeeper and insights into where it is going ([https://github.com/AltraMayor/gatekeeper/wiki/docs/Cody-Thesis-Slides.pdf slides available]). On behalf of our whole team, congratulations to Dr. Doucette, and thank you for your contributions.
