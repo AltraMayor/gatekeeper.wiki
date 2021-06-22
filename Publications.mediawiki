@@ -16,7 +16,7 @@ This is a collection of Gatekeeper related publications and presentations from o
 
 = Presentations =
 
-* Cody Doucette. "Gatekeeper: First Open Source DDoS Protection System." NANOG 82. June 14th, 2021. ([https://youtu.be/-U_abnR5tTI Video]) ([https://github.com/AltraMayor/gatekeeper/wiki/docs/NANOG-82-2021-Gatekeeper.pdf Slides)
+* Cody Doucette. "Gatekeeper: First Open Source DDoS Protection System." NANOG 82. June 14th, 2021. ([https://youtu.be/-U_abnR5tTI Video]) ([https://github.com/AltraMayor/gatekeeper/wiki/docs/NANOG-82-2021-Gatekeeper.pdf Slides])
 
 * Cody Doucette. "An Architectural Approach for Mitigating Next-Generation Denial of Service Attacks." Ph.D. Thesis Defense. December 3rd, 2020. ([https://youtu.be/nDGnrv7kWa8 Video]) ([https://github.com/AltraMayor/gatekeeper/wiki/docs/Cody-Thesis-Slides.pdf Slides])
 
