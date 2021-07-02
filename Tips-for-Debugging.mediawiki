@@ -98,7 +98,7 @@ From there, you can use <tt>gdb</tt> as described in its [http://sourceware.org/
 
 Sometimes one has to investigate the code of DPDK with <tt>gdb</tt> as well, and having DPDK compiled with debug information included is very helpful in these cases. To compile the DPDK and sample applications with debugging information included and the optimization level set to 0, the <tt>EXTRA_CFLAGS</tt> environment variable should be set before compiling as follows:
 
-    export EXTRA_CFLAGS='-O0 -g'
+    export EXTRA_CFLAGS='-O0 -ggdb'
 
 Once the variable <tt>EXTRA_CFLAGS</tt> is exported, just call <tt>make</tt> as you would to compile DPDK.
 
