@@ -86,7 +86,7 @@ And quit with:
 
 Since Gatekeeper is compiled with the <tt>-g</tt> option, <tt>gdb</tt> can be directly used with Gatekeeper. After it is compiled, you can run:
 
-    $ sudo gdb ./build/gatekeeper
+    $ sudo gdb -ex 'handle SIG33 nostop noprint' ./build/gatekeeper
 
 Note that, to have more debugging information, it's better to compile Gatekeeper without the <tt>-O3</tt> option.
 
