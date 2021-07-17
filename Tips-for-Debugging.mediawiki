@@ -106,6 +106,7 @@ Once the variable <tt>EXTRA_CFLAGS</tt> is exported, just call <tt>make</tt> as 
 
 As one works with Gatekeeper to diagnosis an issue, there may be a time when it is necessary to unbind an interface from DPDK and bind it back to the kernel. The first step to do this is to identify the PCI address of the interface and the kernel drive to use. For example:
 
+    
     $ dependencies/dpdk/usertools/dpdk-devbind.py --status-dev net
     
     Network devices using DPDK-compatible driver
