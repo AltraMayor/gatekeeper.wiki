@@ -86,11 +86,9 @@ The LLS block only receives bursts of packets directly from the interfaces when 
 * <tt>back_icmp_msgs_per_sec</tt> & <tt>back_icmp_msgs_burst</tt>
 
 <br>
-It is necessary to limit the number of ICMP Echo replies LLS block issues per second to avoid a scenario where Gatekeeper servers are the source of an attack. We limit the rate of ICMP Echo reply messages using the token bucket algorithm, and the limit is set per network interface.
+It is necessary to limit the number of ICMP messages that the LLS block passes to the KNI interfaces per second to avoid a scenario where Gatekeeper servers are the source of an attack. We limit the rate of ICMP messages using the token bucket algorithm, and the limit is set per network interface.
 
-<tt>front_icmp_msgs_per_sec</tt> and <tt>front_icmp_msgs_burst</tt> represent the rate and burst size of the ICMP Echo reply messages for the front interface, and <tt>back_icmp_msgs_per_sec</tt> and <tt>back_icmp_msgs_burst</tt> represent the rate and burst size of the ICMP Echo reply messages for the back interface.
-
-LLS block only issues ICMP Echo reply messages when it receives an ICMP Echo request message.
+<tt>front_icmp_msgs_per_sec</tt> and <tt>front_icmp_msgs_burst</tt> represent the rate and burst size of the ICMP messages for the front interface, and <tt>back_icmp_msgs_per_sec</tt> and <tt>back_icmp_msgs_burst</tt> represent the rate and burst size of the ICMP messages for the back interface.
 
 === Variables Unlikely to Change ===
 
