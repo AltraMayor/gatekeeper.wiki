@@ -90,14 +90,6 @@ This parameter is the exponent in the following expression: 2^n - 1. Thus, if th
 
 These variables likely only need to be changed under extreme circumstances or for deployment-specific reasons.
 
-==== TCP Port for BGP ====
-
-<tt>tcp_bgp_port</tt>
-
-The port number where a Border Gateway Protocol (BGP) speaker is listening on a TCP connection. Packets received by Gatekeeper destined for this TCP port (either via IPv4 or IPv6) are directed through the CPS block to the BGP speaker.
-
-The standard value for the BGP port is 179, but in theory by proper configuration of the participating BGP speakers it could be different.
-
 ==== Number of Attempts to Get KNI Link ====
 
 <tt>num_attempts_kni_link_set</tt>
