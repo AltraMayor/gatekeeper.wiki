@@ -139,6 +139,7 @@ Gatekeeper is composed of multiple functional blocks, each one with its own Lua 
 In this file, the following variables have been set as below:
 
 ```lua
+local log_level = staticlib.c.RTE_LOG_NOTICE
 local flow_ht_size = 250000000
 local max_num_ipv4_rules = 1600000
 local num_ipv4_tbl8s = 1000
