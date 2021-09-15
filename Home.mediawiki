@@ -8,12 +8,6 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 September 15, 2021. After 6 years of research and development, minting 2 PhDs, presenting at 2 professional conferences, and addressing the feedback from 2 pioneer deployments, [https://github.com/AltraMayor/gatekeeper/releases/tag/v1.0.0 the first stable version of Gatekeeper is out!]
 
-June 22, 2021. [https://youtu.be/-U_abnR5tTI Our presentation] at NANOG 82 on 14th is now available on YouTube. Download [https://github.com/AltraMayor/gatekeeper/wiki/docs/NANOG-82-2021-Gatekeeper.pdf the slides].
-
-June 9, 2021. We just posted a [https://github.com/AltraMayor/gatekeeper/wiki/docs/Gatekeeper-Tech-Report.pdf technical report] that gives a 12-page overview of the Gatekeeper architecture, implementation, and evaluation. It is a good introduction to Gatekeeper because it balances high-level insights with technical details.
-
-May 20, 2021. We are going to present Gatekeeper at [https://www.nanog.org/events/nanog-82/ NANOG 82]. It's going to be a great opportunity to learn about Gatekeeper from a practical perspective and to ask questions to our team.
-
 More news is available on page [[Other news]].
 
 =How does Gatekeeper work?=
