@@ -4,6 +4,9 @@ This is a collection of Gatekeeper related publications and presentations from o
 
 == Technical Reports ==
 
+* Cody Doucette, Michel Machado, Qiaobin Fu, and John W. Byers. "Circumventing Crossfire Attacks via Limited-Access Cloud Paths." Technical Report. 2021. ([https://github.com/AltraMayor/gatekeeper/wiki/docs/Hidden-Cloud-Paths-Tech-Report.pdf Paper])
+
+
 * Michel Machado, Cody Doucette, Qiaobin Fu, and John W. Byers. "Gatekeeper: The Design and Deployment of a DDoS Protection System." Technical Report. 2021. ([https://github.com/AltraMayor/gatekeeper/wiki/docs/Gatekeeper-Tech-Report.pdf Paper])
 
 == Ph.D. Theses ==
