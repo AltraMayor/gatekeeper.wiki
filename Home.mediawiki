@@ -6,6 +6,8 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
+October 4th, 2021. [https://usa.kaspersky.com/ Kaspersky] recommends Gatekeeper for companies looking for DDoS protection on a budget. Kaspersky recommends Gatekeeper depending on how you answer the quiz on [https://www.kaspersky.com/blog/budget-cybersecurity/ their page]. While taking the quiz will give you personalized advice, if you must skip it, check out the source code of their page.
+
 September 30, 2021. We have posted a [https://github.com/AltraMayor/gatekeeper/wiki/docs/Hidden-Cloud-Paths-Tech-Report.pdf technical report] that describes a potential application of Gatekeeper for circumventing large-scale link attacks using the cloud. All of our publications and presentations are available on the [[Publications]] page.
 
 September 15, 2021. After 6 years of research and development, minting 2 PhDs, presenting at 2 professional conferences, and addressing the feedback from 2 pioneer deployments, [https://github.com/AltraMayor/gatekeeper/releases/tag/v1.0.0 the first stable version of Gatekeeper is out!]
