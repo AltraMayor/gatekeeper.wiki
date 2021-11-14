@@ -81,7 +81,13 @@ The number of entries per interval allowed to be logged. When the number of log 
 
 <tt>max_pkt_burst_front</tt> & <tt>max_pkt_burst_back</tt>
 
-A suggestion for the maximum number of packets received in each burst on the front and back interfaces in the GK instances, respectively. For each interface, this parameter is only a suggestion since the true burst size is chosen as the maximum between this configured value and the number of ports that compose in the interface. 
+A suggestion for the maximum number of packets received in each burst on the front and back interfaces in the GK instances, respectively. For each interface, this parameter is only a suggestion since the true burst size is chosen as the maximum between this configured value and the number of ports that compose in the interface.
+
+==== FIB Dump Batch Size ====
+
+<tt>fib_dump_batch_size</tt>
+
+The batch size for dumping GK FIB.
 
 ==== Flow Hash Table ====
 
