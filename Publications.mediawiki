@@ -28,4 +28,4 @@ This is a collection of Gatekeeper related publications and presentations from o
 
 == Third-party presentations ==
 
-* Alexander Pavlov. "The Fight Against DDoS at Mail.ru." NextHop 2020. October 12th, 2020. ([https://www.youtube.com/watch?v=IZEDxxJYVdo&t=9097s Video]).
+* Alexander Pavlov. "The Fight Against DDoS at Mail.ru." NextHop 2020. October 12th, 2020. (Video: [https://www.youtube.com/watch?v=eFlKVLbP5Tg&t=9232s original in Russian] and [https://www.youtube.com/watch?v=IZEDxxJYVdo&t=9097s English translation]).
