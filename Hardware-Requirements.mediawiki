@@ -1,4 +1,6 @@
-We have tested Gatekeeper on a Linux server as well as Amazon Elastic Compute Cloud (EC2).
+Gatekeeper has been tested and deployed on bare metal, Ubuntu, Linux servers. While Gatekeeper may work on other platforms, entities interested in deploying Gatekeeper on other platforms must be willing to embrace the effort to make Gatekeeper work on their chosen platform since our team does not currently have the resources to support these efforts. This page centralizes information on the hardware that has been successfully used to deploy Gatekeeper, so people can minimize their bootstrap process.
+
+Our team does understand that being able to test Gatekeeper on virtual machines would lower the learning curve of Gatekeeper, but we have run into several issues with virtual machines, so at this point, we consider them unsupported. We have the milestone [https://github.com/AltraMayor/gatekeeper/milestone/5 Cloud deployment] to address these issues, but this milestone is not upfront in our list of priorities.
 
 __TOC__
 
