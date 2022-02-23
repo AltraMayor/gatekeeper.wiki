@@ -20,7 +20,7 @@ Due to all the considerations above, production Gatekeeper servers have been dep
 
 ==NIC==
 
-NICs must support multiple queues for receiving and transmitting packets and support Receive Side Scaling (RSS). Without these features, Gatekeeper would spend most of its time on lock contention instead of pushing packets forward.
+Since Gatekeeper relies on DPDK, one can only use [https://core.dpdk.org/supported/#nics NICs that DPDK supports]. Moreover, NICs must support multiple queues for receiving and transmitting packets and support Receive Side Scaling (RSS). Without these essential features, Gatekeeper would spend most of its time on lock contention instead of pushing packets forward.
 
 For the best performance, NICs should support the following features in hardware.
 * L2 Ethertype Filters: these filters identify packets by their L2 Ethertype and assigns them to receive queues
