@@ -48,7 +48,9 @@ Finally, what about abuses that cannot be identified by an IDS or even an applic
 
 =Where to go from here?=
 
-Continue learning about the Gatekeeper architecture and how to set up a Gatekeeper instance using the [[Overview]] page.
+The page [[Publications]] has several resources to help you understand Gatekeeper. Newcomers will find our NANOG 82 a good starting point. Those interested in learning from a large-scale Gatekeeper deployment will have plenty of information in the NextHop 2020 presentation. The technical report "Gatekeeper: The Design and Deployment of a DDoS Protection System" covers the underpinnings of Gatekeeper, and is a recommended read for those looking for the big picture.
+
+The page [[Tips for Deployments]] describes a simple deployment and includes practical details to help those getting started. The page [[Overview]] is a quick reference of the components of Gatekeeper. Much more information is available on the pages of this wiki.
 
 =Where to find help?=
 
