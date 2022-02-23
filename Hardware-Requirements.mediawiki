@@ -4,10 +4,14 @@ Our team does understand that being able to test Gatekeeper on virtual machines 
 
 __TOC__
 
-==Minimum Requirements==
-* To fully utilize the potentials of the modern multi-/manycore CPUs, the NICs must support multiple queues for receiving and transmitting packets and support Receive Side Scaling (RSS)
+==CPU==
 
-==Good Features==
+In order to keep up with floods of packets, Gatekeeper banks on the availability of modern multi-/manycore CPUs. Moreover, in order to have faster access to the RAM, it helps to have multi-socket mainboards, that is, mainboards with at least two physical processors. The reason for this is that each socket has independent access to the memory bank attached to it. A physical processor and its respective memory bank form what is called a NUMA node. Gatekeeper leverages NUMA nodes to process packets faster. Thus, a greater number of NUMA nodes enables faster processing. One should evenly spread the memory modules on the memory banks of a mainboard to make the NUMA nodes equally capable.
+
+While the exact number of needed cores varies with the capacity of each individual core and the speed of the NICs used to connect a Gatekeeper server to the network, one should expect to have a number of cores dedicated to run Gatekeeper. Four of these cores will run the functional blocks GGU, LLS, CPS, and Dynamic configuration. The GK and SOL blocks take a variable number of cores. On a server with n NUMA nodes, the typical configuration is for having n instances of the SOL block and 2*n instances of the GK block. Thus, on a server with 2 NUMA nodes, Gatekeeper will take 4 + 2 + 2*2 = 10 cores. One must have more cores to run the operating system and other applications such as Bird.
+
+==NIC==
+
 It would be nice for the best performance if the NICs can support the following features in hardware. Moreover, we have already implemented the software version of these features, if Gatekeeper detects that the NICs don't support these features, it will fall back to their software equivalents.
 
 * L2 Ethertype Filters: these filters identify packets by their L2 Ethertype and assigns them to receive queues
