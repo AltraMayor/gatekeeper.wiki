@@ -10,15 +10,21 @@ In order to keep up with floods of packets, Gatekeeper banks on the availability
 
 While the exact number of needed cores varies with the capacity of each individual core and the speed of the NICs used to connect a Gatekeeper server to the network, one should expect to have a number of cores dedicated to run Gatekeeper. Four of these cores will run the functional blocks GGU, LLS, CPS, and Dynamic configuration. The GK and SOL blocks take a variable number of cores. On a server with n NUMA nodes, the typical configuration is for having n instances of the SOL block and 2*n instances of the GK block. Thus, on a server with 2 NUMA nodes, Gatekeeper will take 4 + 2 + 2*2 = 10 cores. One must have more cores to run the operating system and other applications such as Bird. Grantor servers are less demanding: 3 cores for the LLS, CPS, Dynamic configuration, and n cores for GT blocks. One can have more GT blocks, and it can even be advisable, but one must make sure that the server is not overloaded.
 
-Another feature that has a high impact on Gatekeeper's performance is the ability of the processors to receive packets from NICs directly into their caches. This feature enables Gatekeeper to process packets entirely bypassing the RAM. With this feature, the normal workflow goes as follows, packets are delivered to processors' caches, Gatekeeper processes these packets and sends them back to the NICs. Thus, packets are typically not written to the RAM. This is essential because not only does Gatekeeper have other demands for the RAM, but the RAM would quickly become the bottleneck if the RAM received all packets going through a Gatekeeper server. On Intel processors, this feature is called [https://www.intel.com/content/www/us/en/io/data-direct-i-o-technology.html Data Direct I/O (Intel DDIO)]. Intel DDIO is only available on Xeon processors E5 family and E7 v2 family.
+Another feature that has a high impact on Gatekeeper's performance is the ability of the processors to receive packets from NICs directly into their caches. This feature enables Gatekeeper to process packets entirely bypassing the RAM. With this feature, the normal workflow goes as follows, packets are delivered to processors' caches, Gatekeeper processes these packets and sends them back to the NICs. Thus, packets are typically not written to the RAM. This is essential because not only does Gatekeeper have other demands for the RAM, but the RAM would quickly become the bottleneck if the RAM received all packets going through a Gatekeeper server. On Intel processors, this feature is called [https://www.intel.com/content/www/us/en/io/data-direct-i-o-technology.html Data Direct I/O (Intel DDIO)]. Intel DDIO is only available on Xeon processors E5 family and E7 v2 family and later.
+
+Since most, if not all, I/O in a Gatekeeper server is going through the caches of the processors, having large caches can make a difference on the overall perforce as well. If possible, disabling hyperthreading is advisable because virtual cores add stress to the cache of real cores.
+
+Although Gatekeeper's code is mostly lock-free, it employs Hardware transactional memory (HTM) if it's available. Thus, HTM is a nice to have feature.
+
+Due to all the considerations above, production Gatekeeper servers have been deployed on Xeon processors with support to Intel DDIO. It is likely that some of AMD's processors are also a good fit for Gatekeeper, but there is no information on them yet.
 
 ==NIC==
 
-It would be nice for the best performance if the NICs can support the following features in hardware. Moreover, we have already implemented the software version of these features, if Gatekeeper detects that the NICs don't support these features, it will fall back to their software equivalents.
+NICs must support multiple queues for receiving and transmitting packets and support Receive Side Scaling (RSS). Without these features, Gatekeeper would spend most of its time on lock contention instead of pushing packets forward.
 
+For the best performance, NICs should support the following features in hardware.
 * L2 Ethertype Filters: these filters identify packets by their L2 Ethertype and assigns them to receive queues
 * N-tuple filter: these filters identify specific L3/L4 flows or sets of L3/L4 flows
 * Hardware offloading for IP and UDP headers checksum
 
-The following are important features expected from the mainboard/CPUs in order to reach the best performance:
-* Hardware memory transactions (HTM)
+If Gatekeeper detects that NICs don't support these features, it will fall back to their software equivalents.
