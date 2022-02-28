@@ -28,7 +28,7 @@ Vantage points (VPs) are locations that support the deployment of Gatekeeper ser
 
 ==How much of the RAM of a Gatekeeper or Grantor server should be allocated as huge pages?==
 
-Gatekeeper and Grantor servers are designed to process as many packets as possible on the hardware they are installed. This makes them exhaust the resources of their hardware, so we recommend having each server being a dedicated Gatekeeper or Grantor server. Under this assumption, we have found that reserving 16GB for the operating system, and all the remaining memory for huge pages to work fine.
+Gatekeeper and Grantor servers are designed to process as many packets as possible on the hardware they are installed. This makes them exhaust the resources of their hardware, so we recommend assigning each server a single role, that is, each server is either a Gatekeeper server or a Grantor server, and no other role. Under this assumption, we have found that reserving 16GB for the operating system, and all the remaining memory for huge pages to work fine.
 
 ==How do I address the following log entry "GATEKEEPER: net: there are only X network ports available to DPDK/Gatekeeper, but configuration is using Y ports"?==
 
