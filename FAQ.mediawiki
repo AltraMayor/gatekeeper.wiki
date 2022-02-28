@@ -10,6 +10,10 @@ Protecting against application-layer attacks is not affordable without a solutio
 
 To summarize, the choice between Gatekeeper and a CDN solution is between which class of attacks one is working to stop: infrastructure-layer or application-layer attacks. For some, both, Gatekeeper and a CDN solution, may be required. But even if Gatekeeper is not employed, some solution for infrastructure-layer attacks is still needed.
 
+==Is deploying Gatekeeper on a single vantage point (i.e. our datacenter) enough?==
+
+If you have enough bandwidth to stand your attacks and enough Gatekeeper servers to process that bandwidth, the answer is yes. The typical limitations of this setup are that (1) adding bandwidth or servers can become more expensive than adding another vantage point, and (2) having a single vantage point somehow constrains what a policy can do. For example, having multiple vantage points enables policies to filter spoofed source addresses when those packets come in through a wrong vantage point. There are sophisticated attacks that, as far as we know, can only be mitigated with multiple vantage points; see our technical report [https://github.com/AltraMayor/gatekeeper/wiki/docs/Hidden-Cloud-Paths-Tech-Report.pdf Circumventing Crossfire Attacks via Limited-Access Cloud Paths] for details. Nevertheless, bootstrapping a Gatekeeper deployment with a single vantage point before going bigger is a tested, winning strategy.
+
 ==Which IP version does Gatekeeper support?==
 
 Gatekeeper supports IPv4 and IPv6 networks.
