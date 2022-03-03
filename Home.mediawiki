@@ -6,6 +6,8 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
+March 3rd, 2022. [https://youtu.be/mauvt-Ji_Xc?t=2528 Our presentation] at APRICOT 2022 is now available on YouTube. Download [https://github.com/AltraMayor/gatekeeper/wiki/docs/APRICOT-2022-Gatekeeper.pdf the slides].
+
 February 7th, 2021. We are going to present Gatekeeper at [https://2022.apricot.net/ APRICOT 2022]. We look forward to meeting some of the members of our community in the Asia Pacific region.
 
 October 26th, 2021. Gatekeeper has made to [https://github.com/search?o=desc&p=2&q=ddos&s=stars&type=Repositories the top of the second page on GitHub] of all the repositories related to DDoS with 639 stars. Of the 10 repositories on the first page, only 4 are dedicated to protecting against DDoS attacks. We have a long road ahead of us to eradicate DDoS attacks, and support from the community is essential to get there. [https://github.com/AltraMayor/gatekeeper/wiki/Other-news#2020 Exactly one year ago, you put Gatekeeper on the top of the third page,] and today you showed that you are committed to pushing it further. Thank you!
