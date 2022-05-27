@@ -88,11 +88,15 @@ Since Gatekeeper is compiled with the <tt>-g</tt> option, <tt>gdb</tt> can be di
 
     $ sudo gdb -ex 'handle SIG33 nostop noprint' ./build/gatekeeper
 
-Note that, to have more debugging information, it's better to compile Gatekeeper without the <tt>-O3</tt> option.
-
-From there, you can use <tt>gdb</tt> as described in its [http://sourceware.org/gdb/current/onlinedocs/gdb/ documentation]. You will need to run Gatekeeper without hugepages, so once <tt>gdb</tt> starts, you can run:
+From there, you can use <tt>gdb</tt> as described in its [http://sourceware.org/gdb/current/onlinedocs/gdb/ documentation]. Once <tt>gdb</tt> starts, run Gatekeeper with the following command:
 
     (gdb) run
+
+While the basic debugging information is fine for quick inspections, disabling compiler optimization and having more debugging information is essential for hunting bugs. To compile Gatekeeper with compiler optimization level set to 0 and more debugging information, set the environment variable <tt>EXTRA_CFLAGS</tt> as follows:
+
+    export EXTRA_CFLAGS='-O0 -ggdb'
+
+Once the variable <tt>EXTRA_CFLAGS</tt> is exported, just call <tt>make</tt> as you would to compile Gatekeeper.
 
 === Compiling DPDK with debuf information ===
 
