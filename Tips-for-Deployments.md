@@ -55,7 +55,7 @@ Gatekeeper back IPv6: fd00:2::1/126
 Router IPv4 on Gatekeeper link: 10.2.0.2/30
 Router IPv6 on Gatekeeper link: fd00:2::2/126
 
-External network IPv4 CIDR: 1.2.3.0/20
+External network IPv4 CIDR: 1.2.3.0/24
 External network IPv6 CIDR: 2001:db8:123::/48
 
 Grantor front IPv4: 1.2.3.4 and 1.2.3.5
@@ -213,7 +213,7 @@ local log_level = staticlib.c.RTE_LOG_WARNING
 The Grantor servers must be configured using Gatekeeper's [dynamic configuration](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-Dynamic-Config) mechanism.
 
 As illustrated in the network topology description, the two Grantor servers have external IPv4 addresses `1.2.3.4` and `1.2.3.5` and external IPv6 addresses `2001:db8:123::4` and `2001:db8:123::5`.
-The router's addresses in the interface connected to the Gatekeeper server's back port are `10.2.0.2` and `fd00:2::2`, and the external network IPv4 and IPv6 CIDR blocks are `1.2.3.0/20` and `2001:db8:123::/48`, respectively.
+The router's addresses in the interface connected to the Gatekeeper server's back port are `10.2.0.2` and `fd00:2::2`, and the external network IPv4 and IPv6 CIDR blocks are `1.2.3.0/24` and `2001:db8:123::/48`, respectively.
 
 Create the `/etc/gatekeeper/grantors.lua` file with the following script:
 
@@ -226,7 +226,7 @@ local addrs = {
   { gt_ip = '1.2.3.4', gw_ip = '10.2.0.2' },
   { gt_ip = '1.2.3.5', gw_ip = '10.2.0.2' },
 }
-dylib.add_grantor_entry_lb('1.2.3.0/20', addrs, dyc.gk)
+dylib.add_grantor_entry_lb('1.2.3.0/24', addrs, dyc.gk)
 
 local addrs = {
   { gt_ip = '2001:db8:123::4', gw_ip = 'fd00:2::2' },
@@ -288,7 +288,7 @@ Here we assume no link aggregation and no VLAN configuration.
 local user = "gatekeeper"
 
 local front_ports = {"front"}
-local front_ips = {"1.2.3.4/20", "2001:db8:123::4/48"}
+local front_ips = {"1.2.3.4/24", "2001:db8:123::4/48"}
 local front_bonding_mode = staticlib.c.BONDING_MODE_ROUND_ROBIN
 local front_ipv4_vlan_tag = 0
 local front_ipv6_vlan_tag = 0
