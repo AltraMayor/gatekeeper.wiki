@@ -6,6 +6,8 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
+July 14th, 2022: A Gatekeeper deployer needed to reboot one of their Grantor servers today to move it to another subnet. Before rebooting the Grantor server, they queried for how long it has been running with the command <tt>systemctl status gatekeeper | grep since</tt>. The answer: "Active: active (running) since Wed 2021-09-15 21:17:47 UTC; 9 months 27 days ago"; almost 10 months straight!
+
 June 7th, 2022. The first release candidate of version 1.1 of Gatekeeper is out. This release updates Gatekeeper's custom versions of DPDK and LuaJIT, enhances the log subsystem, and includes several small improvements. See the description of [https://github.com/AltraMayor/gatekeeper/releases/tag/v1.1.0-rc1 this release] for details. If you have a deployment in production, now is the time to test and prepare for an eventual upgrade of your deployment.
 
 March 3rd, 2022. [https://youtu.be/mauvt-Ji_Xc?t=2528 Our presentation] at APRICOT 2022 is now available on YouTube. Download [https://github.com/AltraMayor/gatekeeper/wiki/docs/APRICOT-2022-Gatekeeper.pdf the slides].
