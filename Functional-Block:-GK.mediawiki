@@ -87,7 +87,7 @@ A suggestion for the maximum number of packets received in each burst on the fro
 
 <tt>fib_dump_batch_size</tt>
 
-The batch size for dumping GK FIB. You find the motivation for this parameter in issue #492.
+The batch size for dumping GK FIB. You find the motivation for this parameter in [https://github.com/AltraMayor/gatekeeper/issues/492 issue #492].
 
 ==== Flow Hash Table ====
 
