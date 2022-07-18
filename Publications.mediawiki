@@ -11,7 +11,7 @@ This is a collection of Gatekeeper related publications and presentations from o
 
 == Ph.D. Theses ==
 
-* Cody Doucette. "An Architectural Approach for Mitigating Next-Generation Denial of Service Attacks. Boston University Ph.D. Thesis. 2021. ([https://github.com/AltraMayor/gatekeeper/wiki/docs/Cody-Thesis.pdf Paper])
+* Cody Doucette. "An Architectural Approach for Mitigating Next-Generation Denial of Service Attacks." Boston University Ph.D. Thesis. 2021. ([https://github.com/AltraMayor/gatekeeper/wiki/docs/Cody-Thesis.pdf Paper])
 ** ''Note: Cody's thesis provides an overview of Gatekeeper in Chapter 2 and shows how to define destination policies in Chapter 3. Chapter 4 shows how Gatekeeper can be used to combat large-scale link attacks.''
 
 * Qiaobin Fu. "High-performance software package processing." Boston University Ph.D. Thesis. 2020. ([https://github.com/AltraMayor/gatekeeper/wiki/docs/Qiaobin-Thesis.pdf Paper])
