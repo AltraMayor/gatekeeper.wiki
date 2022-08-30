@@ -1,5 +1,7 @@
 =General questions=
 
+The following are general questions related to Gatekeeper. For general questions about DDoS, see [https://www.quora.com/profile/Michel-Machado/answers our answers on Quora].
+
 ==Why deploying Gatekeeper instead of a CDN?==
 
 Gatekeeper addresses infrastructure-layer DDoS attacks, while [https://en.wikipedia.org/wiki/Content_delivery_network CDNs] address [https://www.netscout.com/what-is-ddos/application-layer-attacks application-layer DDoS attacks]. Infrastructure-layer attacks target all layers of a protocol stack except the application layer. Infrastructure-layer attacks include your typical SYN/ICMP/UDP floods and DNS/NTP/Memcached amplifications as well as advanced attacks such as [https://www.zdnet.com/article/carpet-bombing-ddos-attack-takes-down-south-african-isp-for-an-entire-day/ carpet bombing], [https://devkishen.com/pdfs/The-Catch-22-Attack.pdf catch-22 attacks], [https://link.springer.com/content/pdf/10.1007/978-3-642-04444-1_3.pdf Coremelt], and [https://www.ieee-security.org/TC/SP2013/papers/4977a127.pdf Crossfire]. Whereas application-layer attacks include HTTP flood attacks, [https://en.wikipedia.org/wiki/Slowloris_(computer_security) Slowloris], [https://docs.aws.amazon.com/whitepapers/latest/aws-best-practices-ddos-resiliency/application-layer-attacks.html Cache-busting attacks], [https://lirias.kuleuven.be/retrieve/335743 CDN bypass], and exploiting any critical (e.g. login) or costly (e.g search) part of the application.
