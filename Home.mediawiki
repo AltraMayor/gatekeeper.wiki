@@ -6,7 +6,7 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
-September 8th, 2022. [Napatech](https://www.napatech.com/), a manufacturer of SmartNICs, is [https://github.com/AltraMayor/gatekeeper/issues/599#issuecomment-1238302884 working to make their NICs tightly coupled with Gatekeeper.] The beta of this integration should be out by end of this year.
+September 8th, 2022. [https://www.napatech.com/ Napatech], a manufacturer of SmartNICs, is [https://github.com/AltraMayor/gatekeeper/issues/599#issuecomment-1238302884 working to make their NICs tightly coupled with Gatekeeper.] The beta of this integration should be out by end of this year.
 
 July 14th, 2022. A Gatekeeper deployer needed to reboot one of their Grantor servers today to move it to another subnet. Before rebooting the Grantor server, they queried for how long it has been running with the command <tt>systemctl status gatekeeper | grep since</tt>. The answer: "Active: active (running) since Wed 2021-09-15 21:17:47 UTC; 9 months 27 days ago"; almost 10 months straight!
 
