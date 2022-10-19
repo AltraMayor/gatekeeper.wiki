@@ -18,6 +18,13 @@
   * [Updating LPM tables with with drib and gtctl](#updating-lpm-tables-with-with-drib-and-gtctl)
     + [Fetching IP prefixes](#fetching-ip-prefixes)
     + [Updating LPM tables incrementally](#updating-lpm-tables-incrementally)
+  * [Using custom BPF programs](#using-custom-bpf-programs)
+    + [Create a new BPF program](#create-a-new-bpf-program)
+    + [Install a new BPF program](#install-a-new-bpf-program)
+    + [Update the policy script](#update-the-policy-script)
+    + [Install the new policy](#install-the-new-policy)
+    + [Feed the new IPv4 range to the Grantor server](#feed-the-new-ipv4-range-to-the-grantor-server)
+    + [Complete custom BPF program](#complete-custom-bpf-program)
 
 ## Introduction
 
