@@ -283,6 +283,7 @@ local lua_base_directory = "/etc/gatekeeper"
 For Grantor servers, the network configuration is analogous to the one for the Gatekeeper servers, with the exception that there's no back port when running Gatekeeper in Grantor mode.
 
 Here we assume no link aggregation and no VLAN configuration.
+Notice the MTU configuration matching the Gatekeeper server's `back_mtu` value.
 
 ```lua
 local user = "gatekeeper"
@@ -293,7 +294,7 @@ local front_bonding_mode = staticlib.c.BONDING_MODE_ROUND_ROBIN
 local front_ipv4_vlan_tag = 0
 local front_ipv6_vlan_tag = 0
 local front_vlan_insert = false
-local front_mtu = 1500
+local front_mtu = 2048
 ```
 
 ### Other functional blocks
@@ -308,21 +309,42 @@ local log_level = staticlib.c.RTE_LOG_WARNING
 ### The policy script
 
 The Grantor configuration in `gt.lua` points to a Lua policy script, a fundamental element of the Gatekeeper architecture.
-It is run by the Grantor server, and is responsible for deciding whether to grant or decline access to packet flows, as well as the maximum bandwidth for the granted flows and the duration of each decision.
+When a packet from a new flow arrives at the Gatekeeper server, it is forwarded to the Grantor server for a policy decision.
+In the simplest case, this decision is a binary choice of granting or declining packets belonging to this flow, along with the maximum bandwidth for the granted flows and the duration of each decision.
+However, the policy response is in fact a reference to a BPF program installed in the Gatekeeper server, which can not only accept or deny packets, but also control the bandwidth budget available to the flow and adapt its response according to changing traffic patterns.
+Once a BPF program has been assigned to the flow, further packets will be handled directly by the Gatekeeper server, according to the rules encoded in the program, and no new requests will be sent to the Grantor server until the flow expires.
 
-In its simplest form, the policy script defines a single function called `lookup_policy`, which receives as arguments a packet information object, which allows policy decisions to be made based on layer 2, 3 and 4 header fields, and a policy object, which can be used to set bandwidth and duration limits to the policy decision.
+The entry point of the policy script is a function called `lookup_policy`, which receives as arguments a packet information object, which allows policy decisions to be made based on layer 2, 3 and 4 header fields, and a policy object, which can be used to set bandwidth and duration limits to the policy decision.
 This function must return a boolean value to indicate whether the policy decision is to grant or decline the flow.
-In practice, we can use the `decision_granted` and `decision_declined` functions and their variations from the [`policylib`](https://github.com/AltraMayor/gatekeeper/blob/master/lua/gatekeeper/policylib.lua) Lua package to set the policy parameters and return the appropriate value.
+In practice, we can use the `decision_granted` and `decision_declined` functions and their variations from the [`policylib`](https://github.com/AltraMayor/gatekeeper/blob/master/lua/gatekeeper/policylib.lua) Lua package to set the policy parameters (i.e. the BPF program index, the bandwidth budget and the duration of the decision) and return the appropriate boolean value.
+These functions set the BPF program index field of the policy decision, respectively, to the [`granted`](https://github.com/AltraMayor/gatekeeper/blob/master/bpf/granted.c) and [`declined`](https://github.com/AltraMayor/gatekeeper/blob/master/bpf/declined.c) programs, which are bundled with a standard Gatekeeper installation.
+In the example below, we will in fact use the `decision_grantedv2` function, which is a simple wrapper for `decision_grantedv2_will_full_params`.
+They set the BPF program index to the more flexible [`grantedv2`](https://github.com/AltraMayor/gatekeeper/blob/master/bpf/grantedv2.c) program, also included with Gatekeeper.
+It supports negative and secondary bandwidth settings, allows for direct delivery to be selected and can also be reused in custom BPF programs.
+We will also use the `decision_web` function, also a wrapper for `decision_grantedv2_will_full_params`, which selects the [`web`](https://github.com/AltraMayor/gatekeeper/blob/master/bpf/web.c) BPF program that also comes with Gatekeeper.
+This example BPF program allows for ICMP packets and incoming TCP segments with destination ports HTTP, HTTPS, SSH and FTP-related ports.
+It also allows incoming TCP segments with source ports HTTP and HTTPS and an example of how to allow replies to connections initiated from the server.
 These functions have the following signatures:
 
 ```
-function policylib.decision_granted(
+function policylib.{decision_granted,decision_grantedv2,decision_web}(
   policy,          -- the policy object
   tx_rate_kib_sec, -- maximum bandwidth in KiB/s
   cap_expire_sec,  -- policy decision (capability) duration, in seconds
   next_renewal_ms, -- how long until sending a renewal request for this flow, in milliseconds
-  renewal_step_ms  -- when sending renewal requests, don't send more than one per this duration,
-)                  -- in milliseconds.
+  renewal_step_ms  -- when sending renewal requests, don't send more than one per this duration, in milliseconds.
+)
+
+function policylib.decision_grantedv2_will_full_params(
+  program_index,     -- corresponds to the index of the bpf_programs table in gk.lua in the Gatekeeper server.
+  policy,            -- the policy object
+  tx1_rate_kib_sec,  -- maximum primary bandwidth in KiB/s
+  tx2_rate_kib_sec,  -- maximum secondary bandwidth in KiB/s
+  cap_expire_sec,    -- policy decision (capability) duration, in seconds
+  next_renewal_ms,   -- how long until sending a renewal request for this flow, in milliseconds
+  renewal_step_ms,   -- when sending renewal requests, don't send more than one per this duration, in milliseconds.
+  direct_if_possible -- whether to enable direct delivery
+)
 
 function policylib.decision_declined(
   policy,    -- the policy object
@@ -332,8 +354,8 @@ function policylib.decision_declined(
 
 As a practical example, we show below a policy script that is able to perform the following decisions:
 
-* Grant or decline flows depending on their source IPv4 addresses, based on labeled prefixes loaded from an external file;
-* Grant or decline TCP segments depending on their destination port;
+* Grant or decline flows based on their source IPv4 addresses, based on labeled prefixes loaded from an external file;
+* Grant or decline flows based on their destination IPv4 addresses, allowing traffic to a subrange containing web servers;
 * Decline malformed packets;
 * Grant packets not matching the rules above, with limited bandwidth.
 
@@ -346,7 +368,7 @@ local ffi = require("ffi")
 ```
 
 Next, we define helper functions that represent our policy decisions.
-These functions take a `policy` argument, which has type [`struct ggu_policy`](https://github.com/AltraMayor/gatekeeper/blob/master/include/gatekeeper_ggu.h#L239), but which can be considered as an opaque object for our purposes, as it's simply forwarded to the functions `policylib.decision_granted` or `policylib.decision_declined`, described above.
+These functions take a `policy` argument, which has type [`struct ggu_policy`](https://github.com/AltraMayor/gatekeeper/blob/master/include/gatekeeper_ggu.h#L237), but which can be considered as an opaque object for our purposes, as it's simply forwarded to the functions `policylib.decision_grantedv2` or `policylib.decision_declined`, described above.
 
 ```lua
 -- Decline flows with malformed packets.
@@ -361,48 +383,65 @@ end
 
 -- Grant flow by policy decision.
 local function grant(policy)
-  return policylib.decision_granted(policy,
-    2048,   -- tx_rate_kib_sec
-    600,    -- cap_expire_sec
-    540000, -- next_renewal_ms
-    3000    -- renewal_step_ms
+  return policylib.decision_grantedv2(
+    policy,
+    3072,   -- tx_rate_kib_sec = 3 MiB/s
+    300,    -- cap_expire_sec = 5 minutes
+    240000, -- next_renewal_ms = 4 minutes
+    3000    -- renewal_step_ms = 3 seconds
+  )
+end
+
+-- Grant flows destined to web servers by policy decision.
+local function grant_web(policy)
+  return policylib.decision_web(
+    policy,
+    3072,   -- tx_rate_kib_sec = 3 MiB/s
+    300,    -- cap_expire_sec = 5 minutes
+    240000, -- next_renewal_ms = 4 minutes
+    3000    -- renewal_step_ms = 3 seconds
   )
 end
 
 -- Grant flow not matching any policy, with reduced bandwidth.
 local function grant_unmatched(policy)
-  return policylib.decision_granted(policy,
-    1024,   -- tx_rate_kib_sec
-    300,    -- cap_expire_sec
-    240000, -- next_renewal_ms
-    3000    -- renewal_step_ms
+  return policylib.decision_grantedv2(
+    policy,
+    3072,   -- tx_rate_kib_sec = 3 MiB/s
+    300,    -- cap_expire_sec = 5 minutes
+    240000, -- next_renewal_ms = 4 minutes
+    3000    -- renewal_step_ms = 3 seconds
   )
 end
 ```
 
 We then define a Lua table that maps its indices to policy decisions.
-The indices in this table correspond to the label that is associated to a network prefix when inserted in an LPM table to be created below.
+The indices in this table correspond to the label that is associated to a network prefix when inserted in LPM (Longest Prefix Match) tables to be created below.
 Therefore, when inspecting a packet, we can perform a lookup for its source and/or destination IP addresses in this LPM table, using the returned label to obtain the function that will grant or decline this flow.
 
-In the table below, flows from sources labeled `1` in the LPM table will be granted, whereas those labeled `2` will be declined.
+In the table below, flows labeled `1` in the LPM table will be declined, while those labeled `2` and `3` will be granted, respectively, by the `grantedv2` and `web` BPF programs.
+The `grant_unmatched` function is called statically and therefore is not referenced in the table.
 
 ```lua
 local policy_decision_by_label = {
-  [1] = grant,
-  [2] = decline,
+  [1] = decline,
+  [2] = grant,
+  [3] = grant_web,
 }
 ```
 
-The policy script continues with the definition of the aforementioned LPM table, with the use of the helper function `new_lpm_from_file`.
-The fact that the `src_lpm_ipv4` variable is global (i.e. its definition does not use the `local` keyword) is relevant, because it allows the LPM table to be accessed by other scripts.
-This is useful, for example, to update the LPM table, or to print it for inspection.
+The policy script continues with the definition of the aforementioned LPM tables, with the use of the helper function `new_lpm_from_file`.
+The fact that the `src_lpm_ipv4` and `dst_lpm_ipv4` variables are global (i.e. their declarations do not use the `local` keyword) is relevant, because it allows them to be accessed by other scripts.
+This is useful, for example, to update an LPM table, or to print it for inspection.
 
 The `new_lpm_from_file` function, given below, assumes the input file is in a two-column format, where the first column is a network prefix in CIDR notation, and the second column is its label.
-The function use functions in the `lpmlib` package to create and populate the LPM table.
-Given the `policy_decision_by_label` table above, the input file should use label `1` for the prefixes we want to grant, and label `2` for the prefixes we want to decline.
+It uses functions in the `lpmlib` package to create and populate the LPM table.
+Given the `policy_decision_by_label` table above, the input file containing source addresses ranges should use label `1` for those we want to decline and label `2` for those we want to grant access to.
+Similarly, the input file containing destination address ranges should attach the label `3` to its prefixes.
 
 ```lua
-src_lpm_ipv4 = new_lpm_from_file("/path/to/lpm/input/file")
+src_lpm_ipv4 = new_lpm_from_file("/path/to/lpm/source/addresses/file")
+dst_lpm_ipv4 = new_lpm_from_file("/path/to/lpm/destination/addresses/file")
 
 function new_lpm_from_file(path)
   -- Find minimum values for num_rules and num_tbl8s.
@@ -443,20 +482,6 @@ function new_lpm_from_file(path)
 end
 ```
 
-We also define a Lua table that maps port numbers to policy decision functions.
-The purpose of this table is to provide an example of policy decisions which are not based on LPM table lookups.
-
-The table below maps ports `80` and `443` to the `grant` function and port `23` to the `decline` function.
-The calls to `policylib.c.gt_cpu_to_be_16` are necessary as the destination port is stored in network byte order (big endian) in the packet headers.
-
-```lua
-local policy_decision_by_destination_port = {
-  [policylib.c.gt_cpu_to_be_16(23)]  = decline,
-  [policylib.c.gt_cpu_to_be_16(80)]  = grant,
-  [policylib.c.gt_cpu_to_be_16(443)] = grant,
-}
-```
-
 Finally, we implement the `lookup_policy` function.
 As described above, this is the entry point of the policy script, i.e., the function called by the Grantor server to obtain a policy decision for a given packet.
 
@@ -467,10 +492,10 @@ The second argument is `policy`, which we will simply pass along to the policy d
 
 The `lookup_policy` function starts by checking if the inner packet is an IPv4 packet.
 In production we have IPv6-specific LPM tables and other policies, but for simplicity, in this example we will just apply the default policy for non-IPv4 traffic.
-The function then proceeds with an LPM policy lookup, which, if successful, will return a policy decision function that is then applied.
-Otherwise, the policy script attempts to obtain a policy by inspecting a TCP packet's destination port.
-These two steps are performed by the helper functions `lookup_src_lpm_ipv4_policy` and `lookup_tcp_destination_port_policy`, respectively, which are given below.
-Finally, if no policy is found, we apply the default policy decision function.
+The function then proceeds with an LPM table lookup for the source address of the incoming packet, which, if successful, will return a policy decision function that is then applied.
+Otherwise, the script attempts to obtain a policy by performing a lookup in the destination addresses LPM table.
+These two steps are performed by the helper functions `lookup_src_lpm_ipv4_policy` and `lookup_dst_lpm_ipv4_policy`, respectively, which are given below.
+Finally, if no policy is found, we apply the default policy decision function, `grant_unmatched`.
 
 ```lua
 function lookup_policy(pkt_info, policy)
@@ -483,7 +508,7 @@ function lookup_policy(pkt_info, policy)
     return fn(policy)
   end
 
-  local fn = lookup_tcp_destination_port_policy(pkt_info)
+  local fn = lookup_dst_lpm_ipv4_policy(pkt_info)
   if fn then
     return fn(policy)
   end
@@ -492,10 +517,10 @@ function lookup_policy(pkt_info, policy)
 end
 ```
 
-The `lookup_src_lpm_ipv4_policy` function performs a lookup on the `src_lpm_ipv4` table populated with network prefixes loaded from a file, as described above.
+The `lookup_src_lpm_ipv4_policy` and `lookup_dst_lpm_ipv4_policy` functions perform lookups, respectively, on the `src_lpm_ipv4` and `dst_lpm_ipv4` tables, which were populated with network prefixes loaded from input files, as described above.
 We use the `ffi.cast` function to obtain an IPv4 header, so that we can access the packet's source IP address and look it up in the LPM table, with `lpmlib.lpm_lookup`.
 This function returns the matching label for the network prefix to which the flow's source address belongs, which will be used to obtain its associated policy decision function via the mapping in the `policy_decision_by_label` Lua table.
-Note that `lpmlib.lpm_lookup` returns a negative number if no match is found, and since the `policy_decision_by_label` table has no negative indices, the table lookup will return `nil`, and the `lookup_policy` function will proceed with the TCP destination port lookup.
+Note that `lpmlib.lpm_lookup` returns a negative number if no match is found, and since the `policy_decision_by_label` table has no negative indices, the table lookup will return `nil`, and the `lookup_policy` function will proceed without performing the code in the `then` branch of the `if` statements.
 
 ```lua
 function lookup_src_lpm_ipv4_policy(pkt_info)
@@ -503,31 +528,18 @@ function lookup_src_lpm_ipv4_policy(pkt_info)
   local label = lpmlib.lpm_lookup(src_lpm_ipv4, ipv4_header.src_addr)
   return policy_decision_by_label[label]
 end
-```
 
-The TCP destination port policy lookup starts by checking if this is indeed a TCP segment, returning the default policy otherwise.
-We then check for malformed packets by ensuring the packet is large enough to accommodate the TCP headers.
-Finally, we use `ffi.cast` to obtain the TCP headers and use the destination port as a key to the policy decision lookup against the `policy_decision_by_destination_port` table.
-
-```lua
-function lookup_tcp_destination_port_policy(pkt_info)
-  if pkt_info.l4_proto ~= policylib.c.TCP then
-    return grant_unmatched
-  end
-
-  if pkt_info.upper_len < ffi.sizeof("struct rte_tcp_hdr") then
-    return decline_malformed_packet
-  end
-
-  local tcp_header = ffi.cast("struct rte_tcp_hdr *", pkt_info.l4_hdr)
-  return policy_decision_by_destination_port[tcp_header.dst_port]
+function lookup_dst_lpm_ipv4_policy(pkt_info)
+  local ipv4_header = ffi.cast("struct rte_ipv4_hdr *", pkt_info.inner_l3_hdr)
+  local label = lpmlib.lpm_lookup(dst_lpm_ipv4, ipv4_header.dst_addr)
+  return policy_decision_by_label[label]
 end
 ```
 
-Finally, we add two helper functions to the policy script.
+Finally, we add four helper functions to the policy script.
 These functions are not used by the policy itself, but by the dynamic configuration script that keeps the LPM table up to date.
-The `add_src_v4_prefix` takes a prefix string in CIDR format and an integer label and inserts it in the LPM table.
-The `del_src_v4_prefix` takes a prefix string in the same format and removes it from the LPM table.
+The `add_src_v4_prefix` and `add_dst_v4_prefix` functions take a prefix string in CIDR format and an integer label and insert them in the appropriate LPM table.
+The `del_src_v4_prefix` and `del_dst_v4_prefix` functions take a prefix string in CIDR format and remove them from the appropriate LPM table.
 
 More details about dynamically updating the LPM table are given below.
 
@@ -537,9 +549,19 @@ function add_src_v4_prefix(prefix, label)
   lpmlib.lpm_add(src_lpm_ipv4, ip_addr, prefix_len, label)
 end
 
+function add_dst_v4_prefix(prefix, label)
+  local ip_addr, prefix_len = lpmlib.str_to_prefix(prefix)
+  lpmlib.lpm_add(dst_lpm_ipv4, ip_addr, prefix_len, label)
+end
+
 function del_src_v4_prefix(prefix)
   local ip_addr, prefix_len = lpmlib.str_to_prefix(prefix)
   lpmlib.lpm_del(src_lpm_ipv4, ip_addr, prefix_len)
+end
+
+function del_dst_v4_prefix(prefix)
+  local ip_addr, prefix_len = lpmlib.str_to_prefix(prefix)
+  lpmlib.lpm_del(dst_lpm_ipv4, ip_addr, prefix_len)
 end
 ```
 
@@ -561,34 +583,31 @@ Going back to the policy script, recall the definition of the `policy_decision_b
 
 ```lua
 local policy_decision_by_label = {
-  [1] = grant,
-  [2] = decline,
+  [1] = decline,
+  [2] = grant,
+  [3] = grant_web,
 }
 ```
 
-This means prefixes labeled with `1` will be granted and those labeled with `2` will be declined.
-Below we show a Drib configuration file, `/etc/drib/drib.yaml`, that labels network blocks fetched from the EDROP and Bogons lists with a class value of `2`.
-To make the example more complete, we also add a static network block labeled with a class value of `1` as an "office" network from which we always want to accept traffic.
+This means prefixes labeled `1` will be declined, and those labeled `2` and `3` will be granted, according to the respective BPF programs.
+Below we show a Drib configuration file, `/etc/drib/drib.yaml`, that labels network blocks fetched from the EDROP and Bogons lists with a class value of `1`.
+To make the example more complete, we also add a static network block labeled with a class value of `2` as an "office" network from which we always want to accept traffic.
+Finally, we add a static network block of web servers with a class value of `3`, to which we want to accept web-related traffic according to the rules in the `web` BPF program.
 
 Note that Drib supports specifying a group-scoped `kind` setting, which is a tag shared by all prefixes in a given group.
-We define the `grant` and `decline` groups, both with kind `src`, and use that in templates that will generate Lua scripts that manipulate the `src_lpm_ipv4` LPM table.
+We define the `decline` and `grant` groups with kind `src` for the source address prefixes and the `servers` group with kind `dst` for the destination address prefixes, and use the `entry.kind` field in templates that will generate Lua scripts that manipulate the `src_lpm_ipv4` and `dst_lpm_ipv4` LPM tables.
 
 ```yaml
 log_level: "warn"
 
+bootstrap: {
+  input: "/etc/drib/bootstrap.tpl",
+  output: "/var/lib/drib/bootstrap_{proto}_{kind}",
+}
+
 ipv4: {
-  grant: {
-    priority: 20,
-    kind: "src",
-
-    office: {
-      range: "100.90.80.0/24",
-      class: "1",
-    },
-  },
-
   decline: {
-    priority: 10,
+    priority: 30,
     kind: "src",
 
     edrop: {
@@ -597,7 +616,7 @@ ipv4: {
         check_interval: "12h",
         parser: {ranges: {one_per_line: {comment: ";"}}},
       },
-      class: "2",
+      class: "1",
     },
 
     fullbogons: {
@@ -606,13 +625,33 @@ ipv4: {
         check_interval: "1d",
         parser: {ranges: {one_per_line: {comment: "#"}}},
       },
+      class: "1",
+    },
+  },
+
+  grant: {
+    priority: 30,
+    kind: "src",
+
+    office: {
+      range: "100.90.80.0/24",
       class: "2",
+    },
+  },
+
+  servers: {
+    priority: 20,
+    kind: "dst",
+
+    web: {
+      range: "70.60.50.0/24",
+      class: "3",
     },
   },
 }
 ```
 
-Given this configuration, the following bootstrap template file, `/etc/drib/bootstrap.tpl`, is used to generate an input file in the format expected by the policy script, that is, a two-column file with a network prefix in CIDR format in the first column, and an integer label in the second one:
+Given this configuration, the following bootstrap template file, `/etc/drib/bootstrap.tpl`, is used to generate input files in the format expected by the policy script, that is, a two-column file with a network prefix in CIDR format in the first column, and an integer label in the second one:
 
 ```
 {% for entry in ranges -%}
@@ -626,7 +665,7 @@ We tie everything together by calling the `drib bootstrap --no-download` command
 This will make Drib read an existing aggregate file (generated by the aforementioned cron job) and render the above template.
 When Gateekeeper runs in Grantor mode, it will run the policy script, which will then read the recently-rendered template with the set of prefixes obtained from Drib.
 
-The systemd override can be created with the `systemd edit gatekeeper` command in the Grantor servers.
+The systemd override can be created with the `systemctl edit gatekeeper` command in the Grantor servers.
 Add the following content to the override file:
 
 ```
@@ -645,8 +684,8 @@ To do this, we use the [gtctl](https://github.com/andrenth/gtctl) tool.
 This is a tool that is able to parse Drib's aggregate files (generated in the cron job mentioned in the previous section) and compare it to an aggregate file saved from a previous run, generating sets of newly inserted and removed IP addresses.
 These sets are used as inputs to render policy update scripts, which `gtctl` then feeds into Gatekeeper via its [dynamic configuration](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-Dynamic-Config) mechanism.
 
-The policy update template, `/etc/gtctl/policy_update.lua.tpl` simply generates calls to the `add_src_v4_prefix` and `del_src_v4_prefix` functions defined in the policy script.
-Note that even though we only have a source address policy, and therefore all prefixes from Drib are tagged with the `src` kind, we still assemble the function name using the template variables as an example of what is possible to do with a `gtctl` template.
+The policy update template, `/etc/gtctl/policy_update.lua.tpl` simply generates calls to the `add_src_v4_prefix`, `add_dst_v4_prefix`, `del_src_v4_prefix` and `del_dst_v4_prefix` functions defined in the policy script.
+Note the usage of the `entry.kind` field in the template so that the appropriate function is called.
 
 ```
 local function update_lpm_tables()
@@ -664,7 +703,7 @@ dylib.update_gt_lua_states_incrementally(dyc.gt, update_lpm_tables, false)
 ```
 
 Depending on the number of updates, it might be necessary to create a new LPM table that is able to accommodate the new set of prefixes.
-For this case, `gtctl` uses a policy replacement, `/etc/gtctl/policy_replace.lua.tpl` template to generate the script:
+For this case, `gtctl` uses a policy replacement template, `/etc/gtctl/policy_replace.lua.tpl`, to generate the script:
 
 ```
 {{lpm_table}} = nil
@@ -725,7 +764,7 @@ update: {
 }
 
 lpm: {
-  table_format: "{kind}_lpm_{proto}", # for this example's drib.yaml, yields "src_lpm_ipv4"
+  table_format: "{kind}_lpm_{proto}", # for this example's drib.yaml, yields "src_lpm_ipv4" and "dst_lpm_ipv4"
 
   parameters_script: {
     input: "/etc/gtctl/lpm_params.lua.tpl",
@@ -761,5 +800,293 @@ exec { 'gtctl':
   command     => 'gtctl dyncfg -a /var/lib/gtctl/aggregate.new',
   onlyif      => 'systemctl is-active gatekeeper',
   refreshonly => true,
+}
+```
+
+### Using custom BPF programs
+
+Let's extend the example above with a new range of IPv4 addresses for recursive DNS servers.
+These are assumed to be for internal use only (i.e. they are used only by other servers, and not open to the Internet), and therefore should accept no external connections.
+However, in order to be able to perform recursive DNS queries, replies to packets sent to TCP and UDP port 53 must be allowed to reach the server.
+In other words, the BPF program must accept incoming packets with TCP and UDP source port 53.
+
+#### Create a new BPF program
+
+We create a `dns-recursive.c` file with the following changes compared to the [`web.c`](https://github.com/AltraMayor/gatekeeper/blob/master/bpf/web.c) file from the Gatekeeper repository.
+
+1. Include UDP headers: add the `udp.h` header file to the list of the program's `include`s near the top of the file:
+
+```c
+#include <netinet/udp.h>
+```
+
+2. Handle UDP traffic: this code grants access to UDP datagrams with source port 53, meaning they are sent by other DNS servers as replies to the queries made by our server.
+In the `switch` statement on the `ctx->l4_proto` field, we add the following case:
+
+```c
+case IPPROTO_UDP: {
+    struct udphdr *udp_hdr;
+
+    if (ctx->fragmented)
+        goto secondary_budget;
+    if (unlikely(pkt->l4_len < sizeof(*udp_hdr))) {
+        /* Malformed UDP header. */
+        return GK_BPF_PKT_RET_DECLINE;
+    }
+    udp_hdr = rte_pktmbuf_mtod_offset(pkt, struct udphdr *,
+           pkt->l2_len + pkt->l3_len);
+
+    /* Authorized external services. */
+    switch (ntohs(udp_hdr->uh_sport)) {
+    case 53:    /* DNS */
+        break;
+    default:
+        return GK_BPF_PKT_RET_DECLINE;
+    }
+
+    goto forward;
+}
+```
+
+3. In the TCP section (below the comment "Only TCP packets from here on") we remove the whole `switch` statement on the TCP destination port (`tcp_hdr->th_dport`), replacing it with a switch statement on the TCP source port, analogously to the UDP source port `switch` described in the previous step.
+
+```c
+/* Authorized external services. */
+switch (ntohs(tcp_hdr->th_sport)) {
+case 53:	/* DNS */
+    if (tcp_hdr->syn && !tcp_hdr->ack) {
+        /* No listening ports. */
+        return GK_BPF_PKT_RET_DECLINE;
+    }
+    break;
+
+default:
+    return GK_BPF_PKT_RET_DECLINE;
+}
+```
+
+To compile the program, it is necessary to build Gatekeeper by following the instructions in the [Build from Source section](https://github.com/AltraMayor/gatekeeper/blob/master/README.md#option-2-build-from-source) of the README.
+Once Gatekeeper is compiled, run the following command:
+
+```console
+$ GATEKEEPER_ROOT=/path/to/gatekeeper/repository
+$ clang -O2 -target bpf \
+    -I$(GATEKEEPER_ROOT)/include -I$(GATEKEEPER_ROOT)/bpf -Wno-int-to-void-pointer-cast \
+    -o dns-recursive.bpf -c dns-recursive.c
+```
+
+#### Install a new BPF program
+
+The resulting `dns-recursive.bpf` file must be uploaded to the Gatekeeper server and installed along the other BPF programs, by default in `/etc/gatekeeper/bpf`.
+Next, it must be added to the `bpf_programs` table in the `gk.lua` file.
+We add it with an index of `100`, as indices below that number are considered to be reserved.
+In `/etc/gatekeeper/gk.lua`, the `bpf_programs` variable will look like this:
+
+```lua
+local bpf_programs = {
+  [0] = "granted.bpf",
+  [1] = "declined.bpf",
+  [2] = "grantedv2.bpf",
+  [3] = "web.bpf",
+  [4] = "tcp-services.bpf",
+  -- Add the line below:
+  [100] = "dns-recursive.bpf",
+}
+```
+
+The new BPF program will be loaded when Gatekeeper is restarted, but it is possible to load it dynamically using `gkctl`.
+Create the following Lua script in a file named `insert-bpf-program.lua`:
+
+```lua
+require "gatekeeper/staticlib"
+
+local dyc = staticlib.c.get_dy_conf()
+
+local path = "/etc/gatekeeper/bpf/dns-recursive.bpf"
+local index = 100
+local ret = dylib.c.gk_load_bpf_flow_handler(dyc.gk, index, path, true)
+if ret < 0 then
+  return "gk: failed to load BPF program " .. path .. " (" .. index .. ") in runtime"
+end
+
+return "gk: done"
+```
+
+Then load it into a running Gatekeeper instance with `gkctl`:
+
+```console
+# gkctl insert-bpf-program.lua
+```
+
+#### Update the policy script
+
+Now that we have a new BPF program installed in the Gatekeeper server, we can adapt our policy to use it.
+First, add the `grant_dns` function:
+
+```lua
+local function grant_dns(policy)
+  return policylib.decision_grantedv2_will_full_params(
+    100,    -- dns-recursive.bpf index in bpf_programs in gk.lua
+    policy,
+    10240,  -- primary bandwidth limit = 10 MiB/s
+    512,    -- secondary bandwidth limit (5% of primary bandwidth)
+    300,    -- cap_expire_sec = 5 minutes
+    240000, -- next_renewal_ms = 4 minutes
+    3000,   -- renewal_step_ms = 3 seconds
+    true    -- direct_if_possible
+  )
+end
+```
+
+Next, add this function to the `policy_decision_by_label` table so that is looks like this:
+
+```lua
+local policy_decision_by_label = {
+  [1] = decline,
+  [2] = grant,
+  [3] = grant_web,
+  -- Add the line below:
+  [4] = grant_dns,
+}
+```
+
+#### Install the new policy
+
+Copy the new `policy.lua` file to the Grantor servers, replacing the previous one in `/etc/gatekeeper/policy.lua`.
+The new policy will be read when the `gatekeeper` service is restarted on the Grantor server, but we can also use `gkctl` to reload it on a running server.
+If Gatekeeper was installed using the provided Debian packages, the script `/usr/share/gatekeeper/reload_policy.lua` should be available in the Grantor server.
+Otherwise, it can be found in the `gkctl/scripts` directory in the Gatekeeper repository.
+Simply run the command below.
+
+```console
+# gkctl /usr/share/gatekeeper/reload_policy.lua
+```
+
+#### Feed the new IPv4 range to the Grantor server
+
+If Drib is being used to manage IP address ranges, add the recursive DNS IPv4 range to the `servers` block in `/etc/drib/drib.yaml`.
+Note the use of class `4` to match the index added to the `policy_decision_by_label` variable in the policy script.
+
+```yaml
+servers: {
+  # ...
+  dns: {
+    range: "70.60.40.0/24",
+    class: "4",
+  },
+},
+```
+
+#### Complete custom BPF program
+
+For completeness' sake, the complete code for the `dns-recursive.c` program can be found below.
+
+```c
+#include <net/ethernet.h>
+#include <netinet/tcp.h>
+#include <netinet/udp.h>
+
+#include "grantedv2.h"
+#include "libicmp.h"
+
+SEC("init") uint64_t
+dns_init(struct gk_bpf_init_ctx *ctx)
+{
+	return grantedv2_init_inline(ctx);
+}
+
+SEC("pkt") uint64_t
+dns_pkt(struct gk_bpf_pkt_ctx *ctx)
+{
+	struct grantedv2_state *state =
+		(struct grantedv2_state *)pkt_ctx_to_cookie(ctx);
+	struct rte_mbuf *pkt = pkt_ctx_to_pkt(ctx);
+	uint32_t pkt_len = pkt->pkt_len;
+	struct tcphdr *tcp_hdr;
+	uint64_t ret = grantedv2_pkt_begin(ctx, state, pkt_len);
+
+	if (ret != GK_BPF_PKT_RET_FORWARD) {
+		/* Primary budget exceeded. */
+		return ret;
+	}
+
+	/* Allowed L4 protocols. */
+	switch (ctx->l4_proto) {
+	case IPPROTO_ICMP:
+		ret = check_icmp(ctx, pkt);
+		if (ret != GK_BPF_PKT_RET_FORWARD)
+			return ret;
+		goto secondary_budget;
+
+	case IPPROTO_ICMPV6:
+		ret = check_icmp6(ctx, pkt);
+		if (ret != GK_BPF_PKT_RET_FORWARD)
+			return ret;
+		goto secondary_budget;
+
+	case IPPROTO_UDP: {
+		struct udphdr *udp_hdr;
+
+		if (ctx->fragmented)
+			goto secondary_budget;
+		if (unlikely(pkt->l4_len < sizeof(*udp_hdr))) {
+			/* Malformed UDP header. */
+			return GK_BPF_PKT_RET_DECLINE;
+		}
+		udp_hdr = rte_pktmbuf_mtod_offset(pkt, struct udphdr *,
+		       pkt->l2_len + pkt->l3_len);
+
+		/* Authorized external services. */
+		switch (ntohs(udp_hdr->uh_sport)) {
+		case 53:	/* DNS */
+			break;
+		default:
+			return GK_BPF_PKT_RET_DECLINE;
+		}
+
+		goto forward;
+	}
+
+	case IPPROTO_TCP:
+		break;
+
+	default:
+		return GK_BPF_PKT_RET_DECLINE;
+	}
+
+	/*
+	 * Only TCP packets from here on.
+	 */
+
+	if (ctx->fragmented)
+		goto secondary_budget;
+	if (unlikely(pkt->l4_len < sizeof(*tcp_hdr))) {
+		/* Malformed TCP header. */
+		return GK_BPF_PKT_RET_DECLINE;
+	}
+	tcp_hdr = rte_pktmbuf_mtod_offset(pkt, struct tcphdr *,
+	       pkt->l2_len + pkt->l3_len);
+
+	/* Authorized external services. */
+	switch (ntohs(tcp_hdr->th_sport)) {
+	case 53:	/* DNS */
+		if (tcp_hdr->syn && !tcp_hdr->ack) {
+			/* No listening ports. */
+			return GK_BPF_PKT_RET_DECLINE;
+		}
+		break;
+
+	default:
+		return GK_BPF_PKT_RET_DECLINE;
+	}
+
+	goto forward;
+
+secondary_budget:
+	ret = grantedv2_pkt_test_2nd_limit(state, pkt_len);
+	if (ret != GK_BPF_PKT_RET_FORWARD)
+		return ret;
+forward:
+	return grantedv2_pkt_end(ctx, state);
 }
 ```
