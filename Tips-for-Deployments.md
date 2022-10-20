@@ -414,7 +414,7 @@ end
 local function grant_unmatched(policy)
   return policylib.decision_grantedv2(
     policy,
-    3072,   -- tx_rate_kib_sec = 3 MiB/s
+    1024,   -- tx_rate_kib_sec = 1 MiB/s
     300,    -- cap_expire_sec = 5 minutes
     240000, -- next_renewal_ms = 4 minutes
     3000    -- renewal_step_ms = 3 seconds
