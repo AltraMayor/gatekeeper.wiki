@@ -651,7 +651,7 @@ ipv4: {
     kind: "dst",
 
     web: {
-      range: "70.60.50.0/24",
+      range: "1.2.3.0/26",
       class: "3",
     },
   },
@@ -978,7 +978,7 @@ Note the use of class `4` to match the index added to the `policy_decision_by_la
 servers: {
   # ...
   dns: {
-    range: "70.60.40.0/24",
+    range: "1.2.3.64/29",
     class: "4",
   },
 },
