@@ -148,21 +148,21 @@ In this file, the following variables have been set as below:
 ```lua
 local log_level = staticlib.c.RTE_LOG_NOTICE
 local flow_ht_size = 250000000
-local max_num_ipv4_rules = 1600000
-local num_ipv4_tbl8s = 1000
-local max_num_ipv6_rules = 200000
-local num_ipv6_tbl8s = 50000
+local max_num_ipv4_rules = 2000000
+local num_ipv4_tbl8s = 2000
+local max_num_ipv6_rules = 400000
+local num_ipv6_tbl8s = 100000
 ```
 
 To calculate these values, we first generated IPv4 and IPv6 routing table dumps from full routing BGP sessions, creating, respectively, the `ipv4-ranges` and `ipv6-ranges` text files, each containing one CIDR per line.
-The `max_num_ipv[46]_rules` and `num_ipv[46]_tbl8s` variables are set to a round number that is approximately twice the values given by the [gtctl](https://github.com/andrenth/gtctl) tool as described in the project's [README](https://github.com/andrenth/gtctl/blob/master/README.md) file, using the `gtcl estimate` command, where the `ipv4-ranges` and `ipv6-ranges` files are lists of prefixes obtained from routing table dumps of full routing IPv4 and IPv6 BGP sessions.
+The `max_num_ipv[46]_rules` and `num_ipv[46]_tbl8s` variables are set to a round number above the values given by the [gtctl](https://github.com/andrenth/gtctl) tool as described in the project's [README](https://github.com/andrenth/gtctl/blob/master/README.md) file, using the `gtcl estimate` command, where the `ipv4-ranges` and `ipv6-ranges` files are lists of prefixes obtained from routing table dumps of full routing IPv4 and IPv6 BGP sessions.
 
 ```sh
 $ gtctl estimate -4 ipv4-ranges
-ipv4: rules=849892, tbl8s=451
+ipv4: rules=1811522, tbl8s=1554
 
 $ gtctl estimate -6 ipv6-ranges
-ipv6: rules=119871, tbl8s=30881
+ipv6: rules=313120, tbl8s=76228
 ```
 
 The `flow_ht_size` variable is set close to the largest number that enables Gatekeeper to boot up. The larger the flow table, the better Gatekeeper can deal with complex attacks since it can keep state for more flows. To estimate how much memory a given value will consume, multiply `flow_ht_size` by the number of NUMA nodes, two (i.e. the default number of instances of GK blocks per NUMA node), and 256 bytes. The Gatekeeper server in this deployment has two Intel Xeon processors, that is, two NUMA nodes, so our setting consumes 250000000 * 2 * 2 * 256 bytes ~ 238GB. Notice that this value is an upper bound, so it, in fact, consumes less memory than this estimate. Finally, it is worth pointing out that this setup tracks 250000000 * 2 * 2 = 1 billion flows.
