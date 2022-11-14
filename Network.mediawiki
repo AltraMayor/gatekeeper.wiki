@@ -161,3 +161,15 @@ Whether the front and back interfaces should use IPv4 checksumming in hardware.
 If hardware support is available for IPv4 checksumming, these fields can be set to <tt>true</tt> to offload the checksum computation. 
 
 If these parameters are <tt>true</tt>, but NICs do not support offloading IPv4 checksumming, Gatekeeper will issue warnings in the log and will fall back to computing the checksum in software. Thus, unless a NIC shows problems with checksum computation, it is safe to set all these parameters to <tt>true</tt>.
+
+==== Alternative RSS hash ====
+
+<tt>front_alternative_rss_hash</tt> & <tt>back_alternative_rss_hash</tt>; This options were introduced in Gatekeeper version 1.1.
+
+Some NICs do not support the RSS hash functions <tt>ETH_RSS_IPV4</tt> amd <tt>ETH_RSS_IPV6</tt>
+(i.e. RSS hash for IPv4 or IPv6 non-fragmented packets).
+But they may support the hash functions <tt>ETH_RSS_NONFRAG_IPV4_TCP</tt>, <tt>ETH_RSS_NONFRAG_IPV4_UDP</tt>, <tt>ETH_RSS_NONFRAG_IPV6_TCP</tt>, and <tt>ETH_RSS_NONFRAG_IPV6_UDP</tt>, and setting the input set of the hash these hash functions. Enabling the parameter below, Gatekeeper will try the alternative RSS hash.
+
+If the interface is bonded, all ports in the bond must either need this parameter disabled or enabled.
+
+Currently, this parameter only works for PMD i40e (i.e. DPDK's NIC driver).
