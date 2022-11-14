@@ -173,3 +173,5 @@ But they may support the hash functions <tt>ETH_RSS_NONFRAG_IPV4_TCP</tt>, <tt>E
 If the interface is bonded, all ports in the bond must either need this parameter disabled or enabled.
 
 Currently, this parameter only works for PMD i40e (i.e. DPDK's NIC driver).
+
+Technical details are available at [https://github.com/AltraMayor/gatekeeper/pull/625 pull request #625].
