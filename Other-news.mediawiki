@@ -2,6 +2,8 @@ The latest news is available on our [[Home]].
 
 =2022=
 
+June 7th, 2022. The first release candidate of version 1.1 of Gatekeeper is out. This release updates Gatekeeper's custom versions of DPDK and LuaJIT, enhances the log subsystem, and includes several small improvements. See the description of [https://github.com/AltraMayor/gatekeeper/releases/tag/v1.1.0-rc1 this release] for details. If you have a deployment in production, now is the time to test and prepare for an eventual upgrade of your deployment.
+
 March 3rd, 2022. [https://youtu.be/mauvt-Ji_Xc?t=2528 Our presentation] at APRICOT 2022 is now available on YouTube. Download [https://github.com/AltraMayor/gatekeeper/wiki/docs/APRICOT-2022-Gatekeeper.pdf the slides].
 
 February 7th, 2022. We are going to present Gatekeeper at [https://2022.apricot.net/ APRICOT 2022]. We look forward to meeting some of the members of our community in the Asia Pacific region.
