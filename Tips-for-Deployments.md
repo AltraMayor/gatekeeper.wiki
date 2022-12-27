@@ -986,7 +986,7 @@ servers: {
 
 #### Complete custom BPF program
 
-For completeness' sake, the complete code for the `dns-recursive.c` program can be found below.
+For completeness' sake, the full source code for the `dns-recursive.c` program can be found below.
 
 ```c
 #include <net/ethernet.h>
