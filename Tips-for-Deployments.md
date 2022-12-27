@@ -1016,7 +1016,7 @@ Simply run the command below.
 #### Feed the new IPv4 range to the Grantor server
 
 If Drib is being used to manage IP address ranges, add the recursive DNS IPv4 range to the `servers` block in `/etc/drib/drib.yaml`.
-Note the use of class `4` to match the index added to the `policy_decision_by_label` variable in the policy script.
+Note the use of class `6` to match the index added to the `policy_decision_by_label` variable in the policy script.
 
 ```yaml
 servers: {
