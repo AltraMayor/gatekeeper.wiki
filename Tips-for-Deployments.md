@@ -331,6 +331,10 @@ It supports negative and secondary bandwidth settings, allows for direct deliver
 We will also use the `decision_web` function, also a wrapper for `decision_grantedv2_will_full_params`, which selects the [`web`](https://github.com/AltraMayor/gatekeeper/blob/master/bpf/web.c) BPF program that also comes with Gatekeeper.
 This example BPF program allows for ICMP packets and incoming TCP segments with destination ports HTTP, HTTPS, SSH and FTP-related ports.
 It also allows incoming TCP segments with source ports HTTP and HTTPS and an example of how to allow replies to connections initiated from the server.
+Finally, we will illustrate the use of the `decision_tcpsrv` function.
+This function accepts lists of listening and remote ports and selects the [`tcp-services`](https://github.com/AltraMayor/gatekeeper/blob/master/bpf/tcp-services.c) BPF program.
+This is a generic BPF program that allows incoming TCP segments with a destination port matching the given listening ports or with a source port matching the given remote ports.
+Apart from some idiosyncratic services like FTP, allowing inbound and outbound traffic to certain ports is all that needs to be done for most TCP-based protocols, so `tcp-services` greatly reduces the need to write custom BPF programs.
 These functions have the following signatures:
 
 ```
@@ -357,6 +361,15 @@ function policylib.decision_declined(
   policy,    -- the policy object
   expire_sec -- policy decision (capability) duration, in seconds
 )
+
+function policylib.decision_tcpsrv(
+  policy,          -- the policy object
+  tx_rate_kib_sec, -- maximum primary bandwidth in KiB/s
+  cap_expire_sec,  -- policy decision (capability) duration, in seconds
+  next_renewal_ms, -- how long until sending a renewal request for this flow, in milliseconds
+  renewal_step_ms, -- when sending renewal requests, don't send more than one per this duration, in milliseconds
+  ports            -- the ports object, obtained by calling policylib.tcpsrv_ports(listening_ports, remote_ports)
+)
 ```
 
 As a practical example, we show below a policy script that is able to perform the following decisions:
@@ -367,7 +380,7 @@ As a practical example, we show below a policy script that is able to perform th
 * Grant packets not matching the rules above, with limited bandwidth.
 
 We start by requiring the libraries `policylib` from Gatekeeper and `ffi` from [LuaJIT](https://luajit.org/ext_ffi.html).
-Requiring `policylib` also gives us access to the [`lpmlib`](https://github.com/AltraMayor/gatekeeper/blob/master/lua/gatekeeper/lpmlib.lua)  package, which contains functions to manipulate LPM (Longest Prefix Match) tables.
+Requiring `policylib` also gives us access to the [`lpmlib`](https://github.com/AltraMayor/gatekeeper/blob/master/lua/gatekeeper/lpmlib.lua) package, which contains functions to manipulate LPM (Longest Prefix Match) tables.
 
 ```lua
 local policylib = require("gatekeeper/policylib")
@@ -410,6 +423,21 @@ local function grant_web(policy)
   )
 end
 
+-- Returns a policy function that grants flows destined to listening_ports or coming from remote_ports.
+local function grant_tcpsrv(listening_ports, remote_ports)
+  local ports = policylib.tcpsrv_ports(listening_ports, remote_ports)
+  return function(policy)
+    return policylib.decision_tcpsrv(
+      policy,
+      3072,   -- tx_rate_kib_sec = 3 MiB/s
+      300,    -- cap_expire_sec = 5 minutes
+      240000, -- next_renewal_ms = 4 minutes
+      3000,   -- renewal_step_ms = 3 seconds
+      ports
+    )
+  end
+end
+
 -- Grant flow not matching any policy, with reduced bandwidth.
 local function grant_unmatched(policy)
   return policylib.decision_grantedv2(
@@ -427,6 +455,7 @@ The indices in this table correspond to the label that is associated to a networ
 Therefore, when inspecting a packet, we can perform a lookup for its source and/or destination IP addresses in this LPM table, using the returned label to obtain the function that will grant or decline this flow.
 
 In the table below, flows labeled `1` in the LPM table will be declined, while those labeled `2` and `3` will be granted, respectively, by the `grantedv2` and `web` BPF programs.
+Flows labeled `4` will grant incoming flows to ports 25 (SMTP), 587 (Submission) and 465 (SMTPS), and from port 25 (SMTP), while those labeled `5` will grant incoming flows to port 3306 (MySQL), with no allowed flows from external services.
 The `grant_unmatched` function is called statically and therefore is not referenced in the table.
 
 ```lua
@@ -434,6 +463,8 @@ local policy_decision_by_label = {
   [1] = decline,
   [2] = grant,
   [3] = grant_web,
+  [4] = grant_tcpsrv({25, 587, 465}, {25}),
+  [5] = grant_tcpsrv({3306}, {}),
 }
 ```
 
@@ -593,13 +624,16 @@ local policy_decision_by_label = {
   [1] = decline,
   [2] = grant,
   [3] = grant_web,
+  [4] = grant_tcpsrv({25, 587, 465}, {25}),
+  [5] = grant_tcpsrv({3306}, {}),
 }
 ```
 
-This means prefixes labeled `1` will be declined, and those labeled `2` and `3` will be granted, according to the respective BPF programs.
+This means prefixes labeled `1` will be declined, and those labeled `2-5` will be granted according to the respective BPF programs.
 Below we show a Drib configuration file, `/etc/drib/drib.yaml`, that labels network blocks fetched from the EDROP and Bogons lists with a class value of `1`.
 To make the example more complete, we also add a static network block labeled with a class value of `2` as an "office" network from which we always want to accept traffic.
-Finally, we add a static network block of web servers with a class value of `3`, to which we want to accept web-related traffic according to the rules in the `web` BPF program.
+Finally, we add static network blocks for web servers with a class value of `3`, to which we accept web-related traffic according to the rules in the `web` BPF program, SMTP servers with a class value of `4`, to which we accept SMTP and mail submission traffic, and database servers to which we accept MySQL traffic.
+Traffic related to the latter two network blocks will be governed by the same BPF program, `tcp-services`.
 
 Note that Drib supports specifying a group-scoped `kind` setting, which is a tag shared by all prefixes in a given group.
 We define the `decline` and `grant` groups with kind `src` for the source address prefixes and the `servers` group with kind `dst` for the destination address prefixes, and use the `entry.kind` field in templates that will generate Lua scripts that manipulate the `src_lpm_ipv4` and `dst_lpm_ipv4` LPM tables.
@@ -653,6 +687,14 @@ ipv4: {
     web: {
       range: "1.2.3.0/26",
       class: "3",
+    },
+    smtp: {
+      range: "1.2.3.64/27",
+      class: "4",
+    },
+    mysql: {
+      range: "1.2.3.96/27",
+      class: "5",
     },
   },
 }
@@ -952,8 +994,10 @@ local policy_decision_by_label = {
   [1] = decline,
   [2] = grant,
   [3] = grant_web,
+  [4] = grant_tcpsrv({25, 587, 465}, {25}),
+  [5] = grant_tcpsrv({3306}, {}),
   -- Add the line below:
-  [4] = grant_dns,
+  [6] = grant_dns,
 }
 ```
 
@@ -979,7 +1023,7 @@ servers: {
   # ...
   dns: {
     range: "1.2.3.64/29",
-    class: "4",
+    class: "6",
   },
 },
 ```
