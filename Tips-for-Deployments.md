@@ -25,6 +25,7 @@
     + [Install the new policy](#install-the-new-policy)
     + [Feed the new IPv4 range to the Grantor server](#feed-the-new-ipv4-range-to-the-grantor-server)
     + [Complete custom BPF program](#complete-custom-bpf-program)
+- [Exporting logs to InfluxDB with gkle](#exporting-logs-to-influxdb-with-gkle)
 
 ## Introduction
 
@@ -1141,3 +1142,28 @@ forward:
 	return grantedv2_pkt_end(ctx, state);
 }
 ```
+
+## Exporting logs to InfluxDB with gkle
+
+Gatekeeper has a [log exporter](https://github.com/hostnetbr/gatekeeper-log-exporter) that aggregates and exports Gatekeeper's logs to an [InfluxDB](https://www.influxdata.com/products/influxdb/) instance, allowing for traffic information observability, for example via a [Chronograf](https://www.influxdata.com/time-series-platform/chronograf/) dashboard.
+
+The log exporter can be installed via a Debian package availble in the project's [releases page](https://github.com/hostnetbr/gatekeeper-log-exporter/releases).
+Edit the exporter configuration file with your InfluxDB credentials and then start the `gkle` service with `systemctl`.
+
+In the log exporter repository, a [Chronograf dashboard example](https://github.com/hostnetbr/gatekeeper-log-exporter/blob/master/exports/chronograf-example-dashboard.json) can be found.
+It can be imported into Chronograf and it will provide a few graphs of the aggregated data collected from Gatekeeper.
+
+The following log statistics are available:
+
+* `tot_pkts_num`: total number of packets;
+* `tot_pkts_size`: total size of packets;
+* `pkts_num_granted`: number of granted packets;
+* `pkts_size_granted`: size of granted packets;
+* `pkts_num_request`: number of request packets;
+* `pkts_size_request`: size of request packets;
+* `pkts_num_declined`: number of declined packets;
+* `pkts_size_declined`: size of declined packets;
+* `tot_pkts_num_dropped`: total number of dropped packets;
+* `tot_pkts_size_dropped`: total size of dropped packets;
+* `tot_pkts_num_distributed`: total number of distributed packets;
+* `tot_pkts_size_distributed`: total size of distributed packets.
