@@ -14,7 +14,7 @@ Another feature that has a high impact on Gatekeeper's performance is the abilit
 
 Since most, if not all, I/O in a Gatekeeper server is going through the caches of the processors, having large caches can make a difference on the overall perforce as well. If possible, disabling hyperthreading is advisable because virtual cores add stress to the cache of real cores.
 
-Although Gatekeeper's code is mostly lock-free, it employs Hardware transactional memory (HTM) if it's available. Thus, HTM is a nice to have feature.
+Although Gatekeeper's code is mostly lock-free, it employs Hardware transactional memory (HTM) if it's available. Thus, HTM is a nice-to-have feature.
 
 Due to all the considerations above, production Gatekeeper servers have been deployed on Xeon processors with support to Intel DDIO. It is likely that some of AMD's processors are also a good fit for Gatekeeper, but there is no information on them yet.
 
@@ -33,11 +33,11 @@ There is no requirement for the front and back NICs of a Gatekeeper server to be
 
 ==RAM==
 
-More than half of the RAM of a Gatekeeper server is dedicated to the flow table. In large deployments, this percentage may go much higher like 90%. The reason for that is that the flow table is what enables Gatekeeper to fine-grained filter multi-vector attacks in seconds without human intervention. So it is advisable to err on the side of excess flow table. Gatekeeper defines a flow as the pair of source and destination IP addresses. A Gatekeeper server with 256GB of RAM supports more than 1 billion flows. Gatekeeper servers scale horizontally, thus, two Gatekeeper servers each with 256GB of RAM support more than 2 billion flows.
+More than half of the RAM of a Gatekeeper server is dedicated to the flow table. In large deployments, this percentage may go much higher, like 90%. The reason for that is that the flow table is what enables Gatekeeper to fine-grained filter multi-vector attacks in seconds without human intervention. So it is advisable to err on the side of excess flow table. Gatekeeper defines a flow as the pair of source and destination IP addresses. A Gatekeeper server with 256GB of RAM supports more than 1 billion flows. Gatekeeper servers scale horizontally, thus, two Gatekeeper servers each with 256GB of RAM support more than 2 billion flows.
 
-While there is nothing holding one to going lower than 256GB of RAM, this is a recommended amount on deployments in which the deployer cannot measure or estimate its flow demand. If multiple Gatekeeper servers are being deployed, this amount is likely safe, but if a single Gatekeeper is being deployed, the deployer may want to go higher, like 512GB.
+While there is nothing holding one from going lower than 256GB of RAM, this is a recommended amount on deployments in which the deployer cannot measure or estimate its flow demand. If multiple Gatekeeper servers are being deployed, this amount is likely safe, but if a single Gatekeeper is being deployed, the deployer may want to go higher, like 512GB.
 
-Grantor servers are much less demanding. Their memory essentially depends on how much information the policy holds in memory. Once a ballpark of this memory is obtained, one should multiply this number by the number of instances of the GT block plus one. For example, a policy takes 1GB of memory and 2 GT instances are in use: 1GB * (2 + 1) = 3GB.
+Grantor servers are much less demanding. Their memory essentially depends on how much information the policy holds in memory. Once a ballpark of this memory is obtained, one should multiply this number by the number of instances of the GT block plus one. For example, a policy takes 1GB of memory, and 2 GT instances are in use: 1GB * (2 + 1) = 3GB.
 
 ==Disk==
 
