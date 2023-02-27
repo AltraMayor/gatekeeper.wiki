@@ -7,7 +7,7 @@
   * [Solicitor block](#-solicitor-block--https---githubcom-altramayor-gatekeeper-wiki-functional-block--sol-----etc-gatekeeper-sollua-)
   * [Network block](#-network-block--https---githubcom-altramayor-gatekeeper-wiki-network--configuration----etc-gatekeeper-netlua-)
   * [Other functional blocks](#other-functional-blocks)
-  * [Configuring grantors in Gatekeeper](#configuring-grantors-in-gatekeeper)
+  * [Configuring default routes and Grantors in Gatekeeper](#configuring-default-routes-and-grantors-in-gatekeeper)
   * [Start Gatekeeper](#start-gatekeeper)
 - [Grantor server configuration](#grantor-server-configuration)
   * [Main configuration](#main-configuration-1)
@@ -36,7 +36,9 @@ This small deployment is meant to help new users to get started with Gatekeeper,
 
 The network topology is shown below, where the Gatekeeper server has its front port connected to a data center uplink and its back port connected to a router.
 The router works as a gateway for a number of servers which provide services to the Internet via the external network, while the internal network is used for administrative purposes.
-The Gatekeeper server uses a [patched version](https://github.com/cjdoucette/bird/tree/gatekeeper) of the [Bird](https://bird.network.cz/) routing daemon to establish a full-routing BGP session with the uplink provider and an iBGP session with the router.
+The Gatekeeper server uses a routing daemon such as [Bird](https://bird.network.cz/) to establish a full-routing BGP session with the uplink provider and an iBGP session with the router.
+In this setup, the Gatekeeper server has a single uplink connection, so it will be configured with a default route to the uplink provider's router, therefore reducing its memory usage.
+For more complex configurations, a [patched Bird version](https://github.com/cjdoucette/bird/tree/gatekeeper) can be used to feed learned prefixes into Gatekeeper.
 The Grantor servers have their front port connected to the external network.
 Grantor servers do not have a back port configuration in Gatekeeper, and the internal network link is used solely for administrator access.
 
@@ -56,6 +58,9 @@ uplink -------+ gatekeeper +-------+ router |  | grantor |  | grantor |
 
 Gatekeeper front IPv4: 10.1.0.1/30
 Gatekeeper front IPv6: 2001:db8:1::1/126
+
+Uplink router IPv4: 10.1.0.2/30
+Uplink router IPv6: 2001:db8:1::2/126
 
 Gatekeeper back IPv4: 10.2.0.1/30
 Gatekeeper back IPv6: fd00:2::1/126
@@ -216,47 +221,52 @@ For production use, we specify the `WARNING` level:
 local log_level = staticlib.c.RTE_LOG_WARNING
 ```
 
-### Configuring grantors in Gatekeeper
+### Configuring default routes and Grantors in Gatekeeper
 
-The Grantor servers must be configured using Gatekeeper's [dynamic configuration](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-Dynamic-Config) mechanism.
+As mentioned in the introduction, the Gatekeeper server will be configured using the uplink provider's router as a default gateway.
+This is done using Gatekeeper's [dynamic configuration](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-Dynamic-Config) mechanism, which consists in writing a Lua script that performs the desired configuration and passing it to the `gkctl` tool.
+The same mechanism is used to specify the Grantor servers used by Gatekeeper.
 
-As illustrated in the network topology description, the two Grantor servers have external IPv4 addresses `1.2.3.4` and `1.2.3.5` and external IPv6 addresses `2001:db8:123::4` and `2001:db8:123::5`.
-The router's addresses in the interface connected to the Gatekeeper server's back port are `10.2.0.2` and `fd00:2::2`, and the external network IPv4 and IPv6 CIDR blocks are `1.2.3.0/24` and `2001:db8:123::/48`, respectively.
+As illustrated in the network topology description, the uplink provider's router has IPv4 address `10.1.0.2` and `IPv6` address `2001:db8:1::2` and the two Grantor servers have external IPv4 addresses `1.2.3.4` and `1.2.3.5` and external IPv6 addresses `2001:db8:123::4` and `2001:db8:123::5`.
+The router's addresses in the interface connected to the Gatekeeper server's back port are `10.2.0.2` and `fd00:2::2`, and the external network IPv4 and IPv6 CIDR blocks are, respectively, `1.2.3.0/24` and `2001:db8:123::/48`.
 
-Create the `/etc/gatekeeper/grantors.lua` file with the following script:
+Create the `/etc/gatekeeper/init.lua` file with the contents below:
 
 ```lua
 require "gatekeeper/staticlib"
 
 local dyc = staticlib.c.get_dy_conf()
 
+-- IPv4 default gateway:
+dylib.c.add_fib_entry('0.0.0.0/0', nil, '10.1.0.2', dylib.c.GK_FWD_GATEWAY_FRONT_NET, dyc.gk)
+
+-- IPv6 default gateway:
+dylib.c.add_fib_entry('::/0', nil, '2001:db8:1::2', dylib.c.GK_FWD_GATEWAY_FRONT_NET, dyc.gk)
+
+-- IPv4 grantor configuration:
 local addrs = {
   { gt_ip = '1.2.3.4', gw_ip = '10.2.0.2' },
   { gt_ip = '1.2.3.5', gw_ip = '10.2.0.2' },
 }
 dylib.add_grantor_entry_lb('1.2.3.0/24', addrs, dyc.gk)
 
+-- IPv6 grantor configuration:
 local addrs = {
   { gt_ip = '2001:db8:123::4', gw_ip = 'fd00:2::2' },
   { gt_ip = '2001:db8:123::5', gw_ip = 'fd00:2::2' },
 }
 dylib.add_grantor_entry_lb('2001:db8:123::/48', addrs, dyc.gk)
-
-return "gk: successfully configured grantors for 2 prefixes"
 ```
 
-In other words, `gt_ip` corresponds to the public IP address associated to the Grantor server's front port, and `gw_ip` is the IP address in the router interface that is connected to the Gatekeeper server.
-
-This script must be sent to Gatekeeper via the `gkctl` tool after Gatekeeper is started.
+This script must be sent to Gatekeeper via the `gkctl` tool after startup.
 The best way to do this is to configure a systemd override with an `ExecStartPost` command that runs `gkctl`, with a long enough timeout to account for the Gatekeeper startup delay.
 Run `systemctl edit gatekeeper` and insert the following content:
 
 ```
 [Service]
-ExecStartPost=/usr/sbin/gkctl -t 300 /etc/gatekeeper/grantors.lua
+ExecStartPost=/usr/sbin/gkctl -t 300 /etc/gatekeeper/init.lua
 TimeoutStartSec=300
 ```
-
 ### Start Gatekeeper
 
 Simply start and enable Gatekeeper via systemd:
