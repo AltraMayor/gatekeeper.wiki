@@ -7,7 +7,9 @@
   * [Solicitor block](#-solicitor-block--https---githubcom-altramayor-gatekeeper-wiki-functional-block--sol-----etc-gatekeeper-sollua-)
   * [Network block](#-network-block--https---githubcom-altramayor-gatekeeper-wiki-network--configuration----etc-gatekeeper-netlua-)
   * [Other functional blocks](#other-functional-blocks)
-  * [Configuring default routes and Grantors in Gatekeeper](#configuring-default-routes-and-grantors-in-gatekeeper)
+  * [Configuring routes and Grantors in Gatekeeper](#configuring-routes-and-grantors-in-gatekeeper)
+    + [Gatekeeper configuration with default routes](#gatekeeper-configuration-with-default-routes)
+    + [Injecting BGP routes into Gatekeeper](#injecting-bgp-routes-into-gatekeeper)
   * [Start Gatekeeper](#start-gatekeeper)
 - [Grantor server configuration](#grantor-server-configuration)
   * [Main configuration](#main-configuration-1)
@@ -40,7 +42,7 @@ The Gatekeeper server uses a routing daemon such as [Bird](https://bird.network.
 In this setup, the Gatekeeper server has a single uplink connection, so it will be configured with a default route to the uplink provider's router, therefore reducing its memory usage.
 For more complex configurations, a [patched Bird version](https://github.com/cjdoucette/bird/tree/gatekeeper) can be used to feed learned prefixes into Gatekeeper.
 The Grantor servers have their front port connected to the external network.
-Grantor servers do not have a back port configuration in Gatekeeper, and the internal network link is used solely for administrator access.
+They do not have a back port configuration in Gatekeeper, and the internal network link is used solely for administrator access.
 
 
 ```
@@ -154,13 +156,18 @@ In this file, the following variables have been set as below:
 ```lua
 local log_level = staticlib.c.RTE_LOG_NOTICE
 local flow_ht_size = 250000000
-local max_num_ipv4_rules = 2000000
-local num_ipv4_tbl8s = 2000
-local max_num_ipv6_rules = 400000
-local num_ipv6_tbl8s = 100000
+local max_num_ipv4_rules = 1024
+local num_ipv4_tbl8s = 128
+local max_num_ipv6_rules = 1024
+local num_ipv6_tbl8s = 256
 ```
 
-To calculate these values, we first generated IPv4 and IPv6 routing table dumps from full routing BGP sessions, creating, respectively, the `ipv4-ranges` and `ipv6-ranges` text files, each containing one CIDR per line.
+The `flow_ht_size` variable is set close to the largest number that enables Gatekeeper to boot up. The larger the flow table, the better Gatekeeper can deal with complex attacks since it can keep state for more flows. To estimate how much memory a given value will consume, multiply `flow_ht_size` by the number of NUMA nodes, two (i.e. the default number of instances of GK blocks per NUMA node), and 256 bytes. The Gatekeeper server in this deployment has two Intel Xeon processors, that is, two NUMA nodes, so our setting consumes 250000000 * 2 * 2 * 256 bytes ~ 238GB. Notice that this value is an upper bound, so it, in fact, consumes less memory than this estimate. Finally, it is worth pointing out that this setup tracks 250000000 * 2 * 2 = 1 billion flows.
+
+The values for the `max_num_ipv[46]_rules` and `num_ipv[46]_tbl8s` variables have been set to small values, as we are [configuring Gatekeeper with default routes](#gatekeeper-configuration-with-default-routes).
+
+If you are injecting BGP routes into Gatekeeper, the values for these variables depend on the size of the routing table.
+To calculate them, we first generate IPv4 and IPv6 routing table dumps from full routing BGP sessions, creating, respectively, the `ipv4-ranges` and `ipv6-ranges` text files, each containing one CIDR per line.
 The `max_num_ipv[46]_rules` and `num_ipv[46]_tbl8s` variables are set to a round number above the values given by the [gtctl](https://github.com/andrenth/gtctl) tool as described in the project's [README](https://github.com/andrenth/gtctl/blob/master/README.md) file, using the `gtcl estimate` command, where the `ipv4-ranges` and `ipv6-ranges` files are lists of prefixes obtained from routing table dumps of full routing IPv4 and IPv6 BGP sessions.
 
 ```sh
@@ -171,7 +178,14 @@ $ gtctl estimate -6 ipv6-ranges
 ipv6: rules=313120, tbl8s=76228
 ```
 
-The `flow_ht_size` variable is set close to the largest number that enables Gatekeeper to boot up. The larger the flow table, the better Gatekeeper can deal with complex attacks since it can keep state for more flows. To estimate how much memory a given value will consume, multiply `flow_ht_size` by the number of NUMA nodes, two (i.e. the default number of instances of GK blocks per NUMA node), and 256 bytes. The Gatekeeper server in this deployment has two Intel Xeon processors, that is, two NUMA nodes, so our setting consumes 250000000 * 2 * 2 * 256 bytes ~ 238GB. Notice that this value is an upper bound, so it, in fact, consumes less memory than this estimate. Finally, it is worth pointing out that this setup tracks 250000000 * 2 * 2 = 1 billion flows.
+In that case, we would set the following values:
+
+```lua
+local max_num_ipv4_rules = 2000000
+local num_ipv4_tbl8s = 2000
+local max_num_ipv6_rules = 400000
+local num_ipv6_tbl8s = 100000
+```
 
 ### [Solicitor block](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-SOL): `/etc/gatekeeper/sol.lua`
 
@@ -221,12 +235,16 @@ For production use, we specify the `WARNING` level:
 local log_level = staticlib.c.RTE_LOG_WARNING
 ```
 
-### Configuring default routes and Grantors in Gatekeeper
+### Configuring routes and Grantors in Gatekeeper
+
+
+#### Gatekeeper configuration with default routes
 
 As mentioned in the introduction, the Gatekeeper server will be configured using the uplink provider's router as a default gateway.
-This is done using Gatekeeper's [dynamic configuration](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-Dynamic-Config) mechanism, which consists in writing a Lua script that performs the desired configuration and passing it to the `gkctl` tool.
-The same mechanism is used to specify the Grantor servers used by Gatekeeper.
+We recommend the usage of a default gateway for Gatekeeper whenever possible, because this configuration reduces memory usage (which can instead be used for flow storage), improves CPU cache hits (allowing for a larger packet processing rate) and simplifies the deployment process because a stock BGP daemon such as Bird can be used.
+Default gateways are set using Gatekeeper's [dynamic configuration](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-Dynamic-Config) mechanism, which consists in writing a Lua script that performs the desired configuration and passing it to the `gkctl` tool.
 
+The same mechanism is used to specify the Grantor servers used by Gatekeeper.
 As illustrated in the network topology description, the uplink provider's router has IPv4 address `10.1.0.2` and `IPv6` address `2001:db8:1::2` and the two Grantor servers have external IPv4 addresses `1.2.3.4` and `1.2.3.5` and external IPv6 addresses `2001:db8:123::4` and `2001:db8:123::5`.
 The router's addresses in the interface connected to the Gatekeeper server's back port are `10.2.0.2` and `fd00:2::2`, and the external network IPv4 and IPv6 CIDR blocks are, respectively, `1.2.3.0/24` and `2001:db8:123::/48`.
 
@@ -267,6 +285,38 @@ Run `systemctl edit gatekeeper` and insert the following content:
 ExecStartPost=/usr/sbin/gkctl -t 300 /etc/gatekeeper/init.lua
 TimeoutStartSec=300
 ```
+
+#### Injecting BGP routes into Gatekeeper
+
+If for some reason you cannot use a default gateway setup (e.g. if you have multiple uplinks connected to the Gatekeeper server), you need to deploy a [patched Bird version](https://github.com/cjdoucette/bird/tree/gatekeeper) which allows for communication between the two daemons.
+In that case, remove the calls to `dylib.c.add_fib_entry()` that set the IPv4 and IPv6 default routes from the `init.lua` script above, and add the following block in your Bird configuration file:
+
+```
+protocol device {
+  ...
+  port 0x6A7E;
+  ...
+}
+
+protocol kernel kernel4 {
+  ipv4 {
+    ...
+    port 0x6A7E;
+    ...
+  }
+}
+
+protocol kernel kernel6 {
+  ipv6 {
+    ...
+    port 0x6A7E;
+    ...
+  }
+}
+```
+
+The `device` and `kernel` settings allow Bird to interact with a userspace process listening on a socket identified by the given port ID, which must match the `cps_conf.nl_pid` setting in `/etc/gatekeeper/cps.lua` (0x6A7E is the default).
+
 ### Start Gatekeeper
 
 Simply start and enable Gatekeeper via systemd:
