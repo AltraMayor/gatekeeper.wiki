@@ -28,6 +28,7 @@
     + [Feed the new IPv4 range to the Grantor server](#feed-the-new-ipv4-range-to-the-grantor-server)
     + [Complete custom BPF program](#complete-custom-bpf-program)
 - [Exporting logs to InfluxDB with gkle](#exporting-logs-to-influxdb-with-gkle)
+- [Example Bird configuration](#example-bird-configuration)
 
 ## Introduction
 
@@ -1227,3 +1228,335 @@ The following log statistics are available:
 * `tot_pkts_size_dropped`: total size of dropped packets;
 * `tot_pkts_num_distributed`: total number of distributed packets;
 * `tot_pkts_size_distributed`: total size of distributed packets.
+
+## Example Bird configuration
+
+This section contains a sample Bird configuration file for the Gatekeeper server.
+It sets up BGP sessions with the uplink provider and with the router as described in the [Introduction](#introduction).
+
+In this section we use ASNs 64502 for the uplink provider and 64501 for the AS where the Gatekeeper server is running.
+
+```
+log syslog { info, warning, error, auth, fatal, bug };
+
+router id 10.1.0.1;
+
+# The order in which the files are loaded is important.
+
+protocol kernel kernel4 {
+  ipv4 {
+    export all;
+  };
+}
+
+protocol kernel kernel6 {
+  ipv6 {
+    export all;
+  };
+}
+
+protocol device {
+  scan time 10;
+}
+
+ipv4 table t_bgp4;
+ipv6 table t_bgp6;
+
+# Send routes learnt via BGP to the kernel through the master table.
+
+protocol pipe bgp_into_master4 {
+  table master4;
+  peer table t_bgp4;
+  import all;  # from table t_bgp into table master
+  export none; # from table master into table t_bgp
+}
+
+protocol pipe bgp_into_master6 {
+  table master6;
+  peer table t_bgp6;
+  import all;  # from table t_bgp6 into table master
+  export none; # from table master into table t_bgp6
+}
+
+#
+# Functions used by filters, below.
+#
+
+function is_ipv4_martian()
+prefix set martians;
+{
+  martians = [
+    0.0.0.0/8+,
+    10.0.0.0/8+,
+    100.64.0.0/10+,
+    127.0.0.0/8+,
+    169.254.0.0/16+,
+    172.16.0.0/12+,
+    192.0.0.0/24+,
+    192.0.2.0/24+,
+    192.168.0.0/16+,
+    198.18.0.0/15+,
+    198.51.100.0/24+,
+    203.0.113.0/24+,
+    224.0.0.0/3+,
+    255.255.255.255/32+
+  ];
+  return net ~ martians;
+}
+
+function ipv4_prefix_can_be_imported(prefix set my_prefixes; int peer_asn)
+{
+  if net = 0.0.0.0/0 then {
+    print "rejecting ipv4 default route via BGP";
+    return false;
+  }
+  if is_ipv4_martian() then {
+    printn "ipv4 martian prefix: ";
+    print net;
+    return false;
+  }
+  if net ~ my_prefixes then {
+    printn "ipv4 prefix is owned by me: ";
+    print net;
+    return false;
+  }
+  if peer_asn > 0 && bgp_path.first != peer_asn then {
+    printn "next hop is not the BGP neighbor (";
+    printn bgp_path.first;
+    printn " is not ";
+    printn peer_asn;
+    printn "): ";
+    print net;
+    return false;
+  }
+  return true;
+}
+
+function ipv4_prefix_can_be_exported(prefix set my_prefixes)
+{
+  return net ~ my_prefixes;
+}
+
+function is_ipv6_martian()
+prefix set martians;
+{
+  martians = [
+    ::/128,
+    ::1/128,
+    ::ffff:0:0/96+,
+    100::/64+,
+    2001::/23,
+    2001:2::/48+,
+    2001:10::/28+,
+    2001:db8::/32+,
+    2002::/17+,
+    3ffe::/16+,
+    5f00::/8+,
+    fc00::/7,
+    fe80::/10,
+    ff00::/8+
+  ];
+  return net ~ martians;
+}
+
+function ipv6_prefix_can_be_imported(prefix set my_prefixes; int peer_asn)
+{
+  if net = ::/0 then {
+    print "rejecting ipv6 default route via BGP";
+    return false;
+  }
+  if is_ipv6_martian() then {
+    printn "ipv6 martian prefix: ";
+    print net;
+    return false;
+  }
+  if net ~ my_prefixes then {
+    printn "ipv4 prefix is owned by me: ";
+    print net;
+    return false;
+  }
+  if peer_asn > 0 && bgp_path.first != peer_asn then {
+    printn "next hop is not the BGP neighbor (";
+    printn bgp_path.first;
+    printn " is not ";
+    printn peer_asn;
+    printn "): ";
+    print net;
+    return false;
+  }
+  return true;
+}
+
+function ipv6_prefix_can_be_exported(prefix set my_prefixes)
+{
+  return net ~ my_prefixes;
+}
+
+#
+# Uplink provider IPv4 BGP session
+#
+ipv4 table t_uplink_ipv4;
+
+# Prefixes we want to export to uplink_ipv4.
+protocol static export_to_uplink_ipv4 {
+  ipv4 {
+    table t_uplink_ipv4;
+    import all;
+  };
+  # send routes to table t_uplink_ipv4.
+  route 1.2.3.0/24 reject;
+}
+
+# Import filters.
+filter uplink_ipv4_in
+int peer_asn;
+prefix set my_prefixes;
+{
+  peer_asn = 64502;
+  my_prefixes = [
+    1.2.3.0/24+
+  ];
+  if ipv4_prefix_can_be_imported(my_prefixes, peer_asn) then
+    accept;
+  reject "prefix cannot be imported";
+}
+
+# Export filters.
+filter uplink_ipv4_out
+prefix set my_prefixes;
+{
+  my_prefixes = [
+    1.2.3.0/24
+  ];
+  if ipv4_prefix_can_be_exported(my_prefixes) then {
+    accept;
+  }
+  printn "configuration error: tried to export prefix ";
+  print net;
+  reject;
+}
+
+# The BGP session.
+protocol bgp uplink_ipv4 {
+  description "uplink_ipv4";
+  local as 64501;
+  neighbor 10.1.0.2 as 64502;
+  source address 10.1.0.1;
+  ipv4 {
+    table t_uplink_ipv4;
+    igp table master4;
+    import filter uplink_ipv4_in;
+    export filter uplink_ipv4_out;
+  };
+}
+
+# Send all routes learnt in the BGP session above to the central bgp table.
+protocol pipe uplink_ipv4_into_bgp {
+  table t_bgp4;
+  peer table t_uplink_ipv4;
+  import where proto = "uplink_ipv4";
+  export none;
+}
+
+#
+# Uplink provider IPv6 BGP session
+#
+ipv6 table t_uplink_ipv6;
+
+# Prefixes we want to export to uplink_ipv6.
+protocol static export_to_uplink_ipv6 {
+  ipv6 {
+    table t_uplink_ipv6;
+    import all;
+  };
+  # send routes to table t_uplink_ipv6.
+  route 2001:db8:123::/48 reject;
+}
+
+# Import filters.
+filter uplink_ipv6_in
+int peer_asn;
+prefix set my_prefixes;
+{
+  peer_asn = 64502;
+  my_prefixes = [
+    2001:db8:123::/48+
+  ];
+  if ipv6_prefix_can_be_imported(my_prefixes, peer_asn) then
+    accept;
+  reject "prefix cannot be imported";
+}
+
+# Export filters.
+filter uplink_ipv6_out
+prefix set my_prefixes;
+{
+  my_prefixes = [
+    2001:db8:123::/48
+  ];
+  if ipv6_prefix_can_be_exported(my_prefixes) then {
+    accept;
+  }
+  printn "configuration error: tried to export prefix ";
+  print net;
+  reject;
+}
+
+# The BGP session.
+protocol bgp uplink_ipv6 {
+  description "uplink_ipv6";
+  local as 64501;
+  neighbor 2001:db8:1::2 as 64502;
+  source address 2001:db8:1::1;
+  ipv6 {
+    table t_uplink_ipv6;
+    igp table master6;
+    import filter uplink_ipv6_in;
+    export filter uplink_ipv6_out;
+  };
+}
+
+# Send all routes learnt in the BGP session above to the central bgp table.
+protocol pipe uplink_ipv6_into_bgp {
+  table t_bgp6;
+  peer table t_uplink_ipv6;
+  import where proto = "uplink_ipv6";
+  export none;
+}
+
+#
+# iBGP IPv4 session with our router
+#
+protocol bgp router_ipv4 {
+  description "router_ipv4";
+  direct;
+  local as 64501;
+  neighbor 10.2.0.2 as 64501;
+  source address 10.2.0.1;
+  ipv4 {
+    table t_bgp4;
+    igp table master4;
+    next hop self;
+    import none;
+    export all;
+  };
+}
+
+#
+# iBGP IPv6 session with our router
+#
+protocol bgp router_ipv6 {
+  description "router_ipv6";
+  direct;
+  local as 64501;
+  neighbor fd00:2::2 as 64501;
+  source address fd00:2::1;
+  ipv6 {
+    table t_bgp6;
+    igp table master6;
+    next hop self;
+    import none;
+    export all;
+  };
+}
+```
