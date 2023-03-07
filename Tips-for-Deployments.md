@@ -82,14 +82,15 @@ Grantor front IPv6: 2001:db8:123::4 and 2001:db8:123::5
 
 These steps can be performed for both Gatekeeper and Grantor servers, with the caveat that Grantors only have a front port, so any references to the back port can be ignored.
 
-1. Setup huge pages
+1. Enable IOMMU and huge pages 
 
 The Gatekeeper server in this deployment has 256 GB of RAM.
 We reserve 16 GB for the kernel and allocate the remaining 240 GB in 1 GB [huge pages](https://www.kernel.org/doc/Documentation/vm/hugetlbpage.txt).
-To pass the appropriate command line parameters to the kernel, edit `/etc/default/grub` and set `GRUB_CMDLINE_LINUX_DEFAULT`, running `update-grub` afterwards.
+To pass the appropriate command line arguments to the kernel, edit `/etc/default/grub` and set `GRUB_CMDLINE_LINUX_DEFAULT`, running `update-grub` afterwards.
+Here we also enable IOMMU support via the `intel_iommu` argument.
 
 ```sh
-GRUB_CMDLINE_LINUX_DEFAULT="default_hugepagesz=1G hugepagesz=1G hugepages=240"
+GRUB_CMDLINE_LINUX_DEFAULT="intel_iommu=on default_hugepagesz=1G hugepagesz=1G hugepages=240"
 ```
 
 2. Rename front and back ports
