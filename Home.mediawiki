@@ -8,10 +8,6 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 December 8th, 2022. [https://www.youtube.com/watch?v=G3vMhX4Y6UY A one-minute introduction of our project.] This video is part of our application for [https://accelerator.github.com/ GitHub Accelerator].
 
-November 29th, 2022. [https://github.com/AltraMayor/gatekeeper/releases/tag/v1.1.0-rc2 The second release candidate of version 1.1 of Gatekeeper] is out. This release includes most of the feedback we received from deployers and has been running in production for about a month now.
-
-September 8th, 2022. [https://www.napatech.com/ Napatech], a manufacturer of SmartNICs, is [https://github.com/AltraMayor/gatekeeper/issues/599#issuecomment-1238302884 working to make their NICs tightly coupled with Gatekeeper.] The beta of this integration should be out by the end of this year.
-
 More news is available on page [[Other news]].
 
 =How does Gatekeeper work?=
