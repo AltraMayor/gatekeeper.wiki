@@ -6,7 +6,7 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
-July 27th, 2023. [https://www.dpdk.org/ DPDK] has recognized Gatekeeper as part of their [https://www.dpdk.org/ecosystem/#projects ecosystem]. We are grateful for this recognition.
+July 27th, 2023. [https://www.dpdk.org/ DPDK] has recognized Gatekeeper as part of their [https://www.dpdk.org/ecosystem/#projects ecosystem]. We are grateful for this recognition because DPDK has been essential to Gatekeeper.
 
 April 5th, 2023. [https://github.com/AltraMayor/gatekeeper/releases/tag/v1.1.0 Gatekeeper v1.1] is officially out! Thanks to our partners, the release candidates of this version have been handling production traffic since the Summer of 2022.
 
