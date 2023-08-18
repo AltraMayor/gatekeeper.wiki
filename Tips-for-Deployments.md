@@ -78,6 +78,9 @@ Grantor front IPv4: 1.2.3.4 and 1.2.3.5
 Grantor front IPv6: 2001:db8:123::4 and 2001:db8:123::5
 ```
 
+Note that in this simple example, there is a single Gatekeeper server.
+In a deployment that requires handling high bandwidth attacks, multiple Gatekeeper servers can be used, and the router in front of them must be configured with [ECMP](https://en.wikipedia.org/wiki/Equal-cost_multi-path_routing), using a hash of the source and destination IP addresses to achieve load balancing.
+
 ## Basic configuration
 
 These steps can be performed for both Gatekeeper and Grantor servers, with the caveat that Grantors only have a front port, so any references to the back port can be ignored.
