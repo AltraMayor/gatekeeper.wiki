@@ -29,7 +29,7 @@ For the best performance, NICs should support the following features in hardware
 
 If Gatekeeper detects that NICs don't support these features, it will fall back to their software equivalents.
 
-There is no requirement for the front and back NICs of a Gatekeeper server to be of the same speed. If the expected clean traffic is less than 1Gbps, it would perfectly fine to have a 10Gbps NIC as the front NIC to stand attacks and a 1Gbps NIC as the back NIC. NICs of 1Gbps (Intel X550), 10Gbps (Intel X520), and 40Gbps ([https://github.com/AltraMayor/gatekeeper/pull/625 Intel XL710]) have been deployed in production.
+There is no requirement for the front and back NICs of a Gatekeeper server to be of the same speed. If the expected clean traffic is less than 1Gbps, it would perfectly fine to have a 10Gbps NIC as the front NIC to stand attacks and a 1Gbps NIC as the back NIC. NICs of 1Gbps (Intel X550), 10Gbps (Intel X520), 40Gbps ([https://github.com/AltraMayor/gatekeeper/pull/625 Intel XL710]), and 100Gbps ([https://github.com/AltraMayor/gatekeeper/issues/634 coming]) have been deployed in production.
 
 ==RAM==
 
