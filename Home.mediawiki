@@ -6,7 +6,7 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
-August 3rd, 2023. [https://www.dpdk.org/ DPDK] featured Gatekeeper as [https://www.dpdk.org/user-stories/2023/08/03/enhancing-ddos-mitigation-with-gatekeeper-dpdk-a-practical-solution-for-network-operators/ one of their user stories].
+August 3rd, 2023. [https://www.dpdk.org/ DPDK] featured Gatekeeper as [https://www.dpdk.org/enhancing-ddos-mitigation-with-gatekeeper-dpdk-a-practical-solution-for-network-operators/ one of their user stories].
 
 July 27th, 2023. [https://www.dpdk.org/ DPDK] has recognized Gatekeeper as part of their [https://www.dpdk.org/ecosystem/#projects ecosystem]. We are grateful for this recognition because DPDK has been essential to Gatekeeper.
 
