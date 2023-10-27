@@ -94,9 +94,11 @@ The batch size for dumping GK FIB. You find the motivation for this parameter in
 * <tt>flow_ht_size</tt>
 * <tt>flow_table_scan_iter</tt>
 * <tt>scan_del_thresh</tt>
+* <tt>flow_ht_max_probes</tt>
+* <tt>flow_ht_scale_num_bucket</tt>
 <br>
 
-Gatekeeper uses the [http://dpdk.org/doc/guides/prog_guide/hash_lib.html DPDK Hash library] for its flow table. Each GK instance maintains its own flow table for flows that it has handled.
+Each GK instance maintains its own flow table for flows that it has handled.
 <br>
 
 <tt>flow_ht_size</tt> specifies the number of entries of the flow hash table for each GK instance.
@@ -104,6 +106,12 @@ Gatekeeper uses the [http://dpdk.org/doc/guides/prog_guide/hash_lib.html DPDK Ha
 <tt>flow_table_scan_iter</tt> is the number of iterations of the GK block's main loop that occur between scanning entries of the flow table. Set to 0 to scan an entry every iteration of the loop.
 
 <tt>scan_del_thresh</tt> is the number of flow entries that need to be released before a new flow entry can be added again to the flow table. Trying to add a flow entry is very costly when the flow table is full or nearly full. Thus, a GK block stops adding new flow entries when its flow table is nearly full until <tt>scan_del_thresh</tt> flow entries are released.
+
+Until version 1.1, Gatekeeper used the [http://dpdk.org/doc/guides/prog_guide/hash_lib.html DPDK Hash library] for its flow table. Starting with version 1.2, Gatekeeper employs its own Hopscotch hash library. Version 1.2 introduced the parameters <tt>flow_ht_max_probes</tt> and <tt>flow_ht_scale_num_bucket</tt>.
+
+<tt>flow_ht_max_probes</tt> specifies the maximum number of buckets that are queried to find an empty bucket. The larger this number, the higher the occupancy of the hash table can be '''and''' the worse performance to add new flows when the hash table is close to its maximum occupancy. Therefore, the trade-off is between occupancy and performance.
+
+<tt>flow_ht_scale_num_bucket</tt> scales <tt>flow_ht_size</tt> to obtain the number of buckets in the hash table. The more buckets, the less flow coalition in buckets, the fewer entries per bucket (i.e. faster lookups), and the more memory is allocated to hold the buckets. <tt>flow_ht_scale_num_bucket</tt> must be greater than zero. <tt>flow_ht_scale_num_bucket</tt> less than one is useful for stress testing the code in test environments.
 
 ==== LPM Table ====
 
