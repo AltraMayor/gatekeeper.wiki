@@ -1,5 +1,11 @@
 The latest news is available on our [[Home]].
 
+=2023=
+
+July 27th, 2023. [https://www.dpdk.org/ DPDK] has recognized Gatekeeper as part of their [https://www.dpdk.org/ecosystem/#projects ecosystem]. We are grateful for this recognition because DPDK has been essential to Gatekeeper.
+
+April 5th, 2023. [https://github.com/AltraMayor/gatekeeper/releases/tag/v1.1.0 Gatekeeper v1.1] is officially out! Thanks to our partners, the release candidates of this version have been handling production traffic since the Summer of 2022.
+
 =2022=
 
 December 8th, 2022. [https://www.youtube.com/watch?v=G3vMhX4Y6UY A one-minute introduction of our project.] This video is part of our application for [https://accelerator.github.com/ GitHub Accelerator].
