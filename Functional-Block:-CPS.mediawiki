@@ -112,6 +112,8 @@ The time in seconds between scans of outstanding IP address resolution requests.
 
 <tt>kni_kmod_path</tt>
 
+This parameter is available in Gatekeeper versions 1.0 and 1.1. It was removed in version 1.2.
+
 The KNI mechanism in DPDK requires the support of a kernel module. If not specified (default), the system automatically searches for the kernel module in <tt>/lib/modules/</tt>.
 
 If specified, this variable defines where in the filesystem the <tt>rte_kni.ko</tt> kernel module file is found. It should be an absolute (not relative) path, such as <tt>"/home/user/gatekeeper/dependencies/dpdk/build/kmod/rte_kni.ko"</tt>. Specifying a particular <tt>"rte_kni.ko"</tt> file in this way could be useful while working to port Gatekeeper to a newer version of DPDK or patching the file rte_kni.ko.
