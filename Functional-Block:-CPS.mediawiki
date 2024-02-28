@@ -94,6 +94,8 @@ These variables likely only need to be changed under extreme circumstances or fo
 
 <tt>num_attempts_kni_link_set</tt>
 
+This parameter is available in Gatekeeper versions 1.0 and 1.1. It was removed in version 1.2.
+
 The number of attempts to try to set the KNIs up or down. Because doing so requires a callback through the kernel, and because bringing these interfaces up and down may take time, this can sometimes take multiple attempts. A reasonable value is 5.
 
 ==== Maximum Route Updates ====
