@@ -98,6 +98,20 @@ While the basic debugging information is fine for quick inspections, disabling c
 
 Once the variable <tt>EXTRA_CFLAGS</tt> is exported, just call <tt>make</tt> as you would to compile Gatekeeper.
 
+=== Debugging a running Gatekeeper ===
+
+Due to the restrictions of a production deployment, one may have to debug a running Gatekeeper (or Grantor) instance. The first step to debug a running Gatekeeper instance is to obtain its PID, which can be found in Gatekeeper's log. For example, the following log entry was generated during the initialization of a Gatekeeper instance:
+
+    Main/0 2024-05-15 15:44:37 NOTICE Gatekeeper pid = 12761
+
+With the PID 12761, the following command attaches <tt>gdb</tt> to Gatekeeper:
+
+    sudo gdb -ex 'handle SIG33 nostop noprint' -p 12761
+
+Once the investigation is done, detach <tt>gdb</tt> from Gatekeeper as follows:
+
+    detach
+
 === Changing the log level of a component of DPDK ===
 
 One may need to increase the log level of DPDK to investigate a bug. However, increasing the log level for all DPDK may generate so much log that finding useful log entries becomes a burden. This burden can be avoided if one is only interested in a component of DPDK since it is possible to increase the log level for only that component. To change the log level of a component of DPDK, pass the parameter <tt>--log-level <type:val></tt> to Gatekeeper.
