@@ -106,11 +106,11 @@ Due to the restrictions of a production deployment, one may have to debug a runn
 
 With the PID 12761, the following command attaches <tt>gdb</tt> to Gatekeeper:
 
-    sudo gdb -ex 'handle SIG33 nostop noprint' -p 12761
+    $ sudo gdb -ex 'handle SIG33 nostop noprint' -p 12761
 
 Once the investigation is done, detach <tt>gdb</tt> from Gatekeeper as follows:
 
-    detach
+    (gdb) detach
 
 === Changing the log level of a component of DPDK ===
 
