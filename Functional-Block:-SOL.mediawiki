@@ -62,7 +62,7 @@ Maximum length of the priority queue for requests of each SOL instance. When the
 
 <tt>req_bw_rate</tt>
 
-Aggregated bandwidth limit for the priority queue of requests of all the SOL instances, specified as a fraction of the link capacity.
+Percentage of the bandwidth of the destination network (see option <tt>destination_bw_gbps</tt>) to be allocated for the request channel. This option very likely should be left at its default of 5%. This option must be greater than zero and less than 1.
 
 ==== Priority Queue Maximum Packet Bursts ====
 
