@@ -30,6 +30,12 @@ The log level for the SOL block. Can be set to any one of the following values: 
 
 Since we typically use <tt>RTE_LOG_ERROR</tt> as the most severe log condition, we recommend not to set this value below <tt>RTE_LOG_ERROR</tt>.
 
+==== Bandwidth of the destination network ====
+
+<tt>destination_bw_gbps</tt>; This option was introduced in Gatekeeper version 1.2.
+
+This option informs Gatekeeper servers of the bandwidth capacity of the destination (or protected) network in Gbps. This information is used to calculate the bandwidth allocated to the request channel. The request channel includes all the packets sent to Grantor servers for policy decisions. For example, if Gatekeeper servers are installed in a 40Gbps network, and the destination network is 10Gbps, <tt>destination_bw_gbps</tt> must be set to 10.
+
 === Variables to Change for Performance Reasons ===
 
 It is not crucial to change these variables, and they only need to be changed to fine tune the performance of Gatekeeper. Otherwise, the default values are likely fine.
