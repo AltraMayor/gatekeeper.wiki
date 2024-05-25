@@ -84,8 +84,4 @@ The precision for the rational number approximation that represents the number o
 
 <tt>req_channel_bw_mbps</tt>
 
-The bandwidth allocated to the request channel (in megabits per second).
-
-Typically, the request channel bandwidth is calculated by multiplying the back interface's capacity by <tt>req_bw_rate</tt>. However, in some cases (such as is the case with the Amazon ENA), the Solicitor block cannot read the back interface's available bandwidth. In that case, the request channel bandwidth should be calculated by the operator.                                                     
-
-If not needed, it should be set to 0.
+The bandwidth allocated to the request channel in megabits per second. This option is calculated by multiplying the options <tt>req_bw_rate</tt> and <tt>destination_bw_gbps</tt>, and adjusting the unit.
