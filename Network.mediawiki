@@ -117,7 +117,7 @@ The <tt>flags</tt> parameter in <tt>getrandom()</tt> will alter the behavior of 
 
 ==== Number of Attempts to Get Link ====
 
-<tt>num_attempts_link_get</tt>
+<tt>num_attempts_link_get</tt>; This option was removed in Gatekeeper version 1.2.
 
 The number of attempts to wait for each interface to come up.
 
@@ -164,7 +164,7 @@ If these parameters are <tt>true</tt>, but NICs do not support offloading IPv4 c
 
 ==== Alternative RSS hash ====
 
-<tt>front_alternative_rss_hash</tt> & <tt>back_alternative_rss_hash</tt>; This options were introduced in Gatekeeper version 1.1.
+<tt>front_alternative_rss_hash</tt> & <tt>back_alternative_rss_hash</tt>; These options were introduced in Gatekeeper version 1.1.
 
 Some NICs do not support the RSS hash functions <tt>ETH_RSS_IPV4</tt> amd <tt>ETH_RSS_IPV6</tt>
 (i.e. RSS hash for IPv4 or IPv6 non-fragmented packets).
