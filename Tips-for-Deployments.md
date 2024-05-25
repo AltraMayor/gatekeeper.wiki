@@ -194,12 +194,18 @@ local num_ipv6_tbl8s = 100000
 
 ### [Solicitor block](https://github.com/AltraMayor/gatekeeper/wiki/Functional-Block:-SOL): `/etc/gatekeeper/sol.lua`
 
-By default, Gatekeeper limits the request bandwitdh to 5% of the link capacity.
+**Up to version 1.1.** By default, Gatekeeper limits the request bandwidth to 5% of the link capacity.
 In our deployment, we are using 10 Gbps interfaces for the Gatekeeper server and router, but the external network runs on 1 Gbps ethernet.
-With this configuration, 5% of the link capacity would amount to 50% of the external network bandwitdh, so we reduce the request bandwidth rate to 0.5% of the Gatekeeper link capacity:
+With this configuration, 5% of the link capacity would amount to 50% of the external network bandwidth, so we reduce the request bandwidth rate to 0.5% of the Gatekeeper link capacity:
 
 ```lua
 local req_bw_rate = 0.005
+```
+
+**Starting at version 1.2.** Gatekeeper needs to know the bandwidth of the destination (or protected) network to calculate the bandwidth of the request channel. In our deployment, we are using 10 Gbps interfaces for the Gatekeeper server and router, but the external network runs on 1 Gbps ethernet. Thus, the bandwidth of the destination network is 1 Gbps:
+
+```lua
+local destination_bw_gbps = 1
 ```
 
 ### [Network block](https://github.com/AltraMayor/gatekeeper/wiki/Network) configuration: `/etc/gatekeeper/net.lua`
