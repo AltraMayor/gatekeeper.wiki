@@ -6,9 +6,7 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
-November 9th, 2023. Given all the innovations in Gatekeeper, it is no surprise when a newcomer misses the forest for the trees while they are still building their testbeds. That is why seeing through the eyes of deployers offers insights. In a [https://github.com/AltraMayor/gatekeeper/issues/660#issuecomment-1805022949 comment], a deployer highlighted in his words how Gatekeeper's capacity of tracking billions of flows translates into more effective protection.
-
-August 3rd, 2023. [https://www.dpdk.org/ DPDK] featured Gatekeeper as [https://www.dpdk.org/enhancing-ddos-mitigation-with-gatekeeper-dpdk-a-practical-solution-for-network-operators/ one of their user stories].
+June 5th, 2024. [https://github.com/AltraMayor/gatekeeper/releases/tag/v1.2.0-rc1 The first release candidate of version 1.2 of Gatekeeper] is out. If you have a deployment in production, now is the time to test and prepare for an eventual upgrade of your deployment.
 
 More news is available on page [[Other news]].
 
