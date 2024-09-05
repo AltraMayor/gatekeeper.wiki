@@ -6,6 +6,8 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
+September 5th, 2024. [https://github.com/AltraMayor/gatekeeper/releases/tag/v1.2.0-rc2 The second release candidate of version 1.2 of Gatekeeper] is out. If you have a deployment in production, now is the time to prepare for the final release of version 1.2.
+
 August 5th, 2024. You no longer need to figure out Gatekeeper on your own. Starting today, Digirati is offering [https://www.digirati.com.br/en/gatekeeper-consultancy/ Gatekeeper consultancy]. This offer is ideal for those who want to deploy Gatekeeper in a timely manner and leverage Digirati's accumulated experience with Gatekeeper in production.
 
 June 5th, 2024. [https://github.com/AltraMayor/gatekeeper/releases/tag/v1.2.0-rc1 The first release candidate of version 1.2 of Gatekeeper] is out. If you have a deployment in production, now is the time to test and prepare for an eventual upgrade of your deployment.
