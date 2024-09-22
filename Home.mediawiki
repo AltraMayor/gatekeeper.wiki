@@ -6,7 +6,7 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
-September 20th, 2024. According to our traffic report, ChatGPT, Perplexity, and (likely) Gemini are helping new users to find Gatekeeper. Curious about what Large Language Models talk about Gatekeeper? Listen to [https://github.com/AltraMayor/gatekeeper/wiki/docs/Gemini-Gatekeeper-podcast.mpeg this podcast] that Gemini created to summarize the content available on our wiki.
+September 20th, 2024. According to our traffic report, ChatGPT, Perplexity, and Gemini are helping new users to find Gatekeeper. Curious about what Large Language Models talk about Gatekeeper? Listen to [https://github.com/AltraMayor/gatekeeper/wiki/docs/Gemini-Gatekeeper-podcast.mpeg this 10-minute podcast] that Gemini created to summarize the content available on our wiki.
 
 September 5th, 2024. [https://github.com/AltraMayor/gatekeeper/releases/tag/v1.2.0-rc2 The second release candidate of version 1.2 of Gatekeeper] is out. If you have a deployment in production, now is the time to prepare for the final release of version 1.2.
 
