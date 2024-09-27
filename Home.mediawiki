@@ -48,8 +48,10 @@ Finally, what about abuses that cannot be identified by an IDS or even an applic
 
 The page [[Publications]] has several resources to help you understand Gatekeeper. Newcomers will find our NANOG 82 a good starting point. Those interested in learning from a large-scale Gatekeeper deployment will have plenty of information in the NextHop 2020 presentation. The technical report "Gatekeeper: The Design and Deployment of a DDoS Protection System" covers the underpinnings of Gatekeeper, and is a recommended read for those looking for the big picture.
 
-The page [[Tips for Deployments]] describes a simple deployment and includes practical details to help those getting started. The page [[Overview]] is a quick reference of the components of Gatekeeper. Much more information is available on the pages of this wiki.
+The page [[Tips for Deployments]] describes a simple deployment and includes practical details to help those getting started. The page [[Overview]] is a quick reference to the components of Gatekeeper. Much more information is available on the pages of this wiki.
 
 =Where to find help?=
 
-The primary point of contact for bugs and issues in general is [https://github.com/AltraMayor/gatekeeper/issues the issues page] here on GitHub. [https://github.com/AltraMayor/gatekeeper/milestones The milestones page] doubles as our roadmap. Our research/development group is reachable at Google Groups [http://groups.google.com/group/linux-xia Linux XIA].
+The primary point of contact for bugs and issues, in general, is [https://github.com/AltraMayor/gatekeeper/issues the issues page] here on GitHub. [https://github.com/AltraMayor/gatekeeper/milestones The milestones page] doubles as our roadmap. Our research/development group is reachable at Google Groups [http://groups.google.com/group/linux-xia Linux XIA].
+
+If you want to flatten the learning curve and have professional support, we recommend [https://www.digirati.com.br/en/gatekeeper-consultancy/ Digirati's Gatekeeper consultancy]. They have been contributing to the Gatekeeper project since the beginning, have operational experience with Gatekeeper, and are committed to the long-term success of the project.
