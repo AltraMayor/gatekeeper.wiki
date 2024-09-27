@@ -1,5 +1,11 @@
 The latest news is available on our [[Home]].
 
+=2024=
+
+August 5th, 2024. You no longer need to figure out Gatekeeper on your own. Starting today, Digirati is offering [https://www.digirati.com.br/en/gatekeeper-consultancy/ Gatekeeper consultancy]. This offer is ideal for those who want to deploy Gatekeeper in a timely manner and leverage Digirati's accumulated experience with Gatekeeper in production.
+
+June 5th, 2024. [https://github.com/AltraMayor/gatekeeper/releases/tag/v1.2.0-rc1 The first release candidate of version 1.2 of Gatekeeper] is out. If you have a deployment in production, now is the time to test and prepare for an eventual upgrade of your deployment.
+
 =2023=
 
 November 9th, 2023. Given all the innovations in Gatekeeper, it is no surprise when a newcomer misses the forest for the trees while they are still building their testbeds. That is why seeing through the eyes of deployers offers insights. In a [https://github.com/AltraMayor/gatekeeper/issues/660#issuecomment-1805022949 comment], a deployer highlighted in his words how Gatekeeper's capacity of tracking billions of flows translates into more effective protection.
