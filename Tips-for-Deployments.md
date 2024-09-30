@@ -1238,6 +1238,7 @@ The following log statistics are available:
 * `tot_pkts_size_dropped`: total size of dropped packets;
 * `tot_pkts_num_distributed`: total number of distributed packets;
 * `tot_pkts_size_distributed`: total size of distributed packets.
+* `flow_table_occupancy`: percentage of the flow table in use.
 
 ## Example Bird configuration
 
