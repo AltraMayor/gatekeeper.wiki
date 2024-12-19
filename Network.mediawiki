@@ -75,7 +75,7 @@ Each interface can have a 12-bit VLAN tag <tt>{front,back}_vlan_tag</tt> applied
 
 The MTU of the front and back interface, respectively.
 
-Since Gatekeeper encapsulates packets sent to Grantor with a 20 byte outer IP header, the back interface's MTU should be set higher than the front interface if possible.
+Since Gatekeeper encapsulates packets sent to Grantor with IP-in-IP, the back interface's MTU must be greater than the front interface's MTU.
 
 === Variables to Change for Performance Reasons ===
 
