@@ -1581,7 +1581,7 @@ As mentioned in the [Gatekeeper Server Network block configuration](#network-blo
 
 To ensure the MTU has been set correctly on the whole path, we run the `ping` command with the `-s 2020` flag to set the number of bytes sent in the ICMP request to 2020, which, when added to the ICMP header (8 bytes) and the IP header (20 bytes) will result in our expected maximum packet size of 2048. We also use the `-M do` option to set the DF (Don't Fragment) bit to ensure packets which are too large will be rejected.
 
-The `ping` command will be run on each network segment to ensure the ICMP replies are sent back to the same interface used to send the ICMP requests. Otherwise, a request sent directly from a Grantor's front port to the Gatekeeper's back port would be replied via the Gatekeeper's external interface, since both are connected to the external network (see the network diagram in the [Introduction](#introduction)).
+The `ping` command will be run on each network segment to ensure the ICMP replies are sent back via the same interface used to send the ICMP requests. Otherwise, a request sent directly from a Grantor's front port to the Gatekeeper's back port would be replied via the Gatekeeper's external interface, since both are connected to the external network (see the network diagram in the [Introduction](#introduction)).
 
 The following commands are run:
 
@@ -1637,4 +1637,4 @@ PING 1.2.3.1 (1.2.3.1) 2020(2048) bytes of data.
 rtt min/avg/max/mdev = 0.164/0.164/0.164/0.000 ms
 ```
 
-In each of the commands above, increasing the request size by a single byte (i.e. `-s2021`) should result in the error message `ping: local error: message too long, mtu=2048`.
+In each of the commands above, increasing the request size by a single byte (i.e. using the option `-s2021` or a larger number) should result in the error message `ping: local error: message too long, mtu=2048`.
