@@ -29,6 +29,7 @@
   * [Complete custom BPF program](#complete-custom-bpf-program)
 - [Exporting logs to InfluxDB with gkle](#exporting-logs-to-influxdb-with-gkle)
 - [Example Bird configuration](#example-bird-configuration)
+- [Testing the MTU in the path between the Gatekeeper and Grantor servers](#testing-the-mtu-in-the-path-between-the-gatekeeper-and-grantor-servers)
 
 ## Introduction
 
@@ -70,6 +71,8 @@ Gatekeeper back IPv6: fd00:2::1/126
 
 Router IPv4 on Gatekeeper link: 10.2.0.2/30
 Router IPv6 on Gatekeeper link: fd00:2::2/126
+Router external network IPv4: 1.2.3.1
+Router external network IPv6: 2001:db8:123::1
 
 External network IPv4 CIDR: 1.2.3.0/24
 External network IPv6 CIDR: 2001:db8:123::/48
@@ -1571,3 +1574,67 @@ protocol bgp router_ipv6 {
   };
 }
 ```
+
+## Testing the MTU in the path between the Gatekeeper and Grantor servers
+
+As mentioned in the [Gatekeeper Server Network block configuration](#network-block-configuration-etcgatekeepernetlua) section, the MTU in the path between a Gatekeeper server's back interface and the Grantor servers' front interface must be increased to account for the IP-IP encapsulation in packets sent from the Gatekeeper server to the Grantor servers. In our example deployment, we've set the MTU to 2048.
+
+To ensure the MTU has been set correctly on the whole path, we run the `ping` command with the `-s 2020` flag to set the number of bytes sent in the ICMP request to 2020, which, when added to the ICMP header (8 bytes) and the IP header (20 bytes) will result in our expected maximum packet size of 2048. We also use the `-M do` option to set the DF (Don't Fragment) bit to ensure packets which are too large will be rejected.
+
+The `ping` command will be run on each network segment to ensure the ICMP replies are sent back to the same interface used to send the ICMP requests. Otherwise, a request sent directly from a Grantor's front port to the Gatekeeper's back port would be replied via the Gatekeeper's external interface, since both are connected to the external network (see the network diagram in the [Introduction](#introduction)).
+
+The following commands are run:
+
+* From the Gatekeeper server to the router:
+```console
+# ping -c1 -s2020 -Mdo 10.2.0.2
+PING 10.2.0.2 (10.2.0.2) 2020(2048) bytes of data.
+2028 bytes from 10.2.0.2: icmp_seq=1 ttl=64 time=0.132 ms
+
+--- 10.2.0.2 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.132/0.132/0.132/0.000 ms
+```
+
+* From the router to the Gatekeeper server:
+```console
+# ping -c1 -s2020 -Mdo 10.2.0.1
+PING 10.2.0.1 (10.2.0.1) 2020(2048) bytes of data.
+2028 bytes from 10.2.0.1: icmp_seq=1 ttl=64 time=0.141 ms
+
+--- 10.2.0.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.141/0.141/0.141/0.000 ms
+```
+
+* From the router to the Grantor servers:
+```console
+# ping -c1 -s2020 -Mdo 1.2.3.4
+PING 1.2.3.4 (1.2.3.4) 2020(2048) bytes of data.
+2028 bytes from 1.2.3.4: icmp_seq=1 ttl=64 time=0.100 ms
+
+--- 1.2.3.4 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.100/0.100/0.100/0.000 ms
+
+# ping -c1 -s2020 -Mdo 1.2.3.5
+PING 1.2.3.5 (1.2.3.5) 2020(2048) bytes of data.
+2028 bytes from 1.2.3.5: icmp_seq=1 ttl=64 time=0.108 ms
+
+--- 1.2.3.5 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.108/0.108/0.108/0.000 ms
+```
+
+* From the grantor servers to the router
+```console
+# ping -c1 -s2020 -Mdo 1.2.3.1
+PING 1.2.3.1 (1.2.3.1) 2020(2048) bytes of data.
+2028 bytes from 1.2.3.1: icmp_seq=1 ttl=64 time=0.164 ms
+
+--- 1.2.3.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.164/0.164/0.164/0.000 ms
+```
+
+In each of the commands above, increasing the request size by a single byte (i.e. `-s2021`) should result in the error message `ping: local error: message too long, mtu=2048`.
