@@ -17,16 +17,16 @@
   * [Network block](#-network-block--https---githubcom-altramayor-gatekeeper-wiki-network--configuration----etc-gatekeeper-netlua--1)
   * [Other functional blocks](#other-functional-blocks-1)
   * [The policy script](#the-policy-script)
-  * [Updating LPM tables with with drib and gtctl](#updating-lpm-tables-with-with-drib-and-gtctl)
-    + [Fetching IP prefixes](#fetching-ip-prefixes)
-    + [Updating LPM tables incrementally](#updating-lpm-tables-incrementally)
-  * [Using custom BPF programs](#using-custom-bpf-programs)
-    + [Create a new BPF program](#create-a-new-bpf-program)
-    + [Install a new BPF program](#install-a-new-bpf-program)
-    + [Update the policy script](#update-the-policy-script)
-    + [Install the new policy](#install-the-new-policy)
-    + [Feed the new IPv4 range to the Grantor server](#feed-the-new-ipv4-range-to-the-grantor-server)
-    + [Complete custom BPF program](#complete-custom-bpf-program)
+- [Updating LPM tables with with drib and gtctl](#updating-lpm-tables-with-with-drib-and-gtctl)
+  * [Fetching IP prefixes](#fetching-ip-prefixes)
+  * [Updating LPM tables incrementally](#updating-lpm-tables-incrementally)
+- [Using custom BPF programs](#using-custom-bpf-programs)
+  * [Create a new BPF program](#create-a-new-bpf-program)
+  * [Install a new BPF program](#install-a-new-bpf-program)
+  * [Update the policy script](#update-the-policy-script)
+  * [Install the new policy](#install-the-new-policy)
+  * [Feed the new IPv4 range to the Grantor server](#feed-the-new-ipv4-range-to-the-grantor-server)
+  * [Complete custom BPF program](#complete-custom-bpf-program)
 - [Exporting logs to InfluxDB with gkle](#exporting-logs-to-influxdb-with-gkle)
 - [Example Bird configuration](#example-bird-configuration)
 
@@ -675,9 +675,9 @@ function del_dst_v4_prefix(prefix)
 end
 ```
 
-### Updating LPM tables with with drib and gtctl
+## Updating LPM tables with with drib and gtctl
 
-#### Fetching IP prefixes
+### Fetching IP prefixes
 
 The example policy script given above loads network prefixes and labels from a file.
 In practice, these prefixes are usually assembled from multiple online sources of unwanted source networks, such as Spamhaus' [EDROP](http://www.spamhaus.org/drop/) or Team Cymru's [Bogon](https://team-cymru.com/community-services/bogon-reference/) prefixes to decline flows whose source address belongs to these prefixes.
@@ -796,7 +796,7 @@ ExecStartPre=/usr/sbin/drib bootstrap --no-download
 
 This ensures the policy script will load up to date data when Gatekeeper starts in Grantor mode.
 
-#### Updating LPM tables incrementally
+### Updating LPM tables incrementally
 
 The setup described above works well for the generation of an initial (bootstrap) list of prefixes on Gatekeeper startup.
 However, the EDROP and Bogons lists, as well as similar online unwanted prefix lists, are continually updated, and Gatekeeper's in-memory LPM tables should be kept up to date.
@@ -924,14 +924,14 @@ exec { 'gtctl':
 }
 ```
 
-### Using custom BPF programs
+## Using custom BPF programs
 
 Let's extend the example above with a new range of IPv4 addresses for recursive DNS servers.
 These are assumed to be for internal use only (i.e. they are used only by other servers, and not open to the Internet), and therefore should accept no external connections.
 However, in order to be able to perform recursive DNS queries, replies to packets sent to TCP and UDP port 53 must be allowed to reach the server.
 In other words, the BPF program must accept incoming packets with TCP and UDP source port 53.
 
-#### Create a new BPF program
+### Create a new BPF program
 
 We create a `dns-recursive.c` file with the following changes compared to the [`web.c`](https://github.com/AltraMayor/gatekeeper/blob/master/bpf/web.c) file from the Gatekeeper repository.
 
@@ -996,7 +996,7 @@ $ clang -O2 -target bpf \
     -o dns-recursive.bpf -c dns-recursive.c
 ```
 
-#### Install a new BPF program
+### Install a new BPF program
 
 The resulting `dns-recursive.bpf` file must be uploaded to the Gatekeeper server and installed along the other BPF programs, by default in `/etc/gatekeeper/bpf`.
 Next, it must be added to the `bpf_programs` table in the `gk.lua` file.
@@ -1039,7 +1039,7 @@ Then load it into a running Gatekeeper instance with `gkctl`:
 # gkctl insert-bpf-program.lua
 ```
 
-#### Update the policy script
+### Update the policy script
 
 Now that we have a new BPF program installed in the Gatekeeper server, we can adapt our policy to use it.
 First, add the `grant_dns` function:
@@ -1073,7 +1073,7 @@ local policy_decision_by_label = {
 }
 ```
 
-#### Install the new policy
+### Install the new policy
 
 Copy the new `policy.lua` file to the Grantor servers, replacing the previous one in `/etc/gatekeeper/policy.lua`.
 The new policy will be read when the `gatekeeper` service is restarted on the Grantor server, but we can also use `gkctl` to reload it on a running server.
@@ -1085,7 +1085,7 @@ Simply run the command below.
 # gkctl /usr/share/gatekeeper/reload_policy.lua
 ```
 
-#### Feed the new IPv4 range to the Grantor server
+### Feed the new IPv4 range to the Grantor server
 
 If Drib is being used to manage IP address ranges, add the recursive DNS IPv4 range to the `servers` block in `/etc/drib/drib.yaml`.
 Note the use of class `6` to match the index added to the `policy_decision_by_label` variable in the policy script.
@@ -1100,7 +1100,7 @@ servers: {
 },
 ```
 
-#### Complete custom BPF program
+### Complete custom BPF program
 
 For completeness' sake, the full source code for the `dns-recursive.c` program can be found below.
 
