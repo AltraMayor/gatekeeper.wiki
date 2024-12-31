@@ -6,7 +6,7 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
-December 30th, 2024. Gatekeeper v1.2 is the latest stable version. Production deployments are advised to upgrade to this version. Our partners have tested the release candidates of this version in production since July. Happy New Year!
+December 30th, 2024. [https://github.com/AltraMayor/gatekeeper/releases/tag/v1.2.0 Gatekeeper v1.2] is the latest stable version. Production deployments are advised to upgrade to this version. Our partners have tested the release candidates of this version in production since July. Happy New Year!
 
 December 6th, 2024. While preliminary, [https://github.com/AltraMayor/gatekeeper/issues/634#issuecomment-2523364130 Gatekeeper v1.2 RC2 is now known to support the 100Gbps NIC Intel 810.] The next stage of tests involves deploying and having the setup stress-tested in production. Having a 100Gbps, production-proved NIC will enable Gatekeeper deployers to increase their bandwidth peak capacity with fewer Gatekeeper servers.
 
