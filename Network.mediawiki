@@ -162,6 +162,14 @@ If hardware support is available for IPv4 checksumming, these fields can be set 
 
 If these parameters are <tt>true</tt>, but NICs do not support offloading IPv4 checksumming, Gatekeeper will issue warnings in the log and will fall back to computing the checksum in software. Thus, unless a NIC shows problems with checksum computation, it is safe to set all these parameters to <tt>true</tt>.
 
+==== PMD MTU workaround ====
+
+<tt>front_pmd_mtu_workaround</tt> & <tt>back_pmd_mtu_workaround</tt>; These options were introduced in Gatekeeper version 1.3.
+
+Due to a bug in some Poll Mode Drivers (PMD), the MTU parameter passed during the initialization must include the length of the link layer header(s). The ICE driver is known to require this workaround; see [https://github.com/AltraMayor/gatekeeper/issues/730 issue #730] for more information.
+
+One should only enable this workaround if it's known that the PMD needs it; otherwise, these parameters should be left at <tt>false</tt>.
+
 ==== Alternative RSS hash ====
 
 <tt>front_alternative_rss_hash</tt> & <tt>back_alternative_rss_hash</tt>; These options were introduced in Gatekeeper version 1.1.
