@@ -2,6 +2,8 @@ The latest news is available on our [[Home]].
 
 =2025=
 
+November 13th, 2025. Production deployments of Gatekeeper with 100Gbps NICs model Intel 810 have been homologated. Moving forward, the Intel 810 will be our target NIC for testing and development. For more information, see [https://github.com/AltraMayor/gatekeeper/issues/634 issue #634].
+
 January 9th, 2025. [https://discretecomputingmachines.com/ Discrete Computing Machines] is now offering [https://www.linkedin.com/posts/activity-7282926338628325376--B4i/ Gatekeeper on SmartNICs]. Besides helping with the initial deployment, they offer monitoring, ongoing support, and training.
 
 =2024=
