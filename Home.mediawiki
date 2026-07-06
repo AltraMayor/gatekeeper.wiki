@@ -6,7 +6,7 @@ Gatekeeper is the first open source [https://en.wikipedia.org/wiki/Denial-of-ser
 
 =Latest news=
 
-November 13th, 2025. Production deployments of Gatekeeper with 100Gbps NICs model Intel 810 have been homologated. Moving forward, the Intel 810 will be our target NIC for testing and development. For more information, see [https://github.com/AltraMayor/gatekeeper/issues/634 issue #634].
+July 6th, 2026: The first commit of our repository was made exactly 10 years ago. Thanks to our supporting community, Gatekeeper has grown to protect infrastructure around the globe.
 
 More news is available on page [[Other news]].
 
